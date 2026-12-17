@@ -1,0 +1,25 @@
+{
+  "_doc": "Upstreams this fork follows. `reviewed` is the last upstream commit someone looked at (ported or deliberately skipped). The upstream-watch workflow lists what is newer. Bump `reviewed` in the sync PR. See .agents/upstream-sync.md.",
+  "upstreams": [
+    {
+      "name": "FlClash app",
+      "repo": "concord-net/FlClash",
+      "branch": "main",
+      "reviewed": "deba70d80d2af509171f9c6465de9d14719f0399",
+      "note": "Since v0.9.6 upstream runs on its own Concord core instead of mihomo; port by reading diffs, not cherry-pick."
+    },
+    {
+      "name": "mihomo core (merged into WENSHAO521/mihomo branch FlClash)",
+      "repo": "MetaCubeX/mihomo",
+      "branch": "Alpha",
+      "reviewed": "148bb6b3c8cc473abf6fc7a5b42070ea4e6e9330"
+    },
+    {
+      "name": "prism_ui (via WENSHAO521/PSG_psa_ui)",
+      "repo": "chen08209/prism_ui",
+      "branch": "main",
+      "reviewed": "2c4a1583cdef9633fbf59f93fed9ef3a653fd422",
+      "note": "Our submodule plugins/prism_ui points at the WENSHAO521/PSG_psa_ui mirror; port upstream commits there first, then bump the pin."
+    }
+  ]
+}
