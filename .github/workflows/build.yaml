@@ -19,7 +19,7 @@ env:
   # See CI Caches in .agents/commands.md.
   BRANCH_CACHE: ${{ !startsWith(github.ref, 'refs/tags/') }}
   FLUTTER_VERSION: '3.50.1'
-  GO_VERSION: '1.27.4'
+  GO_VERSION: '1.27.5'
   NDK_VERSION: r28c
 
 jobs:
