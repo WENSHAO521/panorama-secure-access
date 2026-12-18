@@ -1,0 +1,45 @@
+name: upstream-watch
+
+on:
+  schedule:
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-watch
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Compare upstreams with the last reviewed commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tool/upstream_watch.sh .github/upstream.json > report.md
+
+      - name: Open or update the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          title='Upstream watch'
+          number=$(gh api "repos/$REPO/issues?state=open&labels=upstream-watch&per_page=1" --jq '.[0].number // empty')
+          if grep -q '^NOTHING_NEW$' report.md; then
+            if [ -n "$number" ]; then
+              gh api -X PATCH "repos/$REPO/issues/$number" -f state=closed > /dev/null
+            fi
+            exit 0
+          fi
+          if [ -n "$number" ]; then
+            gh api -X PATCH "repos/$REPO/issues/$number" -F body=@report.md > /dev/null
+          else
+            gh api "repos/$REPO/labels" -f name=upstream-watch -f color=5319e7 > /dev/null 2>&1 || true
+            gh api "repos/$REPO/issues" -f title="$title" -F body=@report.md -f 'labels[]=upstream-watch' > /dev/null
+          fi

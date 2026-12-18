@@ -50,7 +50,7 @@ void main() {
   late AppLocalizations l10n;
 
   setUp(() async {
-    await AppLocalizations.load(const Locale('en'));
+    loadAppLocalizations(const Locale('en'));
     l10n = currentAppLocalizations;
     harness = _Harness();
   });

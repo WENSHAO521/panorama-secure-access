@@ -1,9 +1,11 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/mitm_network.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/editor.dart';
+import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -29,7 +31,6 @@ extension on DnsOverrideKey {
     DnsOverrideKey.fakeIpRange6 => l.fakeipRange6,
     DnsOverrideKey.fakeIpFilter => l.fakeipFilter,
     DnsOverrideKey.fakeIpFilterMode => l.fakeipFilterMode,
-    DnsOverrideKey.fakeIpDisableMapping => 'Fake-IP Disable Mapping',
     DnsOverrideKey.fakeIpTtl => l.fakeipTtl,
     DnsOverrideKey.defaultNameserver => 'Default Nameserver',
     DnsOverrideKey.nameserverPolicy => 'Nameserver Policy',
@@ -73,7 +74,6 @@ extension on DnsOverrideKey {
     DnsOverrideKey.fakeIpRange6 ||
     DnsOverrideKey.fakeIpFilter ||
     DnsOverrideKey.fakeIpFilterMode ||
-    DnsOverrideKey.fakeIpDisableMapping ||
     DnsOverrideKey.fakeIpTtl => 'Fake-IP',
     DnsOverrideKey.defaultNameserver ||
     DnsOverrideKey.nameserverPolicy ||
@@ -118,6 +118,12 @@ ProfileOverrides _setProfileDns(ProfileOverrides overrides, _DnsState state) =>
     overrides.copyWith(dns: state.model, dnsOverrideKeys: state.keys);
 
 String _patchDnsDescription(AppLocalizations l) => l.dnsOverrideDesc;
+
+const _mitmKeys = {
+  DnsOverrideKey.nameserver: MitmNetworkKey.nameserver,
+  DnsOverrideKey.defaultNameserver: MitmNetworkKey.defaultNameserver,
+  DnsOverrideKey.fakeIpFilter: MitmNetworkKey.fakeIpFilter,
+};
 
 class DnsView extends OverrideView<DnsOverrideKey, Dns> {
   /// The keys written over the DNS of every subscription and file profile.
@@ -176,6 +182,30 @@ class _DnsOverrideSpec extends OverrideSpec<DnsOverrideKey, Dns> {
   String label(DnsOverrideKey key, AppLocalizations l) => key.label(l);
 
   @override
+  List<String> notesOf(
+    WidgetRef ref,
+    Iterable<DnsOverrideKey> keys,
+    AppLocalizations l,
+  ) {
+    final takeover = ref.watch(mitmTakeoverProvider).value;
+    if (takeover == null) {
+      return const [];
+    }
+    final policy = keys.contains(DnsOverrideKey.nameserverPolicy)
+        ? ref.watch(target.selectModel((dns) => dns.nameserverPolicy))
+        : const <String, String>{};
+    return [
+      for (final key in keys)
+        if (takeover.keys[_mitmKeys[key]] case final module?)
+          '${key.label(l)}: ${l.mitmChangeReplacedBy(module)}',
+      for (final MapEntry(key: domain, value: module)
+          in takeover.nameserverPolicy.entries)
+        if (policy.containsKey(domain))
+          '$domain: ${l.mitmChangeReplacedBy(module)}',
+    ];
+  }
+
+  @override
   ConfigLabel? description(DnsOverrideKey key) => key.description;
 
   @override
@@ -209,10 +239,6 @@ class _DnsOverrideSpec extends OverrideSpec<DnsOverrideKey, Dns> {
     DnsOverrideKey.ipv6Timeout => NumberOverrideField(
       (dns) => dns.ipv6Timeout,
       (dns, value) => dns.copyWith(ipv6Timeout: value),
-    ),
-    DnsOverrideKey.fakeIpDisableMapping => ToggleOverrideField(
-      (dns) => dns.fakeIpDisableMapping,
-      (dns, value) => dns.copyWith(fakeIpDisableMapping: value),
     ),
     DnsOverrideKey.respectRules => ToggleOverrideField(
       (dns) => dns.respectRules,

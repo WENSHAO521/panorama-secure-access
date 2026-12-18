@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/core/desktop/helper_client.dart';
+import 'package:fl_clash/core/desktop/privilege.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -75,26 +75,6 @@ class _FakeProcesses {
       runs.any((run) => run.key == key || run.executable == key);
 }
 
-const _routeOutput = '''
-   route to: default
-destination: default
-       mask: default
-  interface: en0
-      flags: <UP,GATEWAY,DONE,STATIC,PRCLONING,GLOBAL>
-''';
-
-const _serviceOrderOutput =
-    '''An asterisk (*) denotes that a network service is disabled.
-(1) Wi-Fi
-(Hardware Port: Wi-Fi, Device: en0)
-
-(2) Thunderbolt Bridge
-(Hardware Port: Thunderbolt Bridge, Device: bridge0)
-
-(3) iPhone USB
-(Hardware Port: iPhone USB, Device: en5)
-''';
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -118,6 +98,7 @@ void main() {
   setUp(() {
     processes = _FakeProcesses();
     system.runProcess = processes.run;
+    corePrivilege.runProcess = processes.run;
     MacOS().runProcess = processes.run;
     linuxElevation.run = processes.run;
     linuxElevation.runWithInput = processes.runWithInput;
@@ -127,18 +108,19 @@ void main() {
 
   tearDown(() {
     system.runProcess = Process.run;
+    corePrivilege.runProcess = Process.run;
     MacOS().runProcess = Process.run;
     linuxElevation.run = Process.run;
   });
 
   group('statArguments', () {
     test('selects the BSD format on macOS and the GNU one elsewhere', () {
-      expect(System.statArguments('/a/core', isMacOS: true), [
+      expect(CorePrivilege.statArguments('/a/core', isMacOS: true), [
         '-f',
         '%Su:%Sg %Sp',
         '/a/core',
       ]);
-      expect(System.statArguments('/a/core', isMacOS: false), [
+      expect(CorePrivilege.statArguments('/a/core', isMacOS: false), [
         '-c',
         '%U:%G %A',
         '/a/core',
@@ -148,7 +130,7 @@ void main() {
     test('passes a path containing spaces through untouched', () {
       const path = '/Users/a b/FlClash.app/Contents/MacOS/FlClashCore';
       for (final isMacOS in [true, false]) {
-        final arguments = System.statArguments(path, isMacOS: isMacOS);
+        final arguments = CorePrivilege.statArguments(path, isMacOS: isMacOS);
         expect(arguments.last, path);
         expect(arguments.last, isNot(contains(r'\')));
       }
@@ -226,14 +208,14 @@ void main() {
   group('isPrivilegedStatOutput', () {
     test('accepts a root-owned setuid binary closed to others', () {
       expect(
-        System.isPrivilegedStatOutput(
+        CorePrivilege.isPrivilegedStatOutput(
           'root:admin -rwsr-x---\n',
           ownerPrefix: 'root:admin',
         ),
         isTrue,
       );
       expect(
-        System.isPrivilegedStatOutput(
+        CorePrivilege.isPrivilegedStatOutput(
           'root:alice -rws------+',
           ownerPrefix: 'root:',
         ),
@@ -249,7 +231,7 @@ void main() {
         '-rwsr-x--t',
       ]) {
         expect(
-          System.isPrivilegedStatOutput(
+          CorePrivilege.isPrivilegedStatOutput(
             'root:admin $mode',
             ownerPrefix: 'root:admin',
           ),
@@ -261,7 +243,7 @@ void main() {
 
     test('rejects a root-owned binary without the setuid bit', () {
       expect(
-        System.isPrivilegedStatOutput(
+        CorePrivilege.isPrivilegedStatOutput(
           'root:admin -rwxr-xr-x',
           ownerPrefix: 'root:admin',
         ),
@@ -271,7 +253,7 @@ void main() {
 
     test('rejects a setuid binary owned by somebody else', () {
       expect(
-        System.isPrivilegedStatOutput(
+        CorePrivilege.isPrivilegedStatOutput(
           'alice:staff -rwsr-sr-x',
           ownerPrefix: 'root:admin',
         ),
@@ -281,7 +263,7 @@ void main() {
 
     test('rejects the empty output stat leaves for a missing file', () {
       expect(
-        System.isPrivilegedStatOutput('', ownerPrefix: 'root:admin'),
+        CorePrivilege.isPrivilegedStatOutput('', ownerPrefix: 'root:admin'),
         isFalse,
       );
     });
@@ -293,7 +275,7 @@ void main() {
       test('stats the core path verbatim', () async {
         processes.stub('stat', 'root:admin -rwsr-x---');
 
-        expect(await system.checkIsAdmin(), isTrue);
+        expect(await corePrivilege.checkIsAdmin(), isTrue);
         expect(processes.argumentsFor('stat').last, appPath.corePath);
       });
 
@@ -302,20 +284,20 @@ void main() {
         () async {
           processes.stub('stat', 'root:admin -rwsr-sr-x');
 
-          expect(await system.checkIsAdmin(), isFalse);
+          expect(await corePrivilege.checkIsAdmin(), isFalse);
         },
       );
 
       test('reports a core that is not setuid root', () async {
         processes.stub('stat', 'alice:staff -rwxr-xr-x');
 
-        expect(await system.checkIsAdmin(), isFalse);
+        expect(await corePrivilege.checkIsAdmin(), isFalse);
       });
 
       test('reports a core stat could not find', () async {
         processes.stub('stat', '');
 
-        expect(await system.checkIsAdmin(), isFalse);
+        expect(await corePrivilege.checkIsAdmin(), isFalse);
       });
     },
     skip: system.hasHelperService
@@ -326,27 +308,41 @@ void main() {
   group('elevation shells', () {
     test('macOS hands the Core to the admin group and nobody else', () {
       expect(
-        System.macOSElevationShell('/Apps/Fl Clash/core'),
-        "chown root:admin '/Apps/Fl Clash/core' && "
+        CorePrivilege.macOSElevationShell('/Apps/Fl Clash/core'),
+        "[ -f '/Apps/Fl Clash/core' ] && [ ! -L '/Apps/Fl Clash/core' ] && "
+        "chown -h root:admin '/Apps/Fl Clash/core' && "
         "chmod 4750 '/Apps/Fl Clash/core'",
       );
     });
 
+    test('macOS escapes backslashes and quotes for AppleScript', () {
+      final command = CorePrivilege.appleScriptElevationCommand(
+        '/Apps/Fl "Clash" \'RS\'/core',
+      );
+
+      expect(command, contains(r'\"Clash\"'));
+      expect(command, contains(r"'\\''RS'\\''"));
+    });
+
     test('Linux hands the Core to the requesting user\'s group', () {
-      final shell = System.linuxElevationShell('/opt/FlClash/FlClashCore');
+      final shell = CorePrivilege.linuxElevationShell(
+        '/opt/FlClash/FlClashCore',
+      );
 
       expect(
         shell,
         startsWith(r'group=$(id -g "${PKEXEC_UID:-$SUDO_UID}") && '),
       );
-      expect(shell, contains(r'chown "root:$group" '));
+      expect(shell, contains("[ -f '/opt/FlClash/FlClashCore' ]"));
+      expect(shell, contains("[ ! -L '/opt/FlClash/FlClashCore' ]"));
+      expect(shell, contains(r'chown -h "root:$group" '));
       expect(shell, endsWith("chmod 4750 '/opt/FlClash/FlClashCore'"));
     });
 
     test('neither leaves execute to others', () {
       for (final shell in [
-        System.macOSElevationShell('/core'),
-        System.linuxElevationShell('/core'),
+        CorePrivilege.macOSElevationShell('/core'),
+        CorePrivilege.linuxElevationShell('/core'),
       ]) {
         expect(shell, isNot(contains('+sx')));
         expect(shell, contains('chmod 4750'));
@@ -358,14 +354,14 @@ void main() {
     test('refuses an account outside the admin group', () async {
       processes.stub('id', 'alice staff everyone');
 
-      expect(await system.authorizeCore(), AuthorizeCode.error);
+      expect(await corePrivilege.authorizeCore(), AuthorizeCode.error);
       expect(processes.ran('osascript'), isFalse);
     });
 
     test('elevates the Core for an admin account', () async {
       processes.stub('id', 'alice staff admin');
 
-      expect(await system.authorizeCore(), AuthorizeCode.success);
+      expect(await corePrivilege.authorizeCore(), AuthorizeCode.success);
       expect(processes.argumentsFor('osascript').last, contains('chmod 4750'));
     });
   }, skip: system.isMacOS ? false : 'macOS only');
@@ -376,22 +372,35 @@ void main() {
     });
   });
 
+  group('Windows helperInstallResultOf', () {
+    test('maps launch failure, insecure directory, and running codes', () {
+      expect(Windows.helperInstallResultOf(null), HelperInstallResult.failed);
+      expect(
+        Windows.helperInstallResultOf(helperInsecureInstallDirExitCode),
+        HelperInstallResult.insecureInstallDir,
+      );
+      expect(Windows.helperInstallResultOf(0), HelperInstallResult.launched);
+      expect(Windows.helperInstallResultOf(259), HelperInstallResult.launched);
+      expect(Windows.helperInstallResultOf(1), HelperInstallResult.failed);
+    });
+  });
+
   group('Linux installService', () {
     test('asks pkexec to install the bundled Helper', () async {
-      expect(await Linux().installService(), isTrue);
+      expect(await Linux().installService(), HelperInstallResult.launched);
       expect(processes.argumentsFor('pkexec'), [appPath.helperPath, 'install']);
     });
 
     test('reports an installation the user dismissed', () async {
       processes.stub('pkexec', '', exitCode: 126);
 
-      expect(await Linux().installService(), isFalse);
+      expect(await Linux().installService(), HelperInstallResult.failed);
     });
 
     test('installs through cached sudo credentials without pkexec', () async {
       processes.stubThrow('pkexec');
 
-      expect(await Linux().installService(), isTrue);
+      expect(await Linux().installService(), HelperInstallResult.launched);
       expect(processes.argumentsFor('sudo'), [
         '-n',
         '--',
@@ -406,7 +415,7 @@ void main() {
       processes.stub('sudo -n', '', exitCode: 1);
       password = 'secret';
 
-      expect(await Linux().installService(), isTrue);
+      expect(await Linux().installService(), HelperInstallResult.launched);
       expect(processes.runs.last.arguments, [
         '-S',
         '-p',
@@ -424,7 +433,7 @@ void main() {
       processes.stub('sudo -n true', '');
       password = 'secret';
 
-      expect(await Linux().installService(), isFalse);
+      expect(await Linux().installService(), HelperInstallResult.failed);
       expect(processes.ran('sudo -S'), isFalse);
       expect(processes.inputs, isEmpty);
     });
@@ -433,285 +442,15 @@ void main() {
       processes.stubThrow('pkexec');
       processes.stub('sudo -n', '', exitCode: 1);
 
-      expect(await Linux().installService(), isFalse);
+      expect(await Linux().installService(), HelperInstallResult.failed);
       expect(processes.ran('sudo -S'), isFalse);
     });
 
     test('does not ask sudo after the polkit dialog is dismissed', () async {
       processes.stub('pkexec', '', exitCode: 126);
 
-      expect(await Linux().installService(), isFalse);
+      expect(await Linux().installService(), HelperInstallResult.failed);
       expect(processes.ran('sudo'), isFalse);
-    });
-  });
-
-  group('Linux registerService', () {
-    late Linux service;
-    late List<HelperReadiness> readinessAnswers;
-    late List<Duration> waits;
-    late bool waitSucceeds;
-    late int installs;
-    late bool installSucceeds;
-    String? unit;
-
-    const sandboxedUnit =
-        '$helperUnitVersionPrefix$helperUnitVersion\n[Unit]\n';
-
-    setUp(() {
-      service = Linux();
-      readinessAnswers = [];
-      waits = [];
-      waitSucceeds = true;
-      installs = 0;
-      installSucceeds = true;
-      unit = null;
-      service
-        ..run = processes.run
-        ..environment = const {'HOME': '/home/u'}
-        ..readUnit = (() => unit)
-        ..readiness = (() async => readinessAnswers.isEmpty
-            ? HelperReadiness.notReady
-            : readinessAnswers.removeAt(0))
-        ..waitForHelper = (timeout) async {
-          waits.add(timeout);
-          return waitSucceeds;
-        }
-        ..install = () async {
-          installs++;
-          return installSucceeds;
-        };
-    });
-
-    tearDown(() {
-      service
-        ..run = Process.run
-        ..environment = Platform.environment
-        ..install = service.installService;
-    });
-
-    test('first authorization installs the Helper once', () async {
-      expect(await service.registerService(), AuthorizeCode.success);
-      expect(installs, 1);
-      expect(waits, hasLength(1));
-      expect(processes.ran('systemctl --no-ask-password'), isFalse);
-    });
-
-    test('a declined authorization leaves nothing installed', () async {
-      installSucceeds = false;
-
-      expect(await service.registerService(), AuthorizeCode.error);
-      expect(installs, 1);
-      expect(waits, isEmpty);
-    });
-
-    test('an installed Helper that answers asks for nothing, as after a '
-        'reboot', () async {
-      unit = sandboxedUnit;
-      readinessAnswers = [HelperReadiness.ready];
-
-      expect(await service.registerService(), AuthorizeCode.none);
-      expect(installs, 0);
-      expect(processes.ran('systemctl --no-ask-password'), isFalse);
-    });
-
-    test('a failed Helper is restarted without a password', () async {
-      unit = sandboxedUnit;
-
-      expect(await service.registerService(), AuthorizeCode.success);
-      expect(installs, 0);
-      final restarts = processes.runs
-          .where((run) => run.key == 'systemctl --no-ask-password')
-          .map((run) => run.arguments.sublist(1))
-          .toList();
-      expect(restarts, [
-        ['reset-failed', helperUnitName],
-        ['restart', helperUnitName],
-      ]);
-    });
-
-    test('a Helper that cannot be restarted asks for authorization', () async {
-      unit = sandboxedUnit;
-      processes.stub(
-        'systemctl --no-ask-password reset-failed $helperUnitName',
-        '',
-        exitCode: 1,
-      );
-      processes.stub(
-        'systemctl --no-ask-password restart $helperUnitName',
-        '',
-        exitCode: 1,
-      );
-
-      expect(await service.registerService(), AuthorizeCode.success);
-      expect(installs, 1);
-    });
-
-    test(
-      'a restarted Helper that stays silent asks for authorization',
-      () async {
-        unit = sandboxedUnit;
-        var waited = 0;
-        service.waitForHelper = (timeout) async => ++waited > 1;
-
-        expect(await service.registerService(), AuthorizeCode.success);
-        expect(installs, 1);
-      },
-    );
-
-    test('a unit from before the sandbox is reinstalled once', () async {
-      unit = '[Unit]\nDescription=FlClash Helper\n';
-      readinessAnswers = [HelperReadiness.ready];
-
-      expect(await service.registerService(), AuthorizeCode.success);
-      expect(installs, 1);
-    });
-
-    test('a host the Helper would refuse is not authorized', () async {
-      for (final variable in linuxLoaderInjectionVariables) {
-        service.environment = {variable: '/tmp/x.so'};
-
-        expect(await service.registerService(), AuthorizeCode.error);
-      }
-      expect(installs, 0);
-      expect(processes.runs, isEmpty);
-    });
-
-    test('an empty loader variable is no injection', () {
-      expect(Linux.loaderInjectionIn(const {'LD_PRELOAD': ''}), isNull);
-      expect(Linux.loaderInjectionIn(const {'LD_AUDIT': 'a.so'}), 'LD_AUDIT');
-    });
-  });
-
-  group('Linux unit and rpm-ostree helpers', () {
-    test('reads the unit version marker', () {
-      expect(Linux.helperUnitVersionOf('[Unit]\n'), 1);
-      expect(
-        Linux.helperUnitVersionOf('${helperUnitVersionPrefix}2\n[Unit]\n'),
-        2,
-      );
-      expect(Linux.helperUnitVersionOf('${helperUnitVersionPrefix}x\n'), 1);
-    });
-
-    test('replaces the layered package in one transaction', () {
-      expect(
-        Linux.ostreeUpdateCommand('/tmp/u/FlClash-3.6.0.rpm', 'FlClash'),
-        "rpm-ostree uninstall FlClash --install '/tmp/u/FlClash-3.6.0.rpm'",
-      );
-    });
-
-    test('layers the package alone when its name is unknown or odd', () {
-      for (final name in [null, '', 'a b', r'$(id)']) {
-        expect(
-          Linux.ostreeUpdateCommand("/tmp/it's.rpm", name),
-          "rpm-ostree install '/tmp/it'\\''s.rpm'",
-        );
-      }
-    });
-  });
-
-  group('parseDefaultInterface', () {
-    test('reads the interface off route output', () {
-      expect(MacOS.parseDefaultInterface(_routeOutput), 'en0');
-    });
-
-    test('returns null when there is no default route', () {
-      expect(
-        MacOS.parseDefaultInterface('route: writing to routing socket'),
-        isNull,
-      );
-    });
-
-    test('returns null when the interface line carries extra fields', () {
-      expect(MacOS.parseDefaultInterface('  interface: en0 en1\n'), isNull);
-    });
-  });
-
-  group('parseServiceName', () {
-    test('reads a single-word service name', () {
-      expect(MacOS.parseServiceName(_serviceOrderOutput, 'en0'), 'Wi-Fi');
-    });
-
-    test('keeps every word of a multi-word service name', () {
-      expect(
-        MacOS.parseServiceName(_serviceOrderOutput, 'bridge0'),
-        'Thunderbolt Bridge',
-      );
-      expect(MacOS.parseServiceName(_serviceOrderOutput, 'en5'), 'iPhone USB');
-    });
-
-    test('returns null for a device no service claims', () {
-      expect(MacOS.parseServiceName(_serviceOrderOutput, 'utun0'), isNull);
-    });
-
-    test('returns null when the block carries no numbered name line', () {
-      expect(
-        MacOS.parseServiceName('(Hardware Port: Wi-Fi, Device: en0)', 'en0'),
-        isNull,
-      );
-    });
-  });
-
-  group('parseDnsServers', () {
-    test('maps the empty notice onto an empty list', () {
-      expect(
-        MacOS.parseDnsServers("There aren't any DNS Servers set on Wi-Fi.\n"),
-        isEmpty,
-      );
-    });
-
-    test('splits a configured list', () {
-      expect(MacOS.parseDnsServers('1.1.1.1\n8.8.8.8\n'), [
-        '1.1.1.1',
-        '8.8.8.8',
-      ]);
-    });
-  });
-
-  group('resolveDefaultService', () {
-    test('joins the route lookup to the service order listing', () async {
-      processes.stub('route', _routeOutput);
-      processes.stub(
-        'networksetup -listnetworkserviceorder',
-        _serviceOrderOutput,
-      );
-
-      expect(await MacOS().resolveDefaultService(), 'Wi-Fi');
-    });
-
-    test('stops before listing services without a default route', () async {
-      expect(await MacOS().resolveDefaultService(), isNull);
-      expect(processes.ran('networksetup -listnetworkserviceorder'), isFalse);
-    });
-
-    test('reports a failing route lookup as unresolved', () async {
-      processes.stub('route', '', exitCode: 1);
-
-      expect(await MacOS().resolveDefaultService(), isNull);
-      expect(processes.ran('networksetup -listnetworkserviceorder'), isFalse);
-    });
-
-    test('survives a missing executable', () async {
-      processes.stubThrow('route');
-
-      expect(await MacOS().resolveDefaultService(), isNull);
-    });
-  });
-
-  group('readDnsServers', () {
-    test('reads the servers of the requested service', () async {
-      processes.stub('networksetup -getdnsservers', '1.1.1.1\n8.8.8.8\n');
-
-      expect(await MacOS().readDnsServers('Wi-Fi'), ['1.1.1.1', '8.8.8.8']);
-      expect(processes.argumentsFor('networksetup -getdnsservers'), [
-        '-getdnsservers',
-        'Wi-Fi',
-      ]);
-    });
-
-    test('returns null when the lookup fails', () async {
-      processes.stub('networksetup -getdnsservers', '', exitCode: 1);
-
-      expect(await MacOS().readDnsServers('Wi-Fi'), isNull);
     });
   });
 

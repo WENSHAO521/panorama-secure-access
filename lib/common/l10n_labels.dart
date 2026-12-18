@@ -16,6 +16,17 @@ extension PageLabelL10n on PageLabel {
       PageLabel.requests => appLocalizations.requests,
       PageLabel.resources => appLocalizations.resources,
       PageLabel.dns => appLocalizations.dnsQueries,
+      PageLabel.usage => appLocalizations.trafficUsage,
+    };
+  }
+}
+
+extension UpdateChannelL10n on UpdateChannel {
+  String get label {
+    final appLocalizations = currentAppLocalizations;
+    return switch (this) {
+      UpdateChannel.stable => appLocalizations.updateChannelStable,
+      UpdateChannel.pre => appLocalizations.updateChannelPre,
     };
   }
 }
@@ -95,6 +106,9 @@ extension MitmListL10n on MitmList {
       MitmList.bodyRewrite => appLocalizations.bodyRewrite,
       MitmList.mapLocal => appLocalizations.mapLocal,
       MitmList.script => appLocalizations.script,
+      MitmList.requestBodyMock => appLocalizations.requestBodyMock,
+      MitmList.clientSourceAddress => appLocalizations.clientSourceAddress,
+      MitmList.skipVerifyHostname => appLocalizations.skipVerifyHostname,
     };
   }
 }
@@ -135,7 +149,7 @@ extension LocaleL10n on Locale {
       'ja' => appLocalizations.ja,
       'ko' => appLocalizations.ko,
       'ru' => appLocalizations.ru,
-      'zh_CN' => appLocalizations.zhCN,
+      'zh' || 'zh_CN' => appLocalizations.zhCN,
       final code => code,
     };
   }
@@ -178,6 +192,52 @@ extension ServiceStartFailureL10n on ServiceStartFailure {
       ServiceStartFailure.vpnPermission =>
         appLocalizations.vpnPermissionNotGranted,
       ServiceStartFailure.service => appLocalizations.vpnServiceStartFailed,
+    };
+  }
+}
+
+extension TailnetPhaseL10n on TailnetPhase {
+  String get label {
+    final appLocalizations = currentAppLocalizations;
+    return switch (this) {
+      TailnetPhase.off => appLocalizations.tailnetOff,
+      TailnetPhase.idle => appLocalizations.tailnetIdle,
+      TailnetPhase.connecting => appLocalizations.connecting,
+      TailnetPhase.needsLogin => appLocalizations.needsSignIn,
+      TailnetPhase.needsApproval => appLocalizations.needsApproval,
+      TailnetPhase.connected => appLocalizations.connected,
+      TailnetPhase.failed => appLocalizations.tailnetFailed,
+    };
+  }
+}
+
+extension ConnectionFailureKindL10n on ConnectionFailureKind {
+  String get label {
+    final appLocalizations = currentAppLocalizations;
+    return switch (this) {
+      ConnectionFailureKind.timeout => appLocalizations.timeout,
+      ConnectionFailureKind.refused => appLocalizations.failureRefused,
+      ConnectionFailureKind.unreachable => appLocalizations.failureUnreachable,
+      ConnectionFailureKind.dns => appLocalizations.failureDns,
+      ConnectionFailureKind.handshake => appLocalizations.failureHandshake,
+      ConnectionFailureKind.other => appLocalizations.failureOther,
+    };
+  }
+}
+
+extension ConnectionEndReasonL10n on ConnectionEndReason {
+  /// Null for [ConnectionEndReason.failed], which the failure itself names.
+  String? get label {
+    final appLocalizations = currentAppLocalizations;
+    return switch (this) {
+      ConnectionEndReason.local => appLocalizations.connectionEndLocal,
+      ConnectionEndReason.remote => appLocalizations.connectionEndRemote,
+      ConnectionEndReason.finished => appLocalizations.connectionEndFinished,
+      ConnectionEndReason.timeout => appLocalizations.timeout,
+      ConnectionEndReason.reset => appLocalizations.connectionEndReset,
+      ConnectionEndReason.core => appLocalizations.connectionEndCore,
+      ConnectionEndReason.error => appLocalizations.error,
+      ConnectionEndReason.failed => null,
     };
   }
 }

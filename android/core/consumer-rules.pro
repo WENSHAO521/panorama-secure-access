@@ -1,2 +1,3 @@
--keep class go.** { *; }
 -keep class com.panoramasg.secureaccess.core.mobile.** { *; }
+-keep class com.panoramasg.secureaccess.core.FrameReceiver { *; }
+-keep class com.panoramasg.secureaccess.core.PlatformHost { *; }

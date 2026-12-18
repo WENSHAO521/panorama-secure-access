@@ -1,24 +1,19 @@
-use crate::service::hub::{
-    ensure_core_sha256_configured, log_message, release_managed_core_on_shutdown, routes,
-};
+use crate::service::core::{ensure_core_sha256_configured, release_managed_core_on_shutdown};
+use crate::service::hub::serve_incoming;
 use crate::service::linux_peer::{verify_peer_process, APP_EXECUTABLE_NAME};
+use crate::service::logs::log_message;
 
 use anyhow::{bail, Context, Result};
 use std::ffi::{CStr, OsStr, OsString};
 use std::fs;
-use std::future::Future;
 use std::io::{Error, ErrorKind};
 use std::os::unix::fs::{FileTypeExt, MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
-use std::pin::Pin;
 use std::process::{Command, Stdio};
-use std::task::{Context as TaskContext, Poll};
 use std::time::Duration;
 use tokio::net::{UnixListener, UnixStream};
 use tokio::runtime::Runtime;
 use tokio::signal::unix::{signal, SignalKind};
-use tokio::time::Sleep;
-use tokio_stream::Stream;
 
 const SERVICE_NAME: &str = "panorama-secure-access-helper";
 const UNIT_NAME: &str = "panorama-secure-access-helper.service";
@@ -28,7 +23,6 @@ const UNIT_VERSION: u32 = 2;
 const UNIT_VERSION_PREFIX: &str = "# panorama-secure-access-helper-unit-version=";
 const POLKIT_RULES_PATH: &str = "/etc/polkit-1/rules.d/49-panorama-secure-access-helper.rules";
 const SYSTEMD_RUNNING_PATH: &str = "/run/systemd/system";
-const RUNTIME_DIR_NAME: &str = "panorama-secure-access";
 const SOCKET_PATH: &str = "/run/panorama-secure-access/helper.sock";
 const OWNER_UID_ENV: &str = "PSA_HELPER_OWNER_UID";
 const OWNER_GID_ENV: &str = "PSA_HELPER_OWNER_GID";
@@ -94,7 +88,25 @@ pub(super) fn ensure_owner_socket(address: &str) -> Result<(), Error> {
             "Core address is not a socket owned by the Helper owner",
         ));
     }
+    let directory = Path::new(address)
+        .parent()
+        .ok_or_else(|| Error::other("Core address has no directory"))?;
+    let directory = fs::symlink_metadata(directory)?;
+    if !is_private_directory(
+        directory.is_dir(),
+        directory.uid(),
+        directory.mode(),
+        owner.uid,
+    ) {
+        return Err(Error::other(
+            "Core socket directory is not private to the Helper owner",
+        ));
+    }
     Ok(())
+}
+
+fn is_private_directory(is_directory: bool, uid: u32, mode: u32, owner: u32) -> bool {
+    is_directory && uid == owner && mode & 0o077 == 0
 }
 
 fn owner_from_env() -> Result<Owner> {
@@ -219,7 +231,7 @@ fn unit_contents(executable: &Path, owner: Owner, account: &OwnerAccount) -> Str
          Group={gid}\n\
          Environment={OWNER_UID_ENV}={uid}\n\
          Environment={OWNER_GID_ENV}={gid}\n\
-         RuntimeDirectory={RUNTIME_DIR_NAME}\n\
+         RuntimeDirectory={runtime_directory}\n\
          RuntimeDirectoryMode=0755\n\
          Restart=on-failure\n\
          RestartSec=5\n\
@@ -241,6 +253,7 @@ fn unit_contents(executable: &Path, owner: Owner, account: &OwnerAccount) -> Str
         home = quoted_unit_argument(&account.home),
         uid = owner.uid,
         gid = owner.gid,
+        runtime_directory = runtime_directory(),
     )
 }
 
@@ -271,6 +284,19 @@ fn polkit_rules(account: &OwnerAccount) -> Option<String> {
          }});\n",
         name = account.name,
     ))
+}
+
+fn unit_name() -> &'static str {
+    UNIT_PATH.rsplit('/').next().unwrap_or(UNIT_PATH)
+}
+
+/// systemd creates `RuntimeDirectory=` under /run, and the socket is bound inside it.
+fn runtime_directory() -> &'static str {
+    SOCKET_PATH
+        .strip_prefix("/run/")
+        .and_then(|path| path.rsplit_once('/'))
+        .map(|(directory, _)| directory)
+        .expect("the Helper socket sits in a directory under /run")
 }
 
 /// The unit runs this binary as root at every boot, so one the invoking user
@@ -340,8 +366,8 @@ fn install_service() -> Result<()> {
     write_installed_files(&executable, owner)?;
     silence_systemctl(&["reset-failed", SERVICE_NAME]);
     run_systemctl(&["daemon-reload"])?;
-    run_systemctl(&["enable", SERVICE_NAME])?;
-    run_systemctl(&["restart", SERVICE_NAME])
+    run_systemctl(&["enable", unit_name()])?;
+    run_systemctl(&["restart", unit_name()])
 }
 
 fn write_installed_files(executable: &Path, owner: Owner) -> Result<bool> {
@@ -471,10 +497,12 @@ fn run_service() -> Result<()> {
                 _ = interrupt.recv() => {}
             }
         };
-        let incoming = AuthorizedIncoming::bind(owner, app_executable)?;
-        warp::serve(routes())
-            .serve_incoming_with_graceful_shutdown(incoming, shutdown)
-            .await;
+        let listener = bind_helper_socket()?;
+        serve_incoming(
+            || accept_authorized(&listener, owner, &app_executable),
+            shutdown,
+        )
+        .await;
         release_managed_core_on_shutdown();
         Ok(())
     })
@@ -484,29 +512,35 @@ fn run_service() -> Result<()> {
 /// alone: a supplementary group membership is enough to reach a `0660` socket,
 /// and only the installing user's copy of the packaged app may drive a Core
 /// that runs as root.
-struct AuthorizedIncoming {
-    listener: UnixListener,
+async fn accept_authorized(
+    listener: &UnixListener,
     owner: Owner,
-    app_executable: PathBuf,
-    retry: Option<Pin<Box<Sleep>>>,
+    app_executable: &Path,
+) -> Option<UnixStream> {
+    loop {
+        match listener.accept().await {
+            Ok((stream, _)) => {
+                if is_authorized_peer(&stream, owner, app_executable) {
+                    return Some(stream);
+                }
+            }
+            Err(error) => {
+                log_message(format!("Helper could not accept a connection: {error}"));
+                tokio::time::sleep(ACCEPT_RETRY_DELAY).await;
+            }
+        }
+    }
 }
 
-impl AuthorizedIncoming {
-    fn bind(owner: Owner, app_executable: PathBuf) -> Result<Self> {
-        if Path::new(SOCKET_PATH).exists() {
-            fs::remove_file(SOCKET_PATH).with_context(|| format!("remove stale {SOCKET_PATH}"))?;
-        }
-        let listener =
-            UnixListener::bind(SOCKET_PATH).with_context(|| format!("bind {SOCKET_PATH}"))?;
-        fs::set_permissions(SOCKET_PATH, fs::Permissions::from_mode(SOCKET_MODE))
-            .with_context(|| format!("secure {SOCKET_PATH}"))?;
-        Ok(Self {
-            listener,
-            owner,
-            app_executable,
-            retry: None,
-        })
+fn bind_helper_socket() -> Result<UnixListener> {
+    if Path::new(SOCKET_PATH).exists() {
+        fs::remove_file(SOCKET_PATH).with_context(|| format!("remove stale {SOCKET_PATH}"))?;
     }
+    let listener =
+        UnixListener::bind(SOCKET_PATH).with_context(|| format!("bind {SOCKET_PATH}"))?;
+    fs::set_permissions(SOCKET_PATH, fs::Permissions::from_mode(SOCKET_MODE))
+        .with_context(|| format!("secure {SOCKET_PATH}"))?;
+    Ok(listener)
 }
 
 fn is_authorized_peer(stream: &UnixStream, owner: Owner, app_executable: &Path) -> bool {
@@ -522,38 +556,6 @@ fn is_authorized_peer(stream: &UnixStream, owner: Owner, app_executable: &Path) 
         Err(reason) => {
             log_message(format!("Helper refused a connection: {reason}"));
             false
-        }
-    }
-}
-
-impl Stream for AuthorizedIncoming {
-    type Item = Result<UnixStream, Error>;
-
-    /// hyper ends the whole server on the first accept error it is handed, so
-    /// resource exhaustion is logged and retried after a pause instead.
-    fn poll_next(
-        mut self: Pin<&mut Self>,
-        context: &mut TaskContext<'_>,
-    ) -> Poll<Option<Self::Item>> {
-        loop {
-            if let Some(retry) = self.retry.as_mut() {
-                match retry.as_mut().poll(context) {
-                    Poll::Ready(()) => self.retry = None,
-                    Poll::Pending => return Poll::Pending,
-                }
-            }
-            match self.listener.poll_accept(context) {
-                Poll::Ready(Ok((stream, _))) => {
-                    if is_authorized_peer(&stream, self.owner, &self.app_executable) {
-                        return Poll::Ready(Some(Ok(stream)));
-                    }
-                }
-                Poll::Ready(Err(error)) => {
-                    log_message(format!("Helper could not accept a connection: {error}"));
-                    self.retry = Some(Box::pin(tokio::time::sleep(ACCEPT_RETRY_DELAY)));
-                }
-                Poll::Pending => return Poll::Pending,
-            }
         }
     }
 }
@@ -580,6 +582,21 @@ mod tests {
             OWNER,
             &account(),
         )
+    }
+
+    #[test]
+    fn installs_and_listens_where_the_app_looks() {
+        assert_eq!(UNIT_PATH, env!("HELPER_UNIT_PATH"));
+        assert_eq!(SOCKET_PATH, env!("HELPER_SOCKET_PATH"));
+    }
+
+    #[test]
+    fn a_core_socket_directory_is_the_owners_and_closed_to_others() {
+        assert!(is_private_directory(true, 1000, 0o040_700, 1000));
+        assert!(!is_private_directory(true, 1000, 0o040_755, 1000));
+        assert!(!is_private_directory(true, 1000, 0o041_777, 1000));
+        assert!(!is_private_directory(true, 1001, 0o040_700, 1000));
+        assert!(!is_private_directory(false, 1000, 0o120_700, 1000));
     }
 
     #[test]

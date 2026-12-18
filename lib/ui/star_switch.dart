@@ -20,6 +20,7 @@ class Switch extends StatelessWidget {
 
   static const trackWidth = prism.Switch.trackWidth;
   static const trackHeight = prism.Switch.trackHeight;
+  static const edgeInset = prism.Switch.edgeInset;
 
   @override
   Widget build(BuildContext context) {

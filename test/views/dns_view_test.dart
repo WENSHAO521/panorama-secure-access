@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/mitm_network.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/models/models.dart';
@@ -6,8 +9,10 @@ import 'package:fl_clash/pages/editor.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/config/dns.dart';
+import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +28,11 @@ void main() {
 
   late ProviderContainer container;
 
-  Future<void> pumpView(WidgetTester tester, {bool profile = false}) async {
+  Future<void> pumpView(
+    WidgetTester tester, {
+    bool profile = false,
+    Future<MitmTakeover> Function()? takeover,
+  }) async {
     tester.view.physicalSize = const Size(1200, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -31,6 +40,8 @@ void main() {
 
     container = ProviderContainer(
       overrides: [
+        if (takeover != null)
+          mitmTakeoverProvider.overrideWith((_) => takeover()),
         profilesProvider.overrideWith(
           () => TestProfiles([
             const Profile(
@@ -102,6 +113,61 @@ void main() {
           matching: find.byType(IconButton),
         ),
       );
+
+  testWidgets('DNS takeover notes update without rebuilding entries', (
+    tester,
+  ) async {
+    final pending = Completer<MitmTakeover>();
+    var response = pending.future;
+    await pumpView(tester, takeover: () => response);
+    setKeys({
+      DnsOverrideKey.respectRules,
+      DnsOverrideKey.defaultNameserver,
+      DnsOverrideKey.nameserver,
+    });
+    await tester.pumpAndSettle();
+    final l = currentAppLocalizations;
+    expect(find.text(l.respectRulesDesc), findsOneWidget);
+
+    var builds = 0;
+    final previous = debugOnRebuildDirtyWidget;
+    debugOnRebuildDirtyWidget = (element, _) {
+      if (element.widget is OverrideEntry) builds++;
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = previous);
+    const MitmTakeover empty = (keys: {}, hosts: {}, nameserverPolicy: {});
+    pending.complete(empty);
+    await tester.pumpAndSettle();
+    expect(builds, 0);
+
+    Future<void> update(Map<MitmNetworkKey, String> keys) async {
+      final MitmTakeover next = (keys: keys, hosts: {}, nameserverPolicy: {});
+      response = Future.value(next);
+      container.invalidate(mitmTakeoverProvider);
+      await tester.pumpAndSettle();
+      expect(builds, 0);
+    }
+
+    await update({
+      MitmNetworkKey.nameserver: 'Remote',
+      MitmNetworkKey.defaultNameserver: 'Local',
+    });
+    final first = 'Default Nameserver: ${l.mitmChangeReplacedBy('Local')}';
+    final second = 'Nameserver: ${l.mitmChangeReplacedBy('Remote')}';
+    expect(find.text('$first\n$second'), findsOneWidget);
+    await update({MitmNetworkKey.nameserver: 'New'});
+    final changed = 'Nameserver: ${l.mitmChangeReplacedBy('New')}';
+    expect(find.text(changed), findsOneWidget);
+    expect(find.textContaining(first), findsNothing);
+    await update({});
+    expect(find.text(changed), findsNothing);
+    expect(find.text(l.respectRulesDesc), findsOneWidget);
+
+    setKeys({DnsOverrideKey.respectRules});
+    await tester.pumpAndSettle();
+    expect(find.text('Default Nameserver'), findsNothing);
+    expect(builds, greaterThan(0));
+  });
 
   testWidgets('a key picked from the sheet starts at its default', (
     tester,
@@ -286,14 +352,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(config().dnsOverrideKeys, hasLength(3));
-    expect(
-      config().dns.overrideJson(config().dnsOverrideKeys, keepEmpty: true),
-      {
-        'listen': '',
-        'default-nameserver': <String>[],
-        'nameserver': ['1.1.1.1'],
-      },
-    );
+    expect(config().dns.overrideJson(config().dnsOverrideKeys), {
+      'listen': '',
+      'default-nameserver': <String>[],
+      'nameserver': ['1.1.1.1'],
+    });
   });
 
   testWidgets('the DNS mode options read as mihomo writes them and leave '
@@ -324,6 +387,9 @@ void main() {
   });
 
   Future<EditorPage> openQuickEdit(WidgetTester tester) async {
+    final ready = editorNativeReady;
+    editorNativeReady = () => false;
+    addTearDown(() => editorNativeReady = ready);
     await tester.tap(find.byTooltip(currentAppLocalizations.quickEdit));
     await tester.pumpAndSettle();
     return tester.widget<EditorPage>(find.byType(EditorPage));
@@ -386,8 +452,8 @@ void main() {
       );
     });
 
-    testWidgets('a list entry closed unchanged stays and one emptied is '
-        'taken off', (tester) async {
+    testWidgets('a list entry closed unchanged stays and one emptied keeps '
+        'its key', (tester) async {
       await pumpView(tester, profile: true);
       setProfileKeys({DnsOverrideKey.nameserver, DnsOverrideKey.fallback});
       container
@@ -415,8 +481,11 @@ void main() {
           .widget<ConfigListEditItem>(nameserver)
           .onChanged(tester.element(nameserver) as WidgetRef, const []);
       await tester.pumpAndSettle();
-      expect(overrides().dnsOverrideKeys, {DnsOverrideKey.fallback});
-      expect(overrides().dns.nameserver, defaultDns.nameserver);
+      expect(overrides().dnsOverrideKeys, {
+        DnsOverrideKey.nameserver,
+        DnsOverrideKey.fallback,
+      });
+      expect(overrides().dns.nameserver, isEmpty);
     });
 
     testWidgets('a policy entry summarises its rules', (tester) async {

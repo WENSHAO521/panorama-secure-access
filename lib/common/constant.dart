@@ -4,40 +4,48 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:collection/collection.dart';
-import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter/widgets.dart';
 
+import 'layout.dart';
+import 'system.dart';
+
+/// Subscription servers match it in the User-Agent.
 const appName = 'Panorama Secure Access';
+
+/// The Helper accepts a Core socket only under a directory of this name.
 const appExecutableName = 'panorama-secure-access';
 const appCoreName = '$appExecutableName-core';
+
+/// The status card's glow while su is granted stays off until the card shows
+/// something that needs root again.
+const suAccessGlowShown = false;
+
 const appHelperService = '$appExecutableName-helper';
 const coreManifestName = 'manifest.json';
 const browserUa =
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 const packageName = 'com.panoramasg.secureaccess';
-final unixSocketPath =
-    '/tmp/PanoramaSecureAccessSocket_${Random().nextInt(10000)}.sock';
-final windowsPipeName =
-    '\\\\.\\pipe\\PanoramaSecureAccessCore_${_randomPipeId()}';
+final unixSocketPath = _privateSocketPath();
+final windowsPipeName = '\\\\.\\pipe\\PanoramaSecureAccessCore_${_randomId()}';
 const helperPort = 47890;
-const helperPortKey =
-    'SYSTEM\\CurrentControlSet\\Services\\$appHelperService\\Runtime';
+const helperServiceKey =
+    'SYSTEM\\CurrentControlSet\\Services\\$appHelperService';
+const helperPortKey = '$helperServiceKey\\Runtime';
 const helperPortValue = 'Port';
 const helperSocketPath = '/run/$appExecutableName/helper.sock';
 const helperUnitName = '$appHelperService.service';
 const helperUnitPath = '/etc/systemd/system/$helperUnitName';
+const linuxUrlHandlerDesktopId = '$appExecutableName-url-handler.desktop';
 const helperUnitVersionPrefix = '# $appHelperService-unit-version=';
 
 /// Kept in step with `UNIT_VERSION` in `services/helper/src/service/linux.rs`.
 const helperUnitVersion = 2;
 const helperProtocolVersionHeader = 'x-panorama-helper-protocol';
-final helperProtocolVersion = Platform.isWindows ? '8' : '6';
+final helperProtocolVersion = Platform.isWindows ? '10' : '7';
 const maxTextScale = 1.4;
 const minTextScale = 0.8;
-
-const watchExecution = false;
 
 const safeModeBuild = bool.fromEnvironment('SAFE_MODE');
 
@@ -47,7 +55,22 @@ bool mitmFeature = const bool.fromEnvironment('FEATURE_MITM');
 
 const disclaimerVersion = 2;
 
-String _randomPipeId() {
+String _privateSocketPath() {
+  final runtime = Platform.environment['XDG_RUNTIME_DIR'];
+  final String base;
+  if (Platform.isLinux) {
+    base = runtime != null && RegExp(r'^/run/user/\d{1,10}$').hasMatch(runtime)
+        ? runtime
+        : '/tmp';
+  } else {
+    base = runtime == null || runtime.isEmpty
+        ? Directory.systemTemp.path
+        : runtime;
+  }
+  return '$base/$appExecutableName/${_randomId()}.sock';
+}
+
+String _randomId() {
   final random = Random.secure();
   return List.generate(
     16,
@@ -62,17 +85,16 @@ double systemTextScaleOf(BuildContext context) {
   return WidgetsBinding.instance.platformDispatcher.textScaleFactor;
 }
 
-/// How long, in milliseconds, the Core may spend on one manual delay test. It
-/// spends this twice in the worst case - once queueing for a slot, once on the
-/// probe itself - so the guard below has to outlast twice the longest option.
+/// Milliseconds one manual delay test may take. The Core uses the longest
+/// health-check timeout the config declares for the address instead, so a probe
+/// can outlast the guard below.
 const delayTestTimeoutOptions = [500, 1000, 2000, 5000, 8000];
 
 const defaultDelayTestTimeout = 8000;
 
-/// In MB; [coreMemoryLimitAuto] picks [androidCoreMemoryLimit] on Android,
-/// where the core shares the app's process, and none on desktop.
+/// In MB; [coreMemoryLimitAuto] leaves the Core's memory watchdog as the
+/// profile sets it.
 const coreMemoryLimitAuto = -1;
-const androidCoreMemoryLimit = 128;
 const coreMemoryLimitOptions = [coreMemoryLimitAuto, 0, 64, 128, 256, 512];
 
 const delayTestGuardDuration = Duration(seconds: 30);
@@ -83,52 +105,36 @@ const delayDnsFailedValue = -3;
 
 const probeTimeoutDuration = Duration(seconds: 10);
 
-/// Outlasts the Core's one-second pick poll (`routePollInterval` in
-/// core/route.go), so groups re-picking on neighbouring polls cost one route
-/// check.
-const probeSettleDuration = Duration(milliseconds: 1500);
-
 /// Spans a config load, whose providers, rule sets and url-test picks land
-/// over a few seconds, so an exit moving with each costs one probe more.
+/// over a few seconds, so a route moving with each costs one probe more.
 const probeThrottleDuration = Duration(seconds: 5);
 
-/// Covers a start, which moves the route three times within about 150 ms
-/// (`proxied`, then the listeners, then the Android TUN).
+/// Covers a burst of route changes: a network switch reports more than once,
+/// a launch applies the config and starts the listeners back to back, and
+/// groups re-pick one after another.
 const probeMoveSettleDuration = Duration(milliseconds: 300);
+
+/// How long after a failure that came back early a watched probe target is
+/// asked the once more that confirms it.
+const probeConfirmDelay = Duration(seconds: 1);
 
 const downloadTimeoutDuration = Duration(seconds: 20);
 
 /// A healthy source answers within a second; past this the outbound is down.
 const outboundIpTimeoutDuration = Duration(seconds: 6);
 
-/// Kept in step with tunSettleLimit in core/tun_settle.go: a check first waits
-/// for a desktop TUN that is still coming up.
-const coreTunSettleAllowance = Duration(seconds: 20);
-
-/// The Core may spend a method's own timeout twice, once queueing for a probe
-/// slot and once on the request, before the transport is considered
-/// unresponsive. [budgetFactor] covers methods that spend it more than once.
-Duration coreGuardFor(int timeout, {int budgetFactor = 2}) =>
-    Duration(milliseconds: timeout * budgetFactor) +
-    coreTunSettleAllowance +
-    const Duration(seconds: 5);
-
-/// Kept in step with serviceSweepBudgetFactor in core/service_check.go.
-const serviceSweepBudgetFactor = 6;
-
-const coreConnectionWaitDuration = Duration(seconds: 10);
-
-/// Keep at or below the Core's delay-test concurrency (`delayTestConcurrency`
-/// in core/delay.go).
+/// Each test in flight holds one of the 200 requests the Core admits at once.
 const maxConcurrentDelayTests = 32;
 const maxConcurrentImports = 4;
 const maxConcurrentIconLoads = 8;
+
+/// The largest well an app's icon fills: a desktop detail header's.
+const appIconExtent = 52.0;
 
 const renderThrottleDuration = Duration(milliseconds: 300);
 const defaultUpdateDuration = Duration(days: 1);
 const MMDB = 'GEOIP.metadb';
 const ASN = 'ASN.mmdb';
-const GEOIP = 'GEOIP.dat';
 const GEOSITE = 'GEOSITE.dat';
 
 final double kHeaderHeight = getWindowHeaderHeight(
@@ -136,6 +142,7 @@ final double kHeaderHeight = getWindowHeaderHeight(
   isMacOS: system.isMacOS,
 );
 const profilesDirectoryName = 'profiles';
+const coreTempDirectoryName = 'temp';
 const providersDirectoryName = 'providers';
 const proxiesProviderDirectoryName = 'proxies';
 const rulesProviderDirectoryName = 'rules';
@@ -152,6 +159,7 @@ const systemDnsRecordKey = 'system_dns_record';
 const bootRecordKey = 'boot_record';
 const appliedConfigMd5Key = 'applied_config_md5';
 const defaultSystemDnsFallback = '223.5.5.5';
+const hostCredentialKey = 'host_credential';
 const repository = 'WENSHAO521/panorama-secure-access';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;
@@ -202,9 +210,9 @@ const defaultPrimaryColor = 0xFF9C7420;
 /// The default before the Taoist colors, which an upgrade moves off.
 const formerDefaultPrimaryColor = 0xFF007AFF;
 
-const maxLogsLength = 5000;
+const maxLogsLength = 1024;
 const maxRequestsLength = 2000;
-const maxDnsQueriesLength = 3000;
+const maxDnsQueriesLength = 1024;
 const pausedMaxLogsLength = maxLogsLength * 2;
 const pausedMaxRequestsLength = maxRequestsLength * 2;
 const pausedMaxDnsQueriesLength = maxDnsQueriesLength * 2;
@@ -245,3 +253,8 @@ const main = (config) => {
 
 const backupDatabaseName = 'database.sqlite';
 const configJsonName = 'config.json';
+
+/// Seconds between the health checks of every testing group and proxy
+/// provider, sent to the core as `health-check-interval` so it holds over
+/// whatever a profile, its base or its script sets.
+const testInterval = 300;

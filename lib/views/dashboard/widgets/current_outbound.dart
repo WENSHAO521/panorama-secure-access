@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/service_probe.dart';
+import 'package:fl_clash/core/service_probe.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/features.dart';
 import 'package:fl_clash/features/ip_quality/labels.dart';
@@ -28,8 +28,6 @@ import 'star_plate.dart';
 const _builtinOutbounds = {'DIRECT', 'REJECT', 'REJECT-DROP', 'PASS'};
 
 bool isBuiltinOutbound(String name) => _builtinOutbounds.contains(name);
-
-const _ipMask = '*****';
 
 const _decorationGrowth = 0.12;
 
@@ -540,7 +538,7 @@ class _IpText extends ConsumerWidget {
     final hideIp = ref.watch(
       appSettingProvider.select((state) => state.hideIp),
     );
-    return DashboardFitText(hideIp ? _ipMask : ip, style: style);
+    return DashboardFitText(hideIp ? IpQualityText.mask : ip, style: style);
   }
 }
 
@@ -574,16 +572,17 @@ class _IpChips extends StatelessWidget {
           children: switch (quality) {
             final quality? => [
               DashboardChip(label: quality.type.label(context), large: large),
-              DashboardChip(
-                label:
-                    '${context.appLocalizations.ipQualityShort} ${quality.level.label(context)}',
-                tone: switch (quality.level) {
-                  IpQualityLevel.good => DashboardChipTone.ok,
-                  IpQualityLevel.normal => DashboardChipTone.idle,
-                  IpQualityLevel.risky => DashboardChipTone.warn,
-                },
-                large: large,
-              ),
+              if (quality.level case final level?)
+                DashboardChip(
+                  label:
+                      '${context.appLocalizations.ipQualityShort} ${level.label(context)}',
+                  tone: switch (level) {
+                    IpQualityLevel.good => DashboardChipTone.ok,
+                    IpQualityLevel.normal => DashboardChipTone.idle,
+                    IpQualityLevel.risky => DashboardChipTone.warn,
+                  },
+                  large: large,
+                ),
             ],
             null when loading => [
               for (final width in _chipSkeletonWidths)
@@ -987,7 +986,7 @@ class _StartToggleState extends ConsumerState<_StartToggle>
         child: PressRegion(
           onTap: enabled ? _toggle : null,
           onHover: (value) => setState(() => _hovered = value),
-          onPressedChanged: (value) => setState(() => _pressed = value),
+          onPressChange: (value) => setState(() => _pressed = value),
           onFocusChange: (value) => setState(() => _focused = value),
           child: ElasticPress(
             enabled: enabled,
@@ -1014,11 +1013,16 @@ class _StartToggleState extends ConsumerState<_StartToggle>
                           : null,
                     ),
                     child: glass
-                        ? LiquidGlass(
-                            style: LiquidGlassStyle.tinted(colorScheme, color),
+                        ? ClipPath(
                             clipper: _MorphClipper(progress),
-                            pressed: _pressed,
-                            child: child,
+                            child: LiquidGlass(
+                              style: LiquidGlassStyle.tinted(
+                                colorScheme,
+                                color,
+                              ),
+                              pressed: _pressed,
+                              child: child,
+                            ),
                           )
                         : child,
                   );

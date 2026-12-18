@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:win32_registry/win32_registry.dart';
 
+import 'constant.dart';
 import 'print.dart';
 
 const protocolSchemes = ['clash', 'clashmeta'];
@@ -33,7 +34,6 @@ class ProtocolRegistrationPlan {
 /// A user-level desktop entry that claims the schemes for the running binary,
 /// so an AppImage or a development build is reachable without a packaged
 /// .desktop file. Rewritten on every launch, like the Windows registry keys.
-const linuxUrlHandlerDesktopId = 'panorama-secure-access-url-handler.desktop';
 
 class LinuxProtocolRegistrationPlan {
   final List<String> schemes;
@@ -122,6 +122,12 @@ class Protocol {
       applicationsDir:
           '${dataHome?.isNotEmpty == true ? dataHome : '$home/.local/share'}/applications',
     );
+    final lineBreak = RegExp(r'[\r\n\x00]');
+    if (lineBreak.hasMatch(plan.executable) ||
+        lineBreak.hasMatch(plan.applicationsDir)) {
+      commonPrint.log('linux protocol registration skipped: invalid path');
+      return;
+    }
     try {
       final file = File(plan.desktopPath);
       await file.parent.create(recursive: true);

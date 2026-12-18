@@ -79,7 +79,7 @@ void main() {
             AppUiLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],
-          supportedLocales: AppLocalizations.delegate.supportedLocales,
+          supportedLocales: AppLocalizations.supportedLocales,
           builder: (_, child) => ThemeManager(child: child!),
           onGenerateRoute: (settings) =>
               HomeRoute(settings: settings, builder: (_) => const HomePage()),

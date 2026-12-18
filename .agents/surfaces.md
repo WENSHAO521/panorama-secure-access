@@ -29,7 +29,7 @@ nothing nests below it, so a design that needs a fifth level needs fewer contain
   inside a card. A branch on `isInBottomSheet` or on where a widget is placed to choose its fill is the bug this
   replaces.
 - Sheets are `page` level, like a page, so a section looks the same in a sheet and in a page. In dark mode a sheet
-  presents a level up, as iOS presents a sheet on its elevated backgrounds: `ThemeData.elevatedColorScheme` moves every level
+  presents a level up, as iOS presents a sheet on its elevated backgrounds: `ThemeData.elevated` moves every level
   up one, so the sheet's page takes the tone of the cards it covers, its cards the tone of a block, and its blocks
   the tone of an inset, under pure black too. The sheet
   routes apply it through `ElevatedSurfaceTheme`; a sheet opened from a sheet keeps the same lift. A scrim barely
@@ -39,10 +39,11 @@ nothing nests below it, so a design that needs a fifth level needs fewer contain
 - What floats over content, dialogs, menus, popups, the mobile dock, toasts, takes `SurfaceLevel.floatingOf`: `card`
   in light, `block` in dark. A shadow does not show on a dark page, so a float has to come out lighter than the cards
   it covers, and its content scopes to that level so a block inside still steps away from it.
-- Shadows mark what floats, plus the dashboard cards. Cards in a scrolling list have none; a grid of proxies with a
-  blurred shadow each costs raster time for no extra layering. A render object that paints a shadow itself draws it
-  with `drawRSuperellipse`, as `ShapeDecoration` does: Impeller blurs a superellipse in one analytic pass, but a path
-  through an offscreen Gaussian blur on every frame, which made the shadows the largest raster cost of an opening menu.
+- Shadows mark what floats, plus the dashboard cards and the status card's exit flag. Cards in a scrolling list have
+  none; a grid of proxies with a blurred shadow each costs raster time for no extra layering. A render object that
+  paints a shadow itself draws it with `drawRSuperellipse`, as `ShapeDecoration` does: Impeller blurs a superellipse in
+  one analytic pass, but a path through an offscreen Gaussian blur on every frame, which made the shadows the largest
+  raster cost of an opening menu.
   A shadow is black at an opacity, so one measured on iOS darkens FlClash's surfaces as it darkens iOS's own: the
   surfaces differ from iOS's too little to call for retuning, and over the dark page, which is not black, a shadow
   shows where iOS's would not.
@@ -62,11 +63,6 @@ tertiary, which the app barely shows, so most of them looked alike once surfaces
 | `tinted`     | content          | the seed          | the seed's hue, up to chroma 10 |
 | `soft`       | tonal spot       | Material's, muted | near gray                       |
 | `monochrome` | monochrome       | black or white    | gray                            |
-
-The app adds four Taoist styles in `lib/ui/color_style.dart` (`AppColorStyle`), built on `vivid`: 星官箋 (default),
-紫府, 青綠, 水墨. Each keeps prism's light tones but gives every surface one fixed hue and chroma (宣紙 paper by day,
-玄青 night by night for 星官箋), deepens the dark levels to tones 5/10/14/19 as the approved 星官箋 mockup does, and lifts
-a dark accent to tone 72 so it reads as starlight on 玄. 水墨 caps the accent's chroma at 30, a wash.
 
 
 - **Surfaces stay near gray.** Each `surface*` role keeps Material's tone but its chroma is capped at 3, the light
@@ -117,7 +113,9 @@ Color marks the one item that differs, never the structure around it.
   on a whole card. `success` and `warning` come from fixed green and orange palettes that ignore the seed, like
   Material's `error`; harmonizing pulled orange toward red under rose seeds until warning and error matched. Text takes
   tone 40 in light and 80 in dark, a chip takes `successContainer`/`warningContainer` (90/30) with the `on` role
-  (30/90). A delay under 600 ms is success, above it warning, a failure error: `ColorScheme.delayColor`.
+  (30/90). The containers cap their chroma at 16, near `errorContainer`: green otherwise keeps about 60 at tone 90 and
+  fills a chip with a vivid slab. Content on a `success` or `warning` fill takes `onSuccess`/`onWarning` (100/20),
+  never the container color, which shares the fill's hue and only just clears 4.5:1. A delay under 600 ms is success, above it warning, a failure error: `ColorScheme.delayColor`.
 - **Root access** on the dashboard's status card: a 1.5 dp `primary` border over its content, with no chip.
   Its fill stays at its level, and a screen reader gets the state from the card's label.
 - **Destructive** action in an alert: `ColorScheme.destructive`, iOS 27's systemRed in both modes, not `error`. A
@@ -126,8 +124,26 @@ Color marks the one item that differs, never the structure around it.
   (`DashboardColors.series2`), so they differ by lightness under any seed. Tertiary is not a series color.
 - **Text**: titles and values `onSurface`, labels and secondary lines `onSurfaceVariant`. `outline` is not a text
   color, and a value is never tinted primary.
-- **Marks** that only identify, a country badge, a group or service icon, a source avatar, sit on a neutral well with
-  `onSurfaceVariant`.
+- **Marks** that only identify, a group or service icon, a source avatar, sit on a neutral well with
+  `onSurfaceVariant`. An app's own icon and the status card's exit flag are drawn bare, with no well or outline, the
+  flag over a soft shadow (`DashboardShadows.mark`); an exit without a flag shows a globe on a well. An app without an
+  icon gets a letter on a filled tile as large as the platform's icons look (`appIconBodies` in
+  `lib/plugins/app_icon.dart`).
+  With "filled prefix icons" on, a plain leading glyph gets one `GlyphBadge`. A service badge or an inset well
+  already has its own backing and stays as drawn.
+- **Filled prefix icons** identify functions. Each glyph has one group across the app, assigned statically in
+  `lib/ui/icons/glyph_tones.dart`. Choose by function first. Every navigation or settings section with three or
+  more distinct actions must show at least two groups, including after platform and preference filters. If a
+  section would be uniform, assign the closest alternative group to one glyph. Vary that choice between sections
+  on the same page. Never pick by row index. Lists repeating one kind of data (devices, nodes, rules) keep the
+  same glyph color throughout.
+  `ColorScheme.glyphFills` provides each plate and its ink independently of status colors. Connections and routing
+  take primary. Data and resources rotate the seed hue by +108°, settings and interaction by −60°. A rotation
+  landing within 35° of the error hue continues in its direction to 45° past it. Both use primary's tone and
+  chroma (bounded to 32–100, subject to gamut). System and security keep the seed hue at a quarter of that
+  chroma, capped at 12. Below primary chroma 24, a 14-tone step separates the two near-neutrals.
+  Monochrome keeps one hue at chroma 6 and distinguishes the groups by tone (12/29/45/58 in light,
+  95/82/69/56 in dark, shifted together by up to two tones with the seed).
 - `primaryContainer`, `secondaryContainer`, and `tertiaryContainer` are neither surface nor selection fills. Keep
   them out of cards, rows, marks, and navigation indicators. The code editor's completion popup is the one exception:
   it fills the highlighted suggestion with `primaryContainer` (`lib/features/editor/completion_popup.dart`).
@@ -222,7 +238,8 @@ the geometry of a Material 3 list tile without its ink, so nothing in a list nee
   them, and the selected destination's content takes primary, as iOS's tab bar marks its selection.
 - With Liquid Glass on (Theme settings), the dock, the buttons of a page's bar, a docked search, popup
   menus, and alerts are glass from `prism_ui/lib/liquid_glass.dart` instead of a fill, and the dock's platter takes the
-  secondary hue and chroma at tone 90, or at tone 4 in dark, which sinks it below the bar as iOS 27 does.
+  secondary hue and chroma at tone 90, or at tone 4 in dark, which sinks it below the bar as iOS 27 does. A
+  `SegmentedControl`'s thumb is glass only while it is lifted.
 - The proxies page's group tabs are compact choice chips, the current group in the chosen segment's solid `primary`.
   Once they overflow, a tonal button at their end opens every group as a popup menu, the current one checked and
   scrolled into view. A profile can carry dozens of groups, so the menu stops at seven rows and half of the next.
@@ -243,26 +260,3 @@ widget test does it: pump `HomePage` or the view inside a `RepaintBoundary`, loa
 gets real glyphs, and write `RenderRepaintBoundary.toImage` to a PNG outside the repository. Look for a surface that
 matches the one it sits on, which means it skipped `SurfaceScope`, and for a tonal container fill that survived on a
 card or row.
-
-## Star Chart Look
-
-`ThemeProps.starChart` (星官箋, on by default, toggled on the theme page) is this fork's deliberate exception to the
-rules above. `genColorScheme` swaps the seeded scheme for the fixed mineral palette in `lib/ui/star_chart.dart`
-(`ColorScheme.toStarChart`), and widgets read `StarChartScope.of(context)` to add the look's decorations: the
-dashboard cards' double hairline frame (文武邊), serif card titles, the yin-yang line switch (陰陽爻), the star plate
-start button (`star_plate.dart`) and the sky-and-mountains page (`star_backdrop.dart`). The theme page preview
-(`MiniScreen.starChart`) draws the same pieces; keep it in step with the dashboard. Tests run the classic look
-unless they wrap their widget in `StarChartScope(enabled: true)`.
-
-The look reaches every page through `lib/ui`, not through each view. `lib/ui/ui.dart` re-exports prism_ui with
-`Switch`, `ListHeader`, `Card`, `DecorationListItem`, `SelectedDecorationListItem` and the
-`generate*Section`/`generateGroup` builders hidden and puts same-named stand-ins in their place (`star_switch.dart`,
-`star_list.dart`, `star_card.dart`): with the look off they build prism_ui's own widget, with it on a yao switch in
-the same footprint, a gilt serif section title with a rule, the frame round each grouped section, round each card
-(gilt once selected; small grid tiles keep the outer line only) and round each grouped row by its `ItemPosition`
-when no section frames it, so a reorderable list joins into one frame. A surface drawn by hand rather than through
-`Card` wraps itself in `StarFramed`. Keep call sites on these names so upstream code picks the look up unchanged; a
-file that imports `package:prism_ui/prism_ui.dart` itself must hide those names, and a test that looks for the card
-prism_ui builds inside its own widgets finds `prism.Card`. The app `Scaffold` lays the backdrop under every
-full page (not under sheets) and sets its title in the serif face; `StarChartScope.litOf` brightens the backdrop
-while the core runs.

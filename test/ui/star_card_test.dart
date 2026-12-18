@@ -132,17 +132,7 @@ void main() {
     );
     expect(_frameOf(tester, find.text('classic')), isNull);
     expect(find.byType(prism.Card), findsOneWidget);
-    expect(
-      Card.minimumOf(tester.element(find.text('classic'))),
-      prism.Card.minimumOf(tester.element(find.text('classic'))),
-    );
-    expect(
-      Card.paddingOf(
-        tester.element(find.text('classic')),
-        const EdgeInsets.all(8),
-      ),
-      const EdgeInsets.all(8),
-    );
+    expect(Card.minimumSize, prism.Card.minimumSize);
   });
 
   testWidgets('rows outside a framed group join into one frame by place', (

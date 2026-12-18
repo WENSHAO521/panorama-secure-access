@@ -53,7 +53,7 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
     final profile = ref.watch(
       profileProvider(
         profileId,
-      ).select((state) => (state?.scriptId, state?.matchTarget)),
+      ).select((state) => (state?.scriptId, state?.exitTargets)),
     );
     final rules = ref.watch(profileRulesProvider(profileId)).value;
     final disabledRuleIds = ref
@@ -103,23 +103,23 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
         inputs != null &&
         (_unappliedOnOpen ||
             !const DeepCollectionEquality().equals(_applied, inputs));
-    return ArrivalHold(
-      ready: inputs != null,
-      child: ProfileIdProvider(
-        profileId: widget.profileId,
-        child: Scaffold(
-          title: appLocalizations.extend,
-          isLoading: _applying,
-          actions: [
-            if (hasChanges || _applying)
-              FilledButton(
-                onPressed: _applying || inputs == null
-                    ? null
-                    : () => _handleApplyNow(inputs),
-                child: Text(appLocalizations.applyNow),
-              ),
-          ],
-          body: ScrollConfiguration(
+    return ProfileIdProvider(
+      profileId: widget.profileId,
+      child: Scaffold(
+        title: appLocalizations.extend,
+        isLoading: _applying,
+        actions: [
+          if (hasChanges || _applying)
+            FilledButton(
+              onPressed: _applying || inputs == null
+                  ? null
+                  : () => _handleApplyNow(inputs),
+              child: Text(appLocalizations.applyNow),
+            ),
+        ],
+        body: NullStatusSwitcher(
+          isLoading: inputs == null,
+          child: ScrollConfiguration(
             behavior: const ShowBarScrollBehavior(),
             child: CustomScrollView(
               slivers: [
@@ -127,7 +127,6 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
                   child: SizedBox(height: context.sectionsTopPadding),
                 ),
                 const ScriptContent(),
-                const SliverToBoxAdapter(child: SizedBox(height: 16)),
                 const AddedRulesContent(),
                 SliverToBoxAdapter(
                   child: SizedBox(height: context.bottomInset),
