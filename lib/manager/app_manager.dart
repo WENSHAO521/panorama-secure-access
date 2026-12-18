@@ -136,6 +136,14 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
   }
 }
 
+/// The corner banner of a build that is not stable: CI builds the beta
+/// channel with the `pre` environment, which users know as BETA.
+@visibleForTesting
+String envBannerOf(String appEnv) => switch (appEnv) {
+  'pre' => 'BETA',
+  _ => appEnv.toUpperCase(),
+};
+
 class AppEnvManager extends ConsumerWidget {
   final Widget child;
 
@@ -148,7 +156,7 @@ class AppEnvManager extends ConsumerWidget {
     if (!globalState.isPre) {
       return null;
     }
-    return kDebugMode ? 'DEBUG' : globalState.appEnv.toUpperCase();
+    return kDebugMode ? 'DEBUG' : envBannerOf(globalState.appEnv);
   }
 
   @override

@@ -38,4 +38,9 @@ void main() {
     expect(banner.message, 'SAFE MODE');
     expect(find.byKey(const Key('child')), findsOneWidget);
   });
+
+  test('a beta build is bannered BETA, a dev build DEV', () {
+    expect(envBannerOf('pre'), 'BETA');
+    expect(envBannerOf('dev'), 'DEV');
+  });
 }
