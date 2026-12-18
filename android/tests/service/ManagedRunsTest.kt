@@ -1,9 +1,9 @@
-package com.follow.clash.service
+package com.panoramasg.secureaccess.service
 
-import com.follow.clash.common.AccessControlMode
-import com.follow.clash.common.RunId
-import com.follow.clash.service.models.AccessControlProps
-import com.follow.clash.service.models.VpnOptions
+import com.panoramasg.secureaccess.common.AccessControlMode
+import com.panoramasg.secureaccess.common.RunId
+import com.panoramasg.secureaccess.service.models.AccessControlProps
+import com.panoramasg.secureaccess.service.models.VpnOptions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

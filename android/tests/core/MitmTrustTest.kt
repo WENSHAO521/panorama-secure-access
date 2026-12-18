@@ -1,4 +1,4 @@
-package com.follow.clash.core
+package com.panoramasg.secureaccess.core
 
 import com.google.gson.JsonParser
 import org.junit.Assert.assertEquals

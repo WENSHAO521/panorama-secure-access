@@ -1,21 +1,21 @@
-package com.follow.clash
+package com.panoramasg.secureaccess
 
-import com.follow.clash.common.AccessControlMode
-import com.follow.clash.common.BroadcastAction
-import com.follow.clash.common.RunId
-import com.follow.clash.common.extras
-import com.follow.clash.core.CoreCallException
-import com.follow.clash.models.SharedState
-import com.follow.clash.plugins.ServiceChannel
-import com.follow.clash.plugins.VpnConsent
-import com.follow.clash.plugins.VpnPreparation
-import com.follow.clash.service.ManagedRuns
-import com.follow.clash.service.ManagedService
-import com.follow.clash.service.RunResources
-import com.follow.clash.service.Tunnel
-import com.follow.clash.service.models.AccessControlProps
-import com.follow.clash.service.models.NotificationParams
-import com.follow.clash.service.models.VpnOptions
+import com.panoramasg.secureaccess.common.AccessControlMode
+import com.panoramasg.secureaccess.common.BroadcastAction
+import com.panoramasg.secureaccess.common.RunId
+import com.panoramasg.secureaccess.common.extras
+import com.panoramasg.secureaccess.core.CoreCallException
+import com.panoramasg.secureaccess.models.SharedState
+import com.panoramasg.secureaccess.plugins.ServiceChannel
+import com.panoramasg.secureaccess.plugins.VpnConsent
+import com.panoramasg.secureaccess.plugins.VpnPreparation
+import com.panoramasg.secureaccess.service.ManagedRuns
+import com.panoramasg.secureaccess.service.ManagedService
+import com.panoramasg.secureaccess.service.RunResources
+import com.panoramasg.secureaccess.service.Tunnel
+import com.panoramasg.secureaccess.service.models.AccessControlProps
+import com.panoramasg.secureaccess.service.models.NotificationParams
+import com.panoramasg.secureaccess.service.models.VpnOptions
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import io.flutter.plugin.common.BinaryMessenger
@@ -372,7 +372,7 @@ private class FakeHost(
         log = { logs += it },
         onLost = { stillBound, release -> machine.handleBindingLost(stillBound, release) },
     )
-    override val homeDirPath = "/data/user/0/com.follow.clash/files"
+    override val homeDirPath = "/data/user/0/com.panoramasg.secureaccess/files"
     override val sdkInt = 34
 
     val runtime: ServiceRuntime?

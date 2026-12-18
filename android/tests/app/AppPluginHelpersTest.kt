@@ -1,8 +1,8 @@
-package com.follow.clash.plugins
+package com.panoramasg.secureaccess.plugins
 
 import android.content.pm.PackageManager
-import com.follow.clash.common.QuickAction
-import com.follow.clash.common.shortcutId
+import com.panoramasg.secureaccess.common.QuickAction
+import com.panoramasg.secureaccess.common.shortcutId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

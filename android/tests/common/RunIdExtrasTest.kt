@@ -1,4 +1,4 @@
-package com.follow.clash.common
+package com.panoramasg.secureaccess.common
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

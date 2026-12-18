@@ -1,6 +1,6 @@
-package com.follow.clash
+package com.panoramasg.secureaccess
 
-import com.follow.clash.models.RunObservation
+import com.panoramasg.secureaccess.models.RunObservation
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File

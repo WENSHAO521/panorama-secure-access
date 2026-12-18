@@ -1,7 +1,7 @@
-package com.follow.clash.service
+package com.panoramasg.secureaccess.service
 
-import com.follow.clash.service.models.Traffic
-import com.follow.clash.service.models.speedText
+import com.panoramasg.secureaccess.service.models.Traffic
+import com.panoramasg.secureaccess.service.models.speedText
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch

@@ -1,6 +1,6 @@
-package com.follow.clash.plugins
+package com.panoramasg.secureaccess.plugins
 
-import com.follow.clash.VpnConsentRequest
+import com.panoramasg.secureaccess.VpnConsentRequest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
