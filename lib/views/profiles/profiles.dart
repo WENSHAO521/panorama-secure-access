@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -18,6 +19,12 @@ import 'edit.dart';
 import 'preview.dart';
 
 const _infoGap = 4.0;
+
+Future<void> syncProfile(WidgetRef ref, Profile profile) async {
+  await globalState.loadingRun(() async {
+    await ref.read(profilesActionProvider.notifier).updateProfile(profile);
+  }, tag: LoadingTag.profiles);
+}
 
 double get _profileItemHeight {
   final measure = globalState.measure;
@@ -51,7 +58,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
     final updateProfiles = profiles.map<Future>((profile) async {
       if (profile.type != ProfileType.url) return;
       try {
-        await profilesAction.updateProfile(profile, showLoading: true);
+        await profilesAction.updateProfile(profile);
       } catch (e) {
         messages.add(
           UpdatingMessage(
@@ -311,9 +318,7 @@ class ProfileItem extends ConsumerWidget {
   Future updateProfile(WidgetRef ref) async {
     if (profile.type != ProfileType.url) return;
     await globalState.loadingRun(() async {
-      await ref
-          .read(profilesActionProvider.notifier)
-          .updateProfile(profile, showLoading: true);
+      await ref.read(profilesActionProvider.notifier).updateProfile(profile);
     }, tag: LoadingTag.profiles);
   }
 
@@ -506,7 +511,7 @@ class ProfileItem extends ConsumerWidget {
     final subscriptionInfo = _subscriptionInfo;
     final isSelected = profile.id == groupValue;
     return ContextMenuRegion(
-      menuItems: isUpdating ? null : _menuItems(context, ref),
+      menuBuilder: isUpdating ? null : (context) => _menuItems(context, ref),
       child: Card(
         enterActionsOnRight: true,
         radius: AppCorner.xl,

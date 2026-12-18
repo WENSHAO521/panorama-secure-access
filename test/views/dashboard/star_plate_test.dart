@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/ip_quality.dart';
@@ -70,6 +71,7 @@ void main() {
 
   Future<void> pumpCard(WidgetTester tester) async {
     globalState.container = container;
+    container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,

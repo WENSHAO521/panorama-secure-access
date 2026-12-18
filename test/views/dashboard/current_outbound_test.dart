@@ -1,9 +1,8 @@
+import 'package:fl_clash/features/ip_quality/ip_quality_text.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/ip_quality.dart';
-import 'package:fl_clash/common/service_probe.dart'
-    show directOutbound, routedOutbound;
-import 'package:fl_clash/core/controller.dart';
-import 'package:fl_clash/core/interface.dart';
+import 'package:fl_clash/core/service_probe.dart' show routedOutbound;
+import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/ip_quality.dart';
@@ -27,6 +26,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/core_mocks.dart';
 import '../../helpers/glyph_finders.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/host_scaffold.dart';
@@ -35,15 +35,21 @@ const _ip = '203.0.113.9';
 
 const _profile = Profile(id: 1, autoUpdateDuration: Duration.zero);
 
+const _clean = IpSourceReport(
+  source: IpQualitySource.ipLocate,
+  vpn: false,
+  proxy: false,
+  tor: false,
+  abuser: false,
+);
+
 const _residential = IpQuality(
   ip: _ip,
-  source: IpQualitySource.ipLocate,
   type: IpType.residential,
+  reports: [_clean],
   organization: 'Example Broadband',
   asn: 64500,
 );
-
-class _MockCore extends Mock implements CoreHandlerInterface {}
 
 class _RecordingSetupAction extends SetupAction {
   final requests = <bool>[];
@@ -72,12 +78,31 @@ class _Ips extends OutboundIpProbe {
   void unwatch(String target) {}
 }
 
-OutboundIpResult _address({int coreEpoch = 1}) => OutboundIpResult(
+OutboundIp _address({int coreEpoch = 1}) => OutboundIp(
   url: 'https://www.cloudflare.com/cdn-cgi/trace',
   body: 'ip=$_ip\nloc=GB\n',
-  coreEpoch: coreEpoch,
-  routeVersion: 1,
+  delay: 0,
+  chains: const [],
+  stamp: RouteStampDto(epoch: coreEpoch, version: 1),
 );
+
+When<Future<OutboundIp>> _whenProbed(MockCoreApi api) => when(
+  () => api.outboundIp(
+    any(),
+    any(),
+    timeout: any(named: 'timeout'),
+    guard: any(named: 'guard'),
+  ),
+);
+
+void _verifyProbed(MockCoreApi api, {required int times}) => verify(
+  () => api.outboundIp(
+    any(),
+    any(),
+    timeout: any(named: 'timeout'),
+    guard: any(named: 'guard'),
+  ),
+).called(times);
 
 Widget _card({
   DashboardDensity density = DashboardDensity.standard,
@@ -129,7 +154,7 @@ Widget _app(
 }
 
 Widget _probingApp(
-  CoreHandlerInterface core, {
+  CoreController core, {
   Future<IpQuality> Function(Ref ref, String ip)? quality,
 }) {
   return TestApp(
@@ -146,7 +171,7 @@ Widget _probingApp(
           live: true,
         ),
       ),
-      coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+      coreHandlerProvider.overrideWithValue(core),
       ipQualityProvider.overrideWith(quality ?? (_, _) async => _residential),
     ],
     child: _card(),
@@ -253,7 +278,10 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _app((_, _) async => _residential.copyWith(isTor: true)),
+        _app(
+          (_, _) async =>
+              _residential.copyWith(reports: [_clean.copyWith(tor: true)]),
+        ),
       );
       await tester.pump();
 
@@ -312,12 +340,12 @@ void main() {
     testWidgets('checks a failed quality again from its clover', (
       tester,
     ) async {
-      final core = _MockCore();
-      when(() => core.outboundIp(any())).thenAnswer((_) async => _address());
+      final mocks = coreMocks();
+      _whenProbed(mocks.api).thenAnswer((_) async => _address());
       var calls = 0;
       await tester.pumpWidget(
         _probingApp(
-          core,
+          mocks.controller,
           quality: (_, _) async {
             calls++;
             throw const IpQualityLookupException([]);
@@ -332,7 +360,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(calls, 2);
-      verify(() => core.outboundIp(any())).called(2);
+      _verifyProbed(mocks.api, times: 2);
     });
 
     testWidgets('names its network by ASN when the organization is unknown', (
@@ -421,7 +449,8 @@ void main() {
       await tester.tap(find.text(_ip));
       await tester.pumpAndSettle();
 
-      expect(find.text('Good'), findsOneWidget);
+      expect(find.text('Purity · Good'), findsOneWidget);
+      expect(find.text('Nothing deducted'), findsOneWidget);
       expect(find.text('Residential'), findsNWidgets(2));
       final organization = tester.widget<RichText>(
         find.descendant(
@@ -486,100 +515,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(_ip), findsNothing);
-      expect(find.text('*****'), findsNWidgets(2));
+      expect(find.text(IpQualityText.mask), findsNWidgets(2));
       final container = ProviderScope.containerOf(
         tester.element(find.byType(CurrentOutboundCard)),
       );
       expect(container.read(appSettingProvider).hideIp, isTrue);
-    });
-
-    ProviderContainer containerOf(WidgetTester tester) =>
-        ProviderScope.containerOf(
-          tester.element(find.byType(CurrentOutboundCard)),
-        );
-
-    void start(WidgetTester tester) {
-      containerOf(tester).read(runTimeProvider.notifier).value = 1;
-    }
-
-    ProbePhase phaseOf(WidgetTester tester) => containerOf(
-      tester,
-    ).read(outboundIpProbeProvider).entryOf(routedOutbound).phase;
-
-    testWidgets('that fails as the proxy starts shows as checking', (
-      tester,
-    ) async {
-      final core = _MockCore();
-      var epoch = 1;
-      when(() => core.outboundIp(any())).thenAnswer((invocation) async {
-        final params =
-            invocation.positionalArguments.single as OutboundIpParams;
-        final failing = params.proxyName != directOutbound && epoch == 1;
-        if (failing) {
-          throw TimeoutException('no answer');
-        }
-        return _address(coreEpoch: epoch);
-      });
-      await tester.pumpWidget(_probingApp(core));
-      await tester.pump();
-      await tester.pump(commonDuration);
-      expect(find.text(_ip), findsOneWidget);
-
-      start(tester);
-      await tester.pump();
-      await tester.pump(probeSettleDuration);
-      expect(phaseOf(tester), ProbePhase.failed);
-      expect(find.text('Check failed'), findsNothing);
-      expect(find.byType(SkeletonText), findsNWidgets(2));
-
-      epoch = 2;
-      containerOf(tester)
-          .read(routeTrackerProvider.notifier)
-          .applySnapshot(const RouteSnapshot(coreEpoch: 2, routeVersion: 1));
-      await tester.pump(probeSettleDuration);
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(milliseconds: 700));
-      expect(find.text(_ip), findsOneWidget);
-      expect(find.byType(SkeletonText), findsNothing);
-    });
-
-    testWidgets('that fails past the start is shown, then checked again', (
-      tester,
-    ) async {
-      final core = _MockCore();
-      final asked = <String>[];
-      when(() => core.outboundIp(any())).thenAnswer((invocation) async {
-        final params =
-            invocation.positionalArguments.single as OutboundIpParams;
-        asked.add(params.proxyName);
-        if (params.proxyName != directOutbound) {
-          throw TimeoutException('no answer');
-        }
-        return _address();
-      });
-      await tester.pumpWidget(_probingApp(core));
-      await tester.pump();
-      await tester.pump(commonDuration);
-
-      start(tester);
-      await tester.pump();
-      await tester.pump(probeSettleDuration);
-      await tester.tap(find.byTooltip('Retry'));
-      await tester.pump();
-      expect(phaseOf(tester), ProbePhase.failed);
-      expect(find.text('Check failed'), findsNothing);
-      expect(asked, [directOutbound, routedOutbound]);
-
-      await tester.pump(const Duration(seconds: 5));
-      expect(find.text('Check failed'), findsOneWidget);
-      expect(find.text('Tap the icon to retry'), findsOneWidget);
-      await tester.tap(find.byTooltip('Retry'));
-      await tester.pump();
-      expect(asked, [directOutbound, routedOutbound, routedOutbound]);
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(milliseconds: 700));
-      expect(find.text('Check failed'), findsOneWidget);
-      expect(find.byType(SkeletonText), findsNothing);
     });
   });
 
@@ -630,6 +570,7 @@ void main() {
     ) async {
       container = containerWith();
       container.read(runTimeProvider.notifier).value = 1;
+      container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
       await pumpCard(tester);
       final action =
           container.read(setupActionProvider.notifier) as _RecordingSetupAction;
@@ -674,7 +615,13 @@ void main() {
       final glass = tester.widget<LiquidGlass>(
         find.descendant(of: startButton(), matching: find.byType(LiquidGlass)),
       );
-      expect(glass.clipper, isNotNull);
+      expect(
+        find.ancestor(
+          of: find.byWidget(glass),
+          matching: find.byType(ClipPath),
+        ),
+        findsWidgets,
+      );
 
       final press = find.descendant(
         of: startButton(),

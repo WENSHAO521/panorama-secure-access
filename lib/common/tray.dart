@@ -21,6 +21,9 @@ class AppTray implements TrayPort {
 
   bool _isShutDown = false;
 
+  @override
+  bool get listsGroups => isMacOS;
+
   AppTray._internal({required this.isMacOS, required this.isWindows});
 
   factory AppTray() {
@@ -251,7 +254,7 @@ class AppTray implements TrayPort {
         _buildGroupSubmenu(
           group,
           selectedName: read(selectedProxyNameProvider(group.name)),
-          delays: delays[group.name] ?? const {},
+          delays: delays.of(group.name),
           onSelected: (proxyName) {
             proxiesAction.changeProxy(
               groupName: group.name,

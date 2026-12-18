@@ -27,30 +27,42 @@ class ListHeader extends StatelessWidget {
   const ListHeader({
     super.key,
     required this.title,
+    this.caption,
     this.padding,
     this.actions = const [],
     this.trailing,
+    this.atTop = false,
   });
 
   static const _actionSize = TonalButtonSize.section;
   static const _actionsGap = 6.0;
 
   final String title;
+
+  /// Sits under [title], and the actions center against the two together.
+  final String? caption;
   final List<IconButtonData> actions;
   final Widget? trailing;
   final EdgeInsets? padding;
 
+  /// Drops the gap above, for a list's first section.
+  final bool atTop;
+
   @override
   Widget build(BuildContext context) {
-    if (!StarChartScope.of(context)) {
+    // TODO(star-chart): draw the caption in the ruled heading too.
+    if (!StarChartScope.of(context) || caption != null) {
       return prism.ListHeader(
         title: title,
+        caption: caption,
         padding: padding,
         actions: actions,
         trailing: trailing,
+        atTop: atTop,
       );
     }
-    final inset = padding ?? listHeaderPaddingOf(context);
+    final baseInset = padding ?? listHeaderPaddingOf(context);
+    final inset = atTop ? baseInset.copyWith(top: 0) : baseInset;
     final style = AppTextStyle.headline.of(context);
     final lineHeight = MeasureScope.of(
       context,
@@ -162,15 +174,19 @@ Widget generateSection({
   required Iterable<Widget> items,
   List<IconButtonData> actions = const [],
   String? footer,
+  bool atTop = false,
+  bool last = false,
 }) {
   return Column(
     children: [
       if (items.isNotEmpty)
-        title != null
-            ? ListHeader(title: title, actions: actions)
-            : const ListSectionGap(),
+        if (title != null)
+          ListHeader(title: title, actions: actions, atTop: atTop)
+        else if (!atTop)
+          const ListSectionGap(),
       if (items.isNotEmpty) generateGroup(items),
-      if (items.isNotEmpty && footer != null) ListFooter(text: footer),
+      if (items.isNotEmpty && footer != null)
+        ListFooter(text: footer, last: last),
     ],
   );
 }
@@ -179,13 +195,15 @@ Widget generateAnimatedSection({
   String? title,
   required List<Widget> items,
   String? footer,
+  bool last = false,
 }) {
   return Column(
     children: [
       if (items.isNotEmpty)
         title != null ? ListHeader(title: title) : const ListSectionGap(),
       _StarGroup(child: AnimatedEntries(grouped: true, children: items)),
-      if (items.isNotEmpty && footer != null) ListFooter(text: footer),
+      if (items.isNotEmpty && footer != null)
+        ListFooter(text: footer, last: last),
     ],
   );
 }
@@ -196,27 +214,35 @@ Widget generateSliverSection<T>({
   required Widget Function(T item) itemBuilder,
   List<IconButtonData> actions = const [],
   String? footer,
+  bool atTop = false,
+  bool last = false,
+  bool addAutomaticKeepAlives = true,
 }) {
   if (items.isEmpty) {
     return const SliverToBoxAdapter();
   }
   return SliverMainAxisGroup(
     slivers: [
-      SliverToBoxAdapter(
-        child: title != null
-            ? ListHeader(title: title, actions: actions)
-            : const ListSectionGap(),
-      ),
+      if (title != null)
+        SliverToBoxAdapter(
+          child: ListHeader(title: title, actions: actions, atTop: atTop),
+        )
+      else if (!atTop)
+        const SliverToBoxAdapter(child: ListSectionGap()),
       _StarSliverGroup(
         sliver: SliverPrismList(
           itemCount: items.length,
+          addAutomaticKeepAlives: addAutomaticKeepAlives,
           itemBuilder: (_, index) => ItemPositionProvider(
             position: ItemPosition.get(index, items.length),
             child: itemBuilder(items[index]),
           ),
         ),
       ),
-      if (footer != null) SliverToBoxAdapter(child: ListFooter(text: footer)),
+      if (footer != null)
+        SliverToBoxAdapter(
+          child: ListFooter(text: footer, last: last),
+        ),
     ],
   );
 }
@@ -281,25 +307,33 @@ class DecorationListItem extends StatelessWidget {
     this.contentPadding,
     required this.title,
     this.leading,
+    this.useItemIcon = false,
     this.trailing,
     this.subtitle,
     this.isSelected,
     this.onPressed,
     this.horizontalTitleGap,
     this.minVerticalPadding,
+    this.alignment = ListRowAlignment.center,
+    this.minHeight,
     this.invalid = false,
+    this.separated = true,
   });
 
   final Widget title;
   final Widget? subtitle;
   final Widget? leading;
+  final bool useItemIcon;
   final Widget? trailing;
   final bool? isSelected;
   final double? horizontalTitleGap;
   final EdgeInsetsGeometry? contentPadding;
   final VoidCallback? onPressed;
   final double? minVerticalPadding;
+  final ListRowAlignment alignment;
+  final double? minHeight;
   final bool invalid;
+  final bool separated;
 
   @override
   Widget build(BuildContext context) => _RowFrame(
@@ -307,13 +341,17 @@ class DecorationListItem extends StatelessWidget {
       contentPadding: contentPadding,
       title: title,
       leading: leading,
+      useItemIcon: useItemIcon,
       trailing: trailing,
       subtitle: subtitle,
       isSelected: isSelected,
       onPressed: onPressed,
       horizontalTitleGap: horizontalTitleGap,
       minVerticalPadding: minVerticalPadding,
+      alignment: alignment,
+      minHeight: minHeight,
       invalid: invalid,
+      separated: separated,
     ),
   );
 }

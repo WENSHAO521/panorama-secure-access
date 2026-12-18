@@ -26,6 +26,8 @@ Read these only when the task touches their area:
   Flutter version.
 - [.agents/rust-migration.md](.agents/rust-migration.md): order and procedure for moving app logic into
   `plugins/rust_api`.
+- [.agents/upstream-sync.md](.agents/upstream-sync.md): which upstreams this fork follows and how to take their
+  changes.
 - [.agents/skills.md](.agents/skills.md): index of repo-scoped skills in `.agents/skills/`.
 
 ## Highest Priority Rules

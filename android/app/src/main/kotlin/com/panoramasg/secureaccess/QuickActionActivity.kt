@@ -5,11 +5,9 @@ import android.content.Intent
 import android.net.VpnService
 import android.os.Bundle
 import androidx.core.content.pm.ShortcutManagerCompat
-import com.panoramasg.secureaccess.common.GlobalState
 import com.panoramasg.secureaccess.common.QuickAction
 import com.panoramasg.secureaccess.common.action
 import com.panoramasg.secureaccess.common.shortcutId
-import kotlinx.coroutines.launch
 
 class QuickActionActivity : Activity() {
     private var awaitingConsent: QuickAction? = null
@@ -68,12 +66,10 @@ class QuickActionActivity : Activity() {
     }
 
     private fun dispatch(action: QuickAction) {
-        GlobalState.launch {
-            when (action) {
-                QuickAction.START -> ServiceState.handleStartAction()
-                QuickAction.STOP -> ServiceState.handleStopAction()
-                QuickAction.TOGGLE -> ServiceState.handleToggleAction()
-            }
+        when (action) {
+            QuickAction.START -> ServiceState.handleStartAction()
+            QuickAction.STOP -> ServiceState.handleStopAction()
+            QuickAction.TOGGLE -> ServiceState.handleToggleAction()
         }
     }
 

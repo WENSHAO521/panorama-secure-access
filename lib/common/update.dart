@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/desktop/privilege.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:path/path.dart' as p;
 
@@ -235,7 +236,8 @@ class Updater {
 
   static Future<bool> install(File file) async {
     if (system.isWindows) {
-      return windows?.runas(file.path, windowsUpdateArguments(pid)) ?? false;
+      return await windows?.runas(file.path, windowsUpdateArguments(pid)) !=
+          null;
     }
     if (system.isMacOS) {
       return (await Process.run('open', [file.path])).exitCode == 0;

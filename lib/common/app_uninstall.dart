@@ -6,7 +6,6 @@ import 'package:path/path.dart' as p;
 import 'constant.dart';
 import 'linux_elevation.dart';
 import 'print.dart';
-import 'protocol.dart';
 import 'system.dart';
 
 /// Windows has a real uninstaller, so it never shows the in-app action.

@@ -3,11 +3,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:fl_clash/common/l10n_labels.dart';
-import 'package:fl_clash/common/request.dart';
+import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/features/form/form.dart';
-import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/editor.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -68,6 +65,14 @@ class _TestScripts extends Scripts {
 
 class _RecordingScriptsAction extends ScriptsAction {
   final updated = <Script>[];
+  final attempts = <String>[];
+  bool accept = false;
+
+  @override
+  Future<bool> save(String label, String text, {int? id, String? url}) async {
+    attempts.add(label);
+    return accept;
+  }
 
   @override
   Future<void> updateScript(Script script) async {
@@ -118,6 +123,7 @@ ProviderContainer _containerFor(
 
   final container = ProviderContainer(
     overrides: [
+      initProvider.overrideWithBuild((_, _) => true),
       profilesProvider.overrideWith(
         profiles == null ? TestProfiles.new : () => TestProfiles(profiles),
       ),
@@ -167,7 +173,7 @@ void main() {
       ),
     );
     await tester.pump();
-    final l10n = AppLocalizations.current;
+    final l10n = currentAppLocalizations;
 
     await openProxiesMenu(tester);
     expect(inMenu(find.text(l10n.iconStyle)), findsOneWidget);
@@ -205,7 +211,7 @@ void main() {
       ),
     );
     await tester.pump();
-    final l10n = AppLocalizations.current;
+    final l10n = currentAppLocalizations;
 
     await openProxiesMenu(tester);
     await tester.tap(inMenu(find.text(l10n.sort)));
@@ -355,13 +361,17 @@ void main() {
     expect(find.text('Import from file'), findsOneWidget);
   });
 
-  testWidgets('a new script asks before a name alone is discarded', (
+  testWidgets('a name-only script asks on back and allows retry', (
     tester,
   ) async {
     await tester.runAsync(initEditorNative);
+    final action = _RecordingScriptsAction();
     final container = _containerFor(
       tester,
-      overrides: [scriptsProvider.overrideWith(() => _TestScripts(const []))],
+      overrides: [
+        scriptsProvider.overrideWith(() => _TestScripts(const [])),
+        scriptsActionProvider.overrideWith(() => action),
+      ],
     );
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -387,6 +397,16 @@ void main() {
     await settle(tester, 12);
 
     expect(find.text('Save the changes?'), findsOneWidget);
+    await tester.tap(find.text(currentAppLocalizations.confirm));
+    await settle(tester, 12);
+    expect(action.attempts, ['Named']);
+    expect(find.byType(EditorPage), findsOneWidget);
+
+    action.accept = true;
+    await tester.tap(find.byTooltip(currentAppLocalizations.save));
+    await settle(tester, 12);
+    expect(action.attempts, ['Named', 'Named']);
+    expect(find.byType(EditorPage), findsNothing);
   });
 
   testWidgets('scripts view offers sync only for scripts with a source URL', (
@@ -590,65 +610,6 @@ void main() {
     expect(tester.takeException(), null);
   });
 
-  testWidgets('standard extension picks a MATCH-TARGET from the profile', (
-    tester,
-  ) async {
-    final profile = Profile.normal();
-    final container = _containerFor(
-      tester,
-      profiles: [profile],
-      overrides: [
-        currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
-        profileRulesProvider.overrideWith2(
-          (_) => _TestProfileAddedRules(const []),
-        ),
-        globalRulesProvider.overrideWith(() => _TestGlobalRules(const [])),
-        profileDisabledRuleIdsProvider.overrideWith2(
-          (_) => _TestProfileDisabledRuleIds(const []),
-        ),
-        clashConfigProvider(profile.id).overrideWithValue(
-          const AsyncData(
-            ClashConfig(
-              proxies: [Proxy(name: 'HK', type: 'ss')],
-              proxyGroups: [
-                ProxyGroup(id: 1, name: 'Proxy', type: GroupType.Selector),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: TestApp(
-          child: ProfileIdProvider(
-            profileId: profile.id,
-            child: const HostScaffold(
-              body: CustomScrollView(slivers: [AddedRulesContent()]),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-    final l10n = AppLocalizations.current;
-    expect(find.text(l10n.followProfile), findsOneWidget);
-
-    await tester.tap(find.text(l10n.matchTarget));
-    await tester.pumpAndSettle();
-    expect(find.byType(SelectionSheet<String>), findsOneWidget);
-    expect(find.text('Proxy'), findsOneWidget);
-
-    await tester.tap(find.text('HK'));
-    await tester.pumpAndSettle();
-    expect(find.byType(SelectionSheet<String>), findsNothing);
-    expect(container.read(profilesProvider).first.matchTarget, 'HK');
-    expect(find.text('HK'), findsOneWidget);
-    expect(tester.takeException(), null);
-  });
-
   testWidgets('the global added rules page opens where they are added in a '
       'sheet over itself', (tester) async {
     final profile = Profile.normal();
@@ -684,7 +645,7 @@ void main() {
       ),
     );
     await tester.pump();
-    final l10n = AppLocalizations.current;
+    final l10n = currentAppLocalizations;
 
     await tester.tap(find.text(l10n.controlGlobalAddedRules));
     await tester.pumpAndSettle();

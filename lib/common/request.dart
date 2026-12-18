@@ -28,13 +28,10 @@ class Request {
   Request() {
     dio = Dio(BaseOptions(headers: {'User-Agent': browserUa}));
     _clashDio = Dio();
-    _clashDio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: _createClient,
-    );
+    _clashDio.httpClientAdapter = _OverridesAwareAdapter(_createClient);
     _releaseDio = Dio(BaseOptions(connectTimeout: downloadTimeoutDuration));
-    _releaseDio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: () =>
-          _createClient()..badCertificateCallback = (_, _, _) => false,
+    _releaseDio.httpClientAdapter = _OverridesAwareAdapter(
+      () => _createClient()..badCertificateCallback = (_, _, _) => false,
     );
   }
 
@@ -213,7 +210,7 @@ class Request {
         validateStatus: (status) => status != null && status < 400,
       ),
     );
-    final location = response.headers.value(HttpHeaders.locationHeader);
+    final location = response.headers.firstValue(HttpHeaders.locationHeader);
     final segments = Uri.tryParse(location ?? '')?.pathSegments ?? const [];
     final tagIndex = segments.indexOf('tag') + 1;
     if (tagIndex == 0 || tagIndex >= segments.length) {
@@ -283,26 +280,38 @@ bool isHeaderName(String name) => _headerName.hasMatch(name);
 
 bool isHeaderValue(String value) => _headerValue.hasMatch(value);
 
-String _decodeUserInfo(String value) {
+/// A stray `%` throws [ArgumentError]; a valid escape of bytes that are not
+/// UTF-8, such as `%FF`, throws [FormatException].
+String? _tryDecodeComponent(String value) {
   try {
     return Uri.decodeComponent(value);
   } on ArgumentError {
-    return value;
+    return null;
+  } on FormatException {
+    return null;
   }
 }
 
+String _decodeUserInfo(String value) => _tryDecodeComponent(value) ?? value;
+
 String? getFileNameForDisposition(String? disposition) {
   if (disposition == null) return null;
-  final parseValue = HeaderValue.parse(disposition);
-  final parameters = parseValue.parameters;
+  final Map<String, String?> parameters;
+  try {
+    parameters = HeaderValue.parse(disposition).parameters;
+  } on HttpException {
+    return null;
+  }
   final fileNamePointKey = parameters.keys.firstWhere(
     (key) => key == 'filename*',
     orElse: () => '',
   );
   if (fileNamePointKey.isNotEmpty) {
     final res = parameters[fileNamePointKey]?.split("''") ?? [];
-    if (res.length >= 2) {
-      return Uri.decodeComponent(res[1]);
+    // RFC 6266 §3: a field that does not decode is ignored.
+    final decoded = res.length >= 2 ? _tryDecodeComponent(res[1]) : null;
+    if (decoded != null) {
+      return decoded;
     }
   }
   final fileNameKey = parameters.keys.firstWhere(
@@ -311,4 +320,47 @@ String? getFileNameForDisposition(String? disposition) {
   );
   if (fileNameKey.isEmpty) return null;
   return parameters[fileNameKey];
+}
+
+/// Builds its client again when [HttpOverrides.current] changes, which a
+/// cached [IOHttpClientAdapter] would keep using.
+class _OverridesAwareAdapter implements HttpClientAdapter {
+  _OverridesAwareAdapter([this._createHttpClient]);
+
+  final HttpClient Function()? _createHttpClient;
+  HttpOverrides? _overrides;
+  IOHttpClientAdapter? _inner;
+  var _closed = false;
+
+  IOHttpClientAdapter _adapter() {
+    final current = HttpOverrides.current;
+    final existing = _inner;
+    if (existing != null && identical(_overrides, current)) {
+      return existing;
+    }
+    existing?.close();
+    _overrides = current;
+    return _inner = IOHttpClientAdapter(createHttpClient: _createHttpClient);
+  }
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) {
+    if (_closed) {
+      throw StateError(
+        "Can't establish connection after the adapter was closed.",
+      );
+    }
+    return _adapter().fetch(options, requestStream, cancelFuture);
+  }
+
+  @override
+  void close({bool force = false}) {
+    _closed = true;
+    _inner?.close(force: force);
+    _inner = null;
+  }
 }

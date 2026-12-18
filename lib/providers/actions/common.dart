@@ -3,10 +3,18 @@ part of '../action.dart';
 @Riverpod(keepAlive: true)
 class CommonAction extends _$CommonAction {
   CoreController get _core => ref.read(coreHandlerProvider);
-  bool _isUpdatingTraffic = false;
+  StreamSubscription<TrafficSample>? _trafficSubscription;
+  var _trafficFeed = TrafficFeed.off;
 
   @override
-  void build() {}
+  void build() {
+    ref.onDispose(() => _trafficSubscription?.cancel());
+    ref.listen(coreStatusProvider, (_, _) => _syncTrafficFeed());
+    ref.listen(
+      appSettingProvider.select((state) => state.onlyStatisticsProxy),
+      (_, _) => _syncTrafficFeed(),
+    );
+  }
 
   void toggleRunning() {
     unawaited(setRunning(!ref.read(isStartProvider)));
@@ -15,6 +23,18 @@ class CommonAction extends _$CommonAction {
   /// Whether the request went through; a failure has already shown its
   /// banner.
   Future<bool> setRunning(bool running) async {
+    if (!ref.read(safeModeProvider) && _core.androidService != null) {
+      final view = ref.read(androidServiceViewProvider);
+      if (running && (!view.known || view.animation == true)) return false;
+      ref.read(androidServiceViewProvider.notifier).animate(running);
+    }
+    if (running && ref.read(coreStatusProvider) == CoreStatus.disconnected) {
+      ref.read(setupActionProvider.notifier).resumeOnRestart();
+      final restarted = await globalState.safeRun(
+        ref.read(coreActionProvider.notifier).restartCore,
+      );
+      return restarted ?? false;
+    }
     final applied = await globalState.safeRun(
       () => ref
           .read(setupActionProvider.notifier)
@@ -47,40 +67,14 @@ class CommonAction extends _$CommonAction {
     });
   }
 
-  Future<void> updateTraffic() async {
-    if (_isUpdatingTraffic) {
+  /// The subscription ends with [TrafficFeed.off], so a feed nobody shows
+  /// costs the Core nothing.
+  void setTrafficFeed(TrafficFeed feed) {
+    if (_trafficFeed == feed) {
       return;
     }
-    _isUpdatingTraffic = true;
-    try {
-      final onlyStatisticsProxy = ref.read(
-        appSettingProvider.select((state) => state.onlyStatisticsProxy),
-      );
-      final [traffic, totalTraffic] = await Future.wait([
-        _readTraffic(() => _core.getTraffic(onlyStatisticsProxy)),
-        _readTraffic(() => _core.getTotalTraffic(onlyStatisticsProxy)),
-      ]);
-      if (traffic != null) {
-        ref.read(trafficsProvider.notifier).addTraffic(traffic);
-      }
-      if (totalTraffic != null) {
-        ref.read(totalTrafficProvider.notifier).value = totalTraffic;
-      }
-    } finally {
-      _isUpdatingTraffic = false;
-    }
-  }
-
-  Future<Traffic?> _readTraffic(Future<Traffic> Function() request) async {
-    try {
-      return await request();
-    } catch (error) {
-      commonPrint.log(
-        'updateTraffic error: $error',
-        logLevel: coreFailureLogLevel(error),
-      );
-      return null;
-    }
+    _trafficFeed = feed;
+    _syncTrafficFeed();
   }
 
   Future<bool> autoCheckUpdate() async {
@@ -199,5 +193,38 @@ class CommonAction extends _$CommonAction {
         ),
       );
     }
+  }
+
+  void _syncTrafficFeed() {
+    unawaited(_trafficSubscription?.cancel());
+    _trafficSubscription = null;
+    if (_trafficFeed == TrafficFeed.off ||
+        ref.read(coreStatusProvider) != CoreStatus.connected) {
+      return;
+    }
+    final onlyProxy = ref.read(
+      appSettingProvider.select((state) => state.onlyStatisticsProxy),
+    );
+    _trafficSubscription = _core.api
+        .watchTraffic(
+          intervalMs: 1000,
+          onlyProxy: onlyProxy,
+          changesOnly: _trafficFeed == TrafficFeed.changesOnly,
+        )
+        .listen(
+          (sample) {
+            ref
+                .read(trafficsProvider.notifier)
+                .addTraffic(trafficOf(sample.up, sample.down));
+            ref.read(totalTrafficProvider.notifier).value = trafficOf(
+              sample.totalUp,
+              sample.totalDown,
+            );
+          },
+          onError: (Object error) => commonPrint.log(
+            'traffic feed error: ${compactError(error)}',
+            logLevel: coreFailureLogLevel(error),
+          ),
+        );
   }
 }

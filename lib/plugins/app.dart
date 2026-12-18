@@ -3,16 +3,18 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:fl_clash/common/boot_guard.dart';
 import 'package:fl_clash/common/boot_record.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/plugins/app_icon.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
 const _platformProbeTimeout = Duration(seconds: 2);
 
-class App {
+class App extends AppIconSource {
   static App? _instance;
   late MethodChannel methodChannel;
   Function()? onExit;
@@ -40,6 +42,30 @@ class App {
   factory App() {
     _instance ??= App._internal();
     return _instance!;
+  }
+
+  Future<({int sdkInt, bool isTelevision})> getDeviceInfo() async {
+    final info = await methodChannel.invokeMapMethod<String, Object?>(
+      'getDeviceInfo',
+    );
+    return (
+      sdkInt: info!['sdkInt'] as int,
+      isTelevision: info['isTelevision'] as bool,
+    );
+  }
+
+  /// The name the user gave the device, when there is one, then its model.
+  Future<List<String>> getDeviceNames() async {
+    try {
+      return await methodChannel.invokeListMethod<String>('getDeviceNames') ??
+          const [];
+    } catch (error) {
+      commonPrint.log(
+        'Failed to read the device name: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+      return const [];
+    }
   }
 
   Future<bool?> moveTaskToBack() async {
@@ -89,78 +115,17 @@ class App {
     return Isolate.run(() => _parsePackageNames(packageNamesString));
   }
 
-  final Map<String, ImageProvider?> _packageIcons = {};
-  final Map<String, Future<ImageProvider?>> _packageIconTasks = {};
-  final TaskPool _packageIconPool = TaskPool(maxConcurrentIconLoads);
-
-  ImageProvider? getCachedPackageIcon(String packageName) {
-    return _packageIcons[packageName];
-  }
-
-  Future<ImageProvider?> getPackageIcon(String packageName) {
-    if (_packageIcons.containsKey(packageName)) {
-      return Future.value(_packageIcons[packageName]);
-    }
-    return _packageIconTasks[packageName] ??= _loadPackageIcon(packageName);
-  }
-
-  // getPackageIconPath answers a package without an icon as it answers ''.
-  ImageProvider? getCachedOwnPackageIcon(String packageName) {
-    final icon = _packageIcons[packageName];
-    if (icon == null || !_packageIcons.containsKey('')) {
-      return null;
-    }
-    return icon == _packageIcons[''] ? null : icon;
-  }
-
-  Future<ImageProvider?> getOwnPackageIcon(String packageName) async {
-    if (packageName.isEmpty) {
-      return null;
-    }
-    final (icon, fallback) = await (
-      getPackageIcon(packageName),
-      getPackageIcon(''),
-    ).wait;
-    return icon == fallback ? null : icon;
-  }
-
-  Future<ImageProvider?> _loadPackageIcon(String packageName) async {
-    var icon = await _requestPackageIcon(packageName);
-    if (icon == null && packageName.isNotEmpty) {
-      icon = await getPackageIcon('');
-    }
-    _packageIcons[packageName] = icon;
-    unawaited(_packageIconTasks.remove(packageName));
-    return icon;
-  }
-
-  Future<ImageProvider?> _requestPackageIcon(String packageName) async {
-    try {
-      final path = await _packageIconPool.run(
-        () => methodChannel.invokeMethod<String>('getPackageIcon', {
-          'packageName': packageName,
-        }),
-      );
-      if (path == null || path.isEmpty) {
-        return null;
-      }
-      return FileImage(File(path));
-    } catch (error) {
-      commonPrint.log('getPackageIcon error: $error');
-      return null;
-    }
-  }
-
-  @visibleForTesting
-  void clearPackageIconCache() {
-    _packageIcons.clear();
-    _packageIconTasks.clear();
-  }
+  @override
+  Future<String?> loadIconFile(String id) =>
+      methodChannel.invokeMethod<String>('getPackageIcon', {'packageName': id});
 
   Future<bool> openFile(String path) async {
     return await methodChannel.invokeMethod<bool>('openFile', {'path': path}) ??
         false;
   }
+
+  Future<String?> getPackageLabel(String packageName) => methodChannel
+      .invokeMethod<String>('getPackageLabel', {'packageName': packageName});
 
   Future<bool?> tip(String? message) async {
     return methodChannel.invokeMethod<bool>('tip', {'message': '$message'});
@@ -179,6 +144,15 @@ class App {
       'value': value,
     });
   }
+
+  Future<bool> isBootRestoreEnabled() async =>
+      await methodChannel.invokeMethod<bool>('isBootRestoreEnabled') ?? false;
+
+  Future<bool> setBootRestore(bool enabled) async =>
+      await methodChannel.invokeMethod<bool>('setBootRestore', {
+        'enabled': enabled,
+      }) ??
+      false;
 
   Future<void> extractAsset(String asset, String path) async {
     await methodChannel.invokeMethod<bool>('extractAsset', {
@@ -284,3 +258,11 @@ List<String> _parsePackageNames(String raw) {
 }
 
 final app = system.isAndroid ? App() : null;
+
+final bootGuard = BootGuard(readExitInfo: () async => app?.getLastExitInfo());
+
+// Android's host name is "localhost".
+Future<List<String>> readDeviceNames() async =>
+    await app?.getDeviceNames() ?? hostDeviceNames(Platform.localHostname);
+
+List<String> hostDeviceNames(String hostName) => [hostName.split('.').first];
