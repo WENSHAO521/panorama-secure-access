@@ -7,15 +7,11 @@ proxy-groups:
     proxies:
       - "a"
       - "DIRECT"
-    interval: 300
 proxy-providers:
   p:
     type: "http"
     url: "https://a.test/p.yaml"
     path: "/profiles/providers/1/proxies/675c3fdb3a867c27e1daad5a6d6257cb"
-    health-check:
-      enable: true
-      interval: 300
 rule-providers:
   r:
     type: "http"
@@ -94,6 +90,7 @@ tun:
   auto-detect-interface: true
 geo-auto-update: true
 geo-update-interval: 48
+health-check-interval: 300
 sniffer:
   enable: true
   override-destination: true

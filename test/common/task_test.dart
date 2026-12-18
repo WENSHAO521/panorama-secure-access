@@ -483,12 +483,7 @@ void main() {
     expect(config['dns']['nameserver'], isNot(contains('system://')));
     expect(config['dns']['append-system'], isNull);
     expect(config['proxy-groups'], hasLength(1));
-    expect(config['proxy-groups'][0].keys, [
-      'name',
-      'type',
-      'proxies',
-      'interval',
-    ]);
+    expect(config['proxy-groups'][0].keys, ['name', 'type', 'proxies']);
     expect(config['proxy-groups'][0]['type'], 'select');
     expect(config['rules'], ['DOMAIN,custom.example,DIRECT']);
   });

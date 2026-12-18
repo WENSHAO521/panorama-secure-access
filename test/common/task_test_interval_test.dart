@@ -22,46 +22,22 @@ Future<YamlMap> _configOf(Map<String, dynamic> rawConfig) async {
 }
 
 void main() {
-  test('every group checks at the fixed interval, whatever it set', () async {
+  test('the core is asked to check at the fixed interval and the profile '
+      'keeps its own groups and providers', () async {
     final config = await _configOf({
       'proxy-groups': [
         {'name': 'auto', 'type': 'url-test', 'interval': 60},
-        {'name': 'pick', 'type': 'select'},
       ],
-    });
-
-    final groups = config['proxy-groups'] as YamlList;
-    expect(
-      [for (final group in groups) group['interval']],
-      [testInterval, testInterval],
-    );
-  });
-
-  test('every provider checks its health at the fixed interval', () async {
-    final config = await _configOf({
       'proxy-providers': {
-        'sub': {
-          'type': 'http',
-          'url': 'https://a.test/sub',
-          'health-check': {
-            'enable': false,
-            'url': 'https://a.test/check',
-            'interval': 30,
-          },
-        },
-        'bare': {'type': 'http', 'url': 'https://a.test/bare'},
+        'sub': {'type': 'http', 'url': 'https://a.test/sub'},
       },
     });
 
-    final providers = config['proxy-providers'] as YamlMap;
-    expect(providers['sub']['health-check'], {
-      'enable': true,
-      'url': 'https://a.test/check',
-      'interval': testInterval,
-    });
-    expect(providers['bare']['health-check'], {
-      'enable': true,
-      'interval': testInterval,
-    });
+    expect(config['health-check-interval'], testInterval);
+    expect((config['proxy-groups'] as YamlList).single['interval'], 60);
+    expect(
+      (config['proxy-providers'] as YamlMap)['sub'],
+      isNot(contains('health-check')),
+    );
   });
 }
