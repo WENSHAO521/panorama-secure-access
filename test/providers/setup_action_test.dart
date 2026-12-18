@@ -6769,15 +6769,10 @@ rules:
       expect(providers['sub']['health-check'], {
         'enable': true,
         'url': defaultTestUrl,
-        // The app checks every provider at the same pace.
-        'interval': testInterval,
+        'interval': 600,
       });
       expect(providers['sub']['type'], 'file');
-      expect((providers['plain'] as YamlMap).keys, {
-        'type',
-        'path',
-        'health-check',
-      });
+      expect((providers['plain'] as YamlMap).keys, {'type', 'path'});
     });
 
     test('a custom profile group taking in every proxy or provider declares '

@@ -309,6 +309,9 @@ void _applySnifferAndMitm(
   final realPatchConfig = data.realPatchConfig;
   rawConfig['geo-auto-update'] = realPatchConfig.geoAutoUpdate;
   rawConfig['geo-update-interval'] = realPatchConfig.geoUpdateInterval;
+  // The core checks every testing group and provider at this cadence,
+  // whatever the profile, its base or its script sets.
+  rawConfig['health-check-interval'] = testInterval;
   final snifferOverride = data.overrides.sniffer.overrideJson(
     data.overrides.snifferOverrideKeys,
   );
@@ -519,39 +522,6 @@ void _applyRulesAndGroups(
   rawConfig['rules'] = rules;
 }
 
-/// Checks every group and provider at [testInterval] seconds, whatever the
-/// profile or its script sets.
-void _applyTestInterval(Map<dynamic, dynamic> rawConfig) {
-  // Rebuilt rather than written into: a script may hand back maps typed to
-  // hold only strings.
-  if (rawConfig['proxy-groups'] case final List<dynamic> groups) {
-    rawConfig['proxy-groups'] = [
-      for (final group in groups)
-        if (group is Map)
-          <dynamic, dynamic>{...group, 'interval': testInterval}
-        else
-          group,
-    ];
-  }
-  if (rawConfig['proxy-providers'] case final Map<dynamic, dynamic> providers) {
-    rawConfig['proxy-providers'] = <dynamic, dynamic>{
-      for (final MapEntry(:key, :value) in providers.entries)
-        key: value is Map
-            ? <dynamic, dynamic>{
-                ...value,
-                'health-check': <dynamic, dynamic>{
-                  if (value['health-check']
-                      case final Map<dynamic, dynamic> check)
-                    ...check,
-                  'enable': true,
-                  'interval': testInterval,
-                },
-              }
-            : value,
-    };
-  }
-}
-
 Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   final rawConfig = Map.from(data.rawConfig);
   final os = data.os ?? Platform.operatingSystem;
@@ -564,7 +534,6 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
     _disableHostEffects(rawConfig);
   }
   _applyRulesAndGroups(rawConfig, data);
-  _applyTestInterval(rawConfig);
   final via = _applyMesh(rawConfig, data);
   final yaml = await _encodeYaml(Map<String, dynamic>.from(rawConfig));
   return (

@@ -254,8 +254,7 @@ const main = (config) => {
 const backupDatabaseName = 'database.sqlite';
 const configJsonName = 'config.json';
 
-/// Seconds between the health checks of every group and provider of a
-/// profile the app builds whole (one with a script, as the bundled default
-/// script makes most), overriding what the profile or its script sets. A
-/// profile sent to Concord as a base keeps its own until Concord takes it.
+/// Seconds between the health checks of every testing group and proxy
+/// provider, sent to the core as `health-check-interval` so it holds over
+/// whatever a profile, its base or its script sets.
 const testInterval = 300;

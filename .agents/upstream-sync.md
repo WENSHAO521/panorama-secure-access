@@ -6,7 +6,7 @@ This fork follows three upstreams. `.github/upstream.json` records, for each, th
 
 | Upstream | Reaches us through | How to take changes |
 | --- | --- | --- |
-| `concord-net/concord` `main` | submodule `concord` | Move the pin to the commit upstream FlClash pins, in the PR that ports that FlClash change. |
+| `concord-net/concord` `main` | `WENSHAO521/concord`, submodule `concord` | Merge the commit upstream FlClash pins into the fork's `main`, on top of our core patches, then move the pin, in the PR that ports that FlClash change. |
 | `chen08209/prism_ui` `main` | `WENSHAO521/PSG_psa_ui`, submodule `plugins/prism_ui` | Bring the change into the mirror first, then move the pin. Never pin a commit that only exists upstream. |
 | `concord-net/FlClash` `main` (was `chen08209/FlClash`) | nothing automatic | Read the diff and port by hand; see below. |
 
@@ -19,8 +19,9 @@ as a few very large commits that mix core, MITM, Tailscale and UI redesigns, so 
    `lib/models`, `lib/manager`, `android/`, `services/helper`, `plugins/setup`) with our brand names, and keep our
    star-chart UI (`lib/views`, `lib/widgets`, `lib/ui`, `lib/pages`).
 2. Upstream's new pages come in restyled to the star-chart look, not as upstream draws them.
-3. Our own core customs live on the app side: the 300 s health-check interval in `makeRealProfileTask`, the memory
-   limit as Concord's watchdog option.
+3. Our own core customs: the fork adds `health-check-interval`, which `makeRealProfileTask` sets to 300 s so every
+   testing group and provider checks at that pace, whether the profile goes as a base or whole; the memory limit is
+   Concord's watchdog option.
 
 ## Every sync
 

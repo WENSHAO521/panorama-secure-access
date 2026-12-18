@@ -60,6 +60,7 @@ const concordKeyTiers = <String, Map<String, ConcordTier>>{
     'memory-limit': ConcordTier.t1,
     'memory-safety-margin': ConcordTier.t1,
     'memory-report-only': ConcordTier.t1,
+    'health-check-interval': ConcordTier.t1,
     'iptables': ConcordTier.t2,
     'clash-for-android': ConcordTier.t2,
     'inbound-tfo': ConcordTier.t2,
