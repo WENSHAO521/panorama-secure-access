@@ -1575,7 +1575,7 @@ class _ThemeManagedTestApp extends StatelessWidget {
         AppUiLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      supportedLocales: AppLocalizations.delegate.supportedLocales,
+      supportedLocales: AppLocalizations.supportedLocales,
       builder: (_, child) => ThemeManager(child: child!),
       home: const HomePage(),
     );

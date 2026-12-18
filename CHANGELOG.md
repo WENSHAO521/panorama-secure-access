@@ -1,5 +1,20 @@
 # Changelog
 
+## v3.5.19 (2026-12-18)
+
+**Features**
+
+- **core** Test every group and provider at 300 s through our Concord fork (45b5cf4)
+- **dashboard** Star-chart look for the live status deck, and the usage today card (a2cc2b6)
+- **core** The proxy core is now Concord, the Rust core of upstream FlClash v0.9.6 (de614c3)
+- **core** Hysteria2, TUN IPv6 and DNS reset fixes carried into the core (693342b)
+
+**Bug Fixes**
+
+- **app** Beta builds wear a BETA corner banner instead of PRE (3acda7a)
+- **deps** Go 1.27.5 and golang.org/x/net v0.64.0 for govulncheck (f8e13c8)
+- **deps** Update serde_json in rust_api for RUSTSEC-2026-0649/0650/0659 (201cf7c)
+
 ## v3.5.18 (2026-11-28)
 
 **Features**

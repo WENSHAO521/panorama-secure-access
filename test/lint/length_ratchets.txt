@@ -1,0 +1,35 @@
+# File and function line ceilings (ratchet: ceilings only move down).
+# Defaults: 800 lines per file (lib/**/*.dart, android/**/*.kt), 120 lines per Dart function/method.
+# Exempt: lists that grow by one declaration per feature.
+file-exempt lib/core/api/dto.dart
+file-exempt lib/enum/enum.dart
+file-exempt lib/features/editor/clash_schema.dart
+file-exempt lib/models/clash_config.dart
+file-exempt lib/ui/icons/app_glyphs.dart
+file-lines lib/models/common.dart 1070
+file-lines lib/pages/scan.dart 887
+file-lines lib/providers/database.dart 1109
+file-lines lib/views/dashboard/widgets/card.dart 877
+file-lines lib/views/dashboard/widgets/connections_table.dart 902
+file-lines lib/views/dashboard/widgets/current_outbound.dart 1152
+file-lines lib/views/dashboard/widgets/service_status.dart 941
+file-lines lib/views/proxies/list.dart 804
+file-lines lib/views/theme.dart 1273
+file-lines lib/views/theme_preview.dart 1090
+fn-lines lib/common/network_diagnosis.dart::gradeNetworkDiagnosis 122
+fn-lines lib/database/database.dart::Database._migrateToCustomProfiles 133
+fn-lines lib/features/connection/mitm_exchange_detail.dart::_MitmExchangeDetail._buildOverview 127
+fn-lines lib/features/connection/tracker_timeline.dart::trackerTimelineEvents 158
+fn-lines lib/pages/error.dart::_InitErrorScreenState.build 128
+fn-lines lib/pages/scan.dart::_ScanPageState.build 121
+fn-lines lib/ui/list_item.dart::ListItem.build 127
+fn-lines lib/views/backup_and_restore.dart::_BackupAndRestoreState.build 137
+fn-lines lib/views/config/dns.dart::_DnsOverrideSpec.fieldOf 158
+fn-lines lib/views/dashboard/dashboard.dart::_DesktopDashboard.build 160
+fn-lines lib/views/dashboard/widgets/current_outbound.dart::_CurrentOutboundCardState.build 208
+fn-lines lib/views/dashboard/widgets/dipper_gauge.dart::_DipperPainter.paint 153
+fn-lines lib/views/dashboard/widgets/profiles.dart::ProfilesCard.build 142
+fn-lines lib/views/dashboard/widgets/star_plate.dart::paintStarPlate 154
+fn-lines lib/views/profiles/edit.dart::_EditProfileViewState.build 131
+fn-lines lib/views/theme.dart::_TextScaleFactorItemState.build 161
+fn-lines lib/views/theme_preview.dart::_PageSketch._dashboard 130

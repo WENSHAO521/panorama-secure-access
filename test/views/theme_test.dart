@@ -419,32 +419,6 @@ void main() {
       expect(readTheme().fontFamily, isNull);
     });
 
-    testWidgets('lists the fonts as the sheet opens and gives the names '
-        'their fonts once it has stopped', (tester) async {
-      var reads = 0;
-      systemFontFamiliesReader = () async {
-        reads++;
-        return ['Arrival Sans'];
-      };
-      await pumpThemeView(tester);
-
-      await tester.tap(find.text('Aa').first);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.pump(const Duration(milliseconds: 16));
-      expect(reads, 1);
-      expect(fontsIllustration, findsNothing);
-      expect(inPage('Arrival Sans'), findsOneWidget);
-      expect(
-        isRouteMoving(tester.element(find.byType(FontFamilyView))),
-        isTrue,
-      );
-      expect(previewFamilyOf(tester, 'Arrival Sans'), isNot('Arrival Sans'));
-
-      await pumpSettled(tester);
-      expect(previewFamilyOf(tester, 'Arrival Sans'), 'Arrival Sans');
-    });
-
     testWidgets('gives no name its font while the list scrolls', (
       tester,
     ) async {
@@ -497,10 +471,7 @@ void main() {
 
       await tester.tap(find.text('Aa').first);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(fontsIllustration, findsNothing);
-
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 50));
       expect(fontsIllustration, findsOneWidget);
       expect(inPage('Default'), findsNothing);
 

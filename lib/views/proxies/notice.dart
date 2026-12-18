@@ -15,9 +15,6 @@ String? groupNoticeOf(BuildContext context, WidgetRef ref, String groupName) {
   if (group == null) {
     return null;
   }
-  if (group.isEmptyFiltered) {
-    return context.appLocalizations.groupEmptyFallbackTip(group.emptyFallback!);
-  }
   if (groupName != GroupName.GLOBAL.name) {
     return null;
   }

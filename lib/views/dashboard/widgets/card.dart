@@ -11,18 +11,12 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/shapes/shapes.dart';
 
 EdgeInsets dashboardCardPadding(DashboardDensity density) => switch (density) {
-  DashboardDensity.standard => const EdgeInsets.symmetric(
-    horizontal: 22,
-    vertical: 20,
-  ),
+  DashboardDensity.standard => LargeCardInsets.wide,
   DashboardDensity.compact => const EdgeInsets.symmetric(
     horizontal: 20,
     vertical: 16,
   ),
-  DashboardDensity.mobile => const EdgeInsets.symmetric(
-    horizontal: 20,
-    vertical: 18,
-  ),
+  DashboardDensity.mobile => LargeCardInsets.narrow,
 };
 
 double dashboardCardRadius(DashboardDensity density) => density.isDesktop
@@ -56,9 +50,11 @@ class DashboardCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final density = DashboardDensityScope.of(context);
     final shape = AppShape.all(dashboardCardRadius(density));
-    final content = Padding(
-      padding: padding ?? dashboardCardPadding(density),
-      child: child,
+    final content = RepaintBoundary(
+      child: Padding(
+        padding: padding ?? dashboardCardPadding(density),
+        child: child,
+      ),
     );
     final onTap = this.onTap;
     final starChart = StarChartScope.of(context);
@@ -102,6 +98,7 @@ class DashboardCardHeader extends StatelessWidget {
     this.leading = const [],
     this.trailing = const [],
     this.chevron = false,
+    this.scalesDown = false,
   });
 
   static const height = 24.0;
@@ -114,6 +111,10 @@ class DashboardCardHeader extends StatelessWidget {
   final List<Widget> leading;
   final List<Widget> trailing;
   final bool chevron;
+
+  /// A title and [leading] too wide for the row shrink together, where
+  /// otherwise the title alone is cut short.
+  final bool scalesDown;
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +136,8 @@ class DashboardCardHeader extends StatelessWidget {
           color: colorScheme.onSurfaceVariant,
         ),
     ];
-    final start = Row(
+    Widget start = Row(
+      mainAxisSize: scalesDown ? MainAxisSize.min : MainAxisSize.max,
       spacing: 8,
       children: [
         Flexible(
@@ -149,6 +151,13 @@ class DashboardCardHeader extends StatelessWidget {
         for (final widget in leading) Flexible(child: widget),
       ],
     );
+    if (scalesDown) {
+      start = FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: start,
+      );
+    }
     return SizedBox(
       height: (mobile ? 26 : height) * scale,
       child: Row(
@@ -438,7 +447,7 @@ class DashboardConnectedButton extends StatelessWidget {
   }
 }
 
-enum DashboardChipTone { idle, ok, warn }
+enum DashboardChipTone { idle, ok, warn, error }
 
 class DashboardChip extends StatelessWidget {
   const DashboardChip({
@@ -460,8 +469,12 @@ class DashboardChip extends StatelessWidget {
     final colors = DashboardColors.of(context);
     final (background, foreground) = switch (tone) {
       DashboardChipTone.idle => (colors.tone, colorScheme.onSurfaceVariant),
-      DashboardChipTone.ok => (colors.okContainer, colors.onOkContainer),
-      DashboardChipTone.warn => (colors.warnContainer, colors.onWarnContainer),
+      DashboardChipTone.ok => (colors.okFill, colors.onOkFill),
+      DashboardChipTone.warn => (colors.warnFill, colors.onWarnFill),
+      DashboardChipTone.error => (
+        colorScheme.errorFill,
+        colorScheme.onErrorFill,
+      ),
     };
     return Container(
       height: large ? 28 : 24,
@@ -544,29 +557,18 @@ class ShapeBadge extends StatelessWidget {
     required this.shape,
     required this.color,
     required this.size,
-    this.rotation = 0,
-    this.ring,
     this.child,
   });
 
   final RoundedPolygon shape;
   final Color color;
   final double size;
-
-  /// Turns the shape alone, leaving [child] upright.
-  final double rotation;
-  final BorderSide? ring;
   final Widget? child;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: ShapePainter(
-        path: shapePathOf(shape),
-        color: color,
-        rotation: rotation,
-        ring: ring,
-      ),
+      painter: ShapePainter(path: shapePathOf(shape), color: color),
       child: SizedBox.square(
         dimension: size,
         child: child == null ? null : Center(child: child),

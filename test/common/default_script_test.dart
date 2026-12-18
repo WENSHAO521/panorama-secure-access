@@ -4,7 +4,6 @@ import 'package:drift/native.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/default_script.dart';
 import 'package:fl_clash/database/database.dart' as db;
-import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,7 +27,7 @@ void main() {
     await useAppPaths(home);
     database = db.Database(NativeDatabase.memory());
     db.database = database;
-    await AppLocalizations.load(const Locale('en'));
+    loadAppLocalizations(const Locale('en'));
   });
 
   tearDown(() async {
@@ -40,14 +39,12 @@ void main() {
       'without a script of their own', () async {
     await mockPreferences({'defaultScriptSeeded': true});
     final own = Script(id: 50, label: 'Mine', lastUpdateTime: DateTime(2026));
-    await database.scriptsDao.putAll([
-      Script(
-        id: 1,
-        label: 'Renamed default',
-        lastUpdateTime: DateTime(2026),
-      ).toCompanion(),
-      own.toCompanion(),
-    ]);
+    await database.batch(
+      (batch) => database.scriptsDao.putAllWithBatch(batch, [
+        Script(id: 1, label: 'Renamed default', lastUpdateTime: DateTime(2026)),
+        own,
+      ]),
+    );
     await database.profilesDao.setAll([
       profile(10),
       profile(11, scriptId: 50),

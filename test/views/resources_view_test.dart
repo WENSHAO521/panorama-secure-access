@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/resources.dart';
@@ -19,15 +22,27 @@ import 'package:path/path.dart' hide context;
 import '../helpers/app_paths.dart';
 import '../helpers/context_menu.dart';
 import '../helpers/glyph_finders.dart';
+import '../helpers/module_reads.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_database_providers.dart';
 
-void main() {
-  setUp(() {
-    mitmFeature = true;
-    addTearDown(() => mitmFeature = false);
-  });
+class _UpdatingModule extends MitmModulesAction {
+  _UpdatingModule({this.gate});
 
+  final Completer<void>? gate;
+  final updated = <int>[];
+
+  @override
+  Future<MitmModule> updateModule(MitmModule module) async {
+    if (gate != null) {
+      await gate!.future;
+    }
+    updated.add(module.id);
+    return module.copyWith(enabled: false, accepted: null, scripts: 1);
+  }
+}
+
+void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late Directory home;
@@ -56,6 +71,8 @@ void main() {
     List<ClashProvider> ruleProviders = const [],
     List<Script> scripts = const [],
     List<MitmModule> modules = const [],
+    MitmModulesAction Function()? mitmModulesAction,
+    MitmModuleDetails? moduleContent,
   }) {
     final container = ProviderContainer(
       overrides: [
@@ -65,6 +82,13 @@ void main() {
         ),
         scriptsProvider.overrideWith(() => TestScripts(scripts)),
         mitmModulesProvider.overrideWith(() => TestMitmModules(modules)),
+        if (mitmModulesAction != null)
+          mitmModulesActionProvider.overrideWith(mitmModulesAction),
+        if (moduleContent != null)
+          for (final module in modules)
+            mitmModuleContentProvider(
+              module.id,
+            ).overrideWith((_) async => moduleContent),
       ],
     );
     addTearDown(container.dispose);
@@ -149,7 +173,7 @@ void main() {
         findsNothing,
       );
     }
-    expect(find.byType(FutureBuilder<FileInfo?>), findsNWidgets(4));
+    expect(find.byType(FutureBuilder<FileInfo?>), findsNWidgets(3));
     for (final url in defaultGeoXUrl.values) {
       expect(find.text(url), findsNothing);
     }
@@ -164,6 +188,14 @@ void main() {
       ),
       findsOneWidget,
     );
+    final input = tester.widget<EditableText>(
+      find.descendant(
+        of: find.byType(UpdateGeoUrlFormDialog),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(input.autocorrect, isFalse);
+    expect(input.enableIMEPersonalizedLearning, isFalse);
     expect(tester.takeException(), null);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -460,6 +492,7 @@ void main() {
         matching: find.text(l10n.unknown),
       ),
     );
+    await tester.pumpAndSettle();
     expect(find.byType(ActivityIndicator), findsNothing);
     expect(find.byGlyph(AppGlyphs.sync), findsOneWidget);
 
@@ -530,6 +563,118 @@ void main() {
     expect(find.text(l10n.unknown), findsNWidgets(GeoResource.values.length));
     await tester.pumpAndSettle();
     expect(tester.takeException(), null);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('syncing a subscribed module asks for consent when required', (
+    tester,
+  ) async {
+    const size = Size(1000, 1400);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final action = _UpdatingModule();
+    final module = MitmModule(
+      id: 11,
+      name: 'Subscribed',
+      url: 'https://example.com/a.sgmodule',
+      lastUpdateTime: DateTime(2026),
+    );
+    final container = createContainer(
+      modules: [module],
+      mitmModulesAction: () => action,
+      moduleContent: moduleDetails(
+        '',
+        moduleRead(asksConsent: true, declaredScripts: const [1]),
+      ),
+    );
+    container.read(viewSizeProvider.notifier).update((_) => size);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: ResourcesView()),
+      ),
+    );
+    await pumpUntilFound(tester, find.text('Subscribed'));
+    await tester.pumpAndSettle();
+
+    final l10n = currentAppLocalizations;
+    await rightClick(tester, find.text('Subscribed'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.sync));
+    await tester.pumpAndSettle();
+
+    expect(action.updated, [module.id]);
+    expect(find.text(l10n.mitmModuleRiskTitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('skips consent without error if unmounted mid-module sync', (
+    tester,
+  ) async {
+    const size = Size(1000, 1400);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final gate = Completer<void>();
+    final visible = ValueNotifier(true);
+    addTearDown(visible.dispose);
+    final action = _UpdatingModule(gate: gate);
+    final module = MitmModule(
+      id: 12,
+      name: 'Subscribed',
+      url: 'https://example.com/a.sgmodule',
+      lastUpdateTime: DateTime(2026),
+    );
+    final container = createContainer(
+      modules: [module],
+      mitmModulesAction: () => action,
+      moduleContent: moduleDetails(
+        '',
+        moduleRead(asksConsent: true, declaredScripts: const [1]),
+      ),
+    );
+    container.read(viewSizeProvider.notifier).update((_) => size);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          child: ValueListenableBuilder<bool>(
+            valueListenable: visible,
+            builder: (_, shown, _) =>
+                shown ? const ResourcesView() : const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+    await pumpUntilFound(tester, find.text('Subscribed'));
+    await tester.pumpAndSettle();
+
+    final l10n = currentAppLocalizations;
+    await rightClick(tester, find.text('Subscribed'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.sync));
+    await tester.pump();
+
+    visible.value = false;
+    await tester.pump();
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(action.updated, [module.id]);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text(l10n.mitmModuleRiskTitle), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

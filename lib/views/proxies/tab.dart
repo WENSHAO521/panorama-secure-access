@@ -276,14 +276,19 @@ class ProxyGroupView extends ConsumerWidget {
           ),
           itemCount: proxies.length,
           addAutomaticKeepAlives: false,
+          findChildIndexCallback: proxyIndexFinder(proxies),
           itemBuilder: (_, index) {
             final proxy = proxies[index];
-            return ProxyCard(
-              testUrl: group.testUrl,
-              groupType: group.type,
-              type: cardType,
-              proxy: proxy,
-              groupName: group.name,
+            return MemoBuilder(
+              key: ValueKey(proxy.name),
+              inputs: [proxy, group.name, group.type, group.testUrl, cardType],
+              builder: (_) => ProxyCard(
+                testUrl: group.testUrl,
+                groupType: group.type,
+                type: cardType,
+                proxy: proxy,
+                groupName: group.name,
+              ),
             );
           },
         ),

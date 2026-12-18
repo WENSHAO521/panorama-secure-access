@@ -118,7 +118,7 @@ class FormRow extends StatelessWidget {
                     ),
                     child: Container(
                       alignment: Alignment.centerRight,
-                      height: globalState.measure.listRowHeight,
+                      height: globalState.measure.listRowHeight(),
                       child: DefaultTextStyle.merge(
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -154,6 +154,7 @@ class FormRowTextField extends StatelessWidget {
   final bool autofocus;
   final bool autocorrect;
   final bool enableSuggestions;
+  final bool enableIMEPersonalizedLearning;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onFieldSubmitted;
 
@@ -170,6 +171,7 @@ class FormRowTextField extends StatelessWidget {
     this.autofocus = false,
     this.autocorrect = true,
     this.enableSuggestions = true,
+    this.enableIMEPersonalizedLearning = true,
     this.onChanged,
     this.onFieldSubmitted,
   });
@@ -199,6 +201,7 @@ class FormRowTextField extends StatelessWidget {
       autofocus: autofocus,
       autocorrect: autocorrect,
       enableSuggestions: enableSuggestions,
+      enableIMEPersonalizedLearning: enableIMEPersonalizedLearning,
       onChanged: onChanged,
       onFieldSubmitted: onFieldSubmitted,
       textAlign: TextAlign.end,
@@ -227,7 +230,8 @@ class FormRowTextField extends StatelessWidget {
 
 /// A [FormRowTextField] for a secret, with the button that shows it.
 class FormRowSecretTextField extends StatefulWidget {
-  final TextEditingController controller;
+  final TextEditingController? controller;
+  final String? initialValue;
   final FocusNode? focusNode;
   final String? hintText;
   final TextInputAction? textInputAction;
@@ -237,7 +241,8 @@ class FormRowSecretTextField extends StatefulWidget {
 
   const FormRowSecretTextField({
     super.key,
-    required this.controller,
+    this.controller,
+    this.initialValue,
     this.focusNode,
     this.hintText,
     this.textInputAction,
@@ -262,12 +267,14 @@ class _FormRowSecretTextFieldState extends State<FormRowSecretTextField> {
         Flexible(
           child: FormRowTextField(
             controller: widget.controller,
+            initialValue: widget.initialValue,
             focusNode: widget.focusNode,
             hintText: widget.hintText,
             obscureText: _obscure,
             textInputAction: widget.textInputAction,
             autocorrect: false,
             enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
             inputFormatters: widget.inputFormatters,
             onChanged: widget.onChanged,
             onFieldSubmitted: widget.onFieldSubmitted,

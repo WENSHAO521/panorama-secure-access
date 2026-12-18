@@ -26,7 +26,11 @@ class Profiles extends Table {
 
   IntColumn get scriptId => integer().nullable()();
 
+  /// Read only by the v25 upgrade, which moves it into [exitTargets].
   TextColumn get matchTarget => text().nullable()();
+
+  TextColumn get exitTargets =>
+      text().map(const StringMapConverter()).nullable()();
 
   IntColumn get autoUpdateDurationMillis => integer()();
 
@@ -37,6 +41,9 @@ class Profiles extends Table {
       text().map(const TrafficQuotaConverter()).nullable()();
 
   BoolColumn get autoUpdate => boolean()();
+
+  BoolColumn get trustInbounds =>
+      boolean().withDefault(const Constant(false))();
 
   TextColumn get selectedMap => text().map(const StringMapConverter())();
 
@@ -201,10 +208,11 @@ extension RawProfilExt on RawProfile {
       subscriptionInfo: subscriptionInfo,
       trafficQuota: trafficQuota,
       autoUpdate: autoUpdate,
+      trustInbounds: trustInbounds,
       selectedMap: selectedMap,
       unfoldSet: unfoldSet,
       scriptId: scriptId,
-      matchTarget: matchTarget,
+      exitTargets: exitTargets ?? const {},
       order: order,
       overrides: overrides ?? const ProfileOverrides(),
     );
@@ -226,11 +234,12 @@ extension ProfilesCompanionExt on Profile {
       subscriptionInfo: Value(subscriptionInfo),
       trafficQuota: Value(trafficQuota),
       autoUpdate: autoUpdate,
+      trustInbounds: Value(trustInbounds),
       selectedMap: selectedMap,
       unfoldSet: unfoldSet,
       extendType: scriptId == null ? 'standard' : 'script',
       scriptId: Value(scriptId),
-      matchTarget: Value(matchTarget),
+      exitTargets: Value(exitTargets),
       order: Value(order ?? this.order),
       overrides: Value(overrides),
     );

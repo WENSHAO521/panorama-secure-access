@@ -118,7 +118,7 @@ void main() {
   group('TrackerInfoExt', () {
     test('builds destination title and process text', () {
       final trackerInfo = TrackerInfo(
-        id: '1',
+        id: 1,
         start: DateTime(2026),
         metadata: const Metadata(
           network: 'tcp',
@@ -134,7 +134,6 @@ void main() {
       );
 
       expect(trackerInfo.title, 'example.com');
-      expect(trackerInfo.progressText, 'Browser(501)');
     });
   });
 
@@ -163,34 +162,6 @@ void main() {
         'Proxy C',
       );
       expect(groups.getGroup('Missing'), isNull);
-    });
-  });
-
-  group('GroupExt.isEmptyFiltered', () {
-    Group group(List<String> members, {String? emptyFallback}) => Group(
-      type: GroupType.Selector,
-      name: 'G',
-      emptyFallback: emptyFallback,
-      all: [for (final name in members) Proxy(name: name, type: 'Direct')],
-    );
-
-    test('holds when the empty fallback is the only member', () {
-      expect(
-        group(['COMPATIBLE'], emptyFallback: 'COMPATIBLE').isEmptyFiltered,
-        isTrue,
-      );
-    });
-
-    test('fails for a group with its own members', () {
-      expect(
-        group(['DIRECT'], emptyFallback: 'COMPATIBLE').isEmptyFiltered,
-        isFalse,
-      );
-      expect(
-        group(['A', 'COMPATIBLE'], emptyFallback: 'COMPATIBLE').isEmptyFiltered,
-        isFalse,
-      );
-      expect(group(['COMPATIBLE']).isEmptyFiltered, isFalse);
     });
   });
 

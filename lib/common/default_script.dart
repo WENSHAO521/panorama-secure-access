@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/database/database.dart';
@@ -41,14 +43,19 @@ Future<void> seedDefaultScript() async {
           fallback: currentAppLocalizations.script,
         );
       }
-      script = await Script(
+      final file = File(await appPath.getScriptPath('$_defaultScriptId'));
+      await file.create(recursive: true);
+      await file.writeAsString(content);
+      script = Script(
         id: _defaultScriptId,
         label: label,
         lastUpdateTime: DateTime.now(),
         url: _defaultScriptUrl,
         order: -1,
-      ).save(content);
-      await database.scriptsDao.putAll([script.toCompanion()]);
+      );
+      await database.batch(
+        (batch) => database.scriptsDao.putAllWithBatch(batch, [script!]),
+      );
       await _enableOnProfiles();
       await preferences.setDefaultScriptRevision(defaultScriptRevision);
     }

@@ -1,0 +1,13 @@
+# Links allowed in tracked files and commit messages although they could point
+# at a module or script file: the official references of a client whose format the
+# module engine reads. `<URL prefix> # why`.
+https://raw.githubusercontent.com/crossutility/Quantumult-X/ # Quantumult X's official repository, where its rewrite and snippet formats are shown.
+https://github.com/crossutility/Quantumult-X/raw/ # The same repository, in GitHub's other raw-file form.
+https://manual.nssurge.com/ # Surge's official manual, the specification of module and script behaviour.
+https://raw.githubusercontent.com/hheshenghuan-cloud/ziji/ # The bundled default routing script (assets/data/default_script.js) and where it updates from; a rule script, not a MITM module.
+https://raw.githubusercontent.com/WENSHAO521/ # This app's own repositories, which host the default script's mirror.
+https://raw.githubusercontent.com/Koolson/Qure/ # Group icons the default routing script names.
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/ # Rule sets the default routing script loads.
+https://raw.githubusercontent.com/DustinWin/ruleset_geodata/ # Rule sets the default routing script loads.
+https://raw.githubusercontent.com/GitMetaio/rule/ # Rule sets the default routing script loads.
+https://raw.githubusercontent.com/qichiyuhub/ # Rule sets the default routing script loads.
