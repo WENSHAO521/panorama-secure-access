@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/star_card.dart';
+import 'package:fl_clash/ui/star_chart.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +25,7 @@ const _openBottomHeight = _listTop + _actionHeight + _actionBottom;
 const liveStatusMaxCardHeight = 460.0;
 const liveStatusLabelFade = Duration(milliseconds: 160);
 const _askGap = 8.0;
+const _starTintAlpha = 0.35;
 
 class LiveStatusDeckCard extends ConsumerWidget {
   const LiveStatusDeckCard({
@@ -71,7 +74,10 @@ class LiveStatusDeckCard extends ConsumerWidget {
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTextStyle.headline.of(context),
+        style: StarChartScope.titleOf(
+          context,
+          AppTextStyle.headline.of(context),
+        ),
       ),
       const SizedBox(height: 2),
       Text(
@@ -88,16 +94,23 @@ class LiveStatusDeckCard extends ConsumerWidget {
     ],
   );
 
-  ButtonStyle _buttonStyle(Color background, Color foreground) =>
-      ButtonStyle.from(
-        backgroundColor: background,
-        foregroundColor: foreground,
-        minimumSize: const Size.fromHeight(_actionHeight),
-        tapTargetSize: TapTargetSize.shrinkWrap,
-        shape: AppShape.full,
-      );
+  ButtonStyle _buttonStyle(
+    BuildContext context,
+    Color background,
+    Color foreground,
+  ) {
+    final (fill, content) = starStatusTone(context, background, foreground);
+    return ButtonStyle.from(
+      backgroundColor: fill,
+      foregroundColor: content,
+      minimumSize: const Size.fromHeight(_actionHeight),
+      tapTargetSize: TapTargetSize.shrinkWrap,
+      shape: AppShape.full,
+    );
+  }
 
   Widget _buildAskButtons(
+    BuildContext context,
     ColorScheme colorScheme,
     AppLocalizations appLocalizations,
     Color neutral,
@@ -108,7 +121,7 @@ class LiveStatusDeckCard extends ConsumerWidget {
       Expanded(
         child: FilledButton(
           onPressed: onUnask,
-          style: _buttonStyle(neutral, colorScheme.onSurface),
+          style: _buttonStyle(context, neutral, colorScheme.onSurface),
           child: Text(appLocalizations.cancel),
         ),
       ),
@@ -118,7 +131,11 @@ class LiveStatusDeckCard extends ConsumerWidget {
             ask.run();
             onUnask();
           },
-          style: _buttonStyle(colorScheme.errorFill, colorScheme.onErrorFill),
+          style: _buttonStyle(
+            context,
+            colorScheme.errorFill,
+            colorScheme.onErrorFill,
+          ),
           child: Text(ask.label),
         ),
       ),
@@ -156,6 +173,39 @@ class LiveStatusDeckCard extends ConsumerWidget {
     );
   }
 
+  Widget _buildHero(
+    BuildContext context,
+    SurfaceLevel level,
+    Color tint,
+    Widget hero,
+  ) {
+    final colorScheme = context.colorScheme;
+    final starChart = StarChartScope.of(context);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        // Under the star-chart look the status only washes the night of the
+        // card, and a fine frame draws the hero's edge in its place.
+        color: starChart
+            ? Color.alphaBlend(
+                tint.withValues(alpha: _starTintAlpha),
+                level.colorOf(colorScheme),
+              )
+            : tint,
+        shape: AppShape.all(liveStatusHeroCorner),
+      ),
+      child: StarFramed(
+        radius: AppRadius.all(liveStatusHeroCorner),
+        inner: false,
+        child: listScroll == null
+            ? hero
+            : ClipRSuperellipse(
+                borderRadius: AppRadius.all(liveStatusHeroCorner),
+                child: hero,
+              ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = context.colorScheme;
@@ -176,18 +226,7 @@ class LiveStatusDeckCard extends ConsumerWidget {
         listScroll: listScroll,
       ),
     );
-    final heroBox = DecoratedBox(
-      decoration: ShapeDecoration(
-        color: tint,
-        shape: AppShape.all(liveStatusHeroCorner),
-      ),
-      child: listScroll == null
-          ? hero
-          : ClipRSuperellipse(
-              borderRadius: AppRadius.all(liveStatusHeroCorner),
-              child: hero,
-            ),
-    );
+    final heroBox = _buildHero(context, level, tint, hero);
     final restText = _buildLines(context, colorScheme, title, body);
     final askText = ask == null
         ? null
@@ -196,7 +235,7 @@ class LiveStatusDeckCard extends ConsumerWidget {
         ? null
         : FilledButton(
             onPressed: action.onPressed,
-            style: _buttonStyle(action.background, action.foreground),
+            style: _buttonStyle(context, action.background, action.foreground),
             child: AnimatedSwitcher(
               duration: liveStatusLabelFade,
               child: Text(action.label, key: ValueKey(action.label)),
@@ -204,7 +243,13 @@ class LiveStatusDeckCard extends ConsumerWidget {
           );
     final askButtons = ask == null
         ? null
-        : _buildAskButtons(colorScheme, appLocalizations, neutral, ask);
+        : _buildAskButtons(
+            context,
+            colorScheme,
+            appLocalizations,
+            neutral,
+            ask,
+          );
 
     return SurfaceScope(
       level: level,
@@ -340,6 +385,7 @@ class LiveStatusBadgeHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tone = starStatusTone(context, color, glyphColor);
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -351,16 +397,11 @@ class LiveStatusBadgeHero extends StatelessWidget {
               dimension: 60,
               child: DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: color,
+                  color: tone.$1,
                   shape: AppShape.circle,
                 ),
                 child: Center(
-                  child: GlyphIcon(
-                    glyph,
-                    size: 28,
-                    fill: fill,
-                    color: glyphColor,
-                  ),
+                  child: GlyphIcon(glyph, size: 28, fill: fill, color: tone.$2),
                 ),
               ),
             ),

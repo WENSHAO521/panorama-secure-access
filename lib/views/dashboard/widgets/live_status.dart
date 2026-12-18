@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/star_chart.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';
@@ -237,7 +238,13 @@ class _LiveStatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final duration = context.motionDuration(commonDuration);
-    final (:fill, :content, :label, :glyph) = status.pillOf(context);
+    final pill = status.pillOf(context);
+    final (fill: _, content: _, :label, :glyph) = pill;
+    final (fill, content) = switch (pill) {
+      (fill: final fill?, content: final content?, label: _, glyph: _) =>
+        starStatusTone(context, fill, content),
+      _ => (pill.fill, pill.content),
+    };
     final shown = status.pillNumber(count);
     final iconOnly = shown == null;
     final glyphSize = _isRunningCore(status)
@@ -310,6 +317,30 @@ class _LiveStatusPill extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Under the star-chart look a status color takes its muted container tone,
+/// as the core status button in the bar does, so no saturated fill stands in
+/// the gilt chart; any other color, and every color off the look, stays.
+(Color, Color) starStatusTone(
+  BuildContext context,
+  Color background,
+  Color foreground,
+) {
+  if (!StarChartScope.of(context)) {
+    return (background, foreground);
+  }
+  final scheme = context.colorScheme;
+  if (background == scheme.errorFill) {
+    return (scheme.errorContainer, scheme.onErrorContainer);
+  }
+  if (background == scheme.warningFill) {
+    return (scheme.warningContainer, scheme.onWarningContainer);
+  }
+  if (background == scheme.successFill) {
+    return (scheme.successContainer, scheme.onSuccessContainer);
+  }
+  return (background, foreground);
 }
 
 class _PillNumber extends StatelessWidget {

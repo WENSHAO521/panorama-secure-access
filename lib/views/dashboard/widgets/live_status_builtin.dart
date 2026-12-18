@@ -144,7 +144,7 @@ class _CoreHero extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final appLocalizations = context.appLocalizations;
     final nodeFill = SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme);
-    final (labelColor, coreFill, coreColor, coreLabel) = switch (phase) {
+    final (labelColor, fill, content, coreLabel) = switch (phase) {
       CoreStatus.disconnected => (
         colorScheme.onErrorContainer,
         colorScheme.errorFill,
@@ -164,6 +164,7 @@ class _CoreHero extends StatelessWidget {
         colorScheme.success,
       ),
     };
+    final (coreFill, coreColor) = starStatusTone(context, fill, content);
     final link = switch (phase) {
       CoreStatus.disconnected => SizedBox(
         width: _linkWidth,

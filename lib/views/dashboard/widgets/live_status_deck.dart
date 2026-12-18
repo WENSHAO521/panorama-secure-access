@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/ui/star_card.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -710,10 +711,13 @@ class _LiveStatusDeckState extends ConsumerState<LiveStatusDeck>
               shape: AppShape.all(AppCorner.alert),
               shadows: shadows,
             ),
-            child: LiveStatusLeaningRaster(
-              leaning: !_isFlat(pose),
-              content: status,
-              child: card,
+            child: StarFramed(
+              radius: AppRadius.all(AppCorner.alert),
+              child: LiveStatusLeaningRaster(
+                leaning: !_isFlat(pose),
+                content: status,
+                child: card,
+              ),
             ),
           ),
         ),
