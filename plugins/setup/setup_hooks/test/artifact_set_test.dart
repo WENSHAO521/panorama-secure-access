@@ -47,7 +47,11 @@ void main() {
   }
 
   Map<String, String> set(String version) => {
-    'panorama-secure-access-core': source('panorama-secure-access-core', 'core-$version', executable: true),
+    'panorama-secure-access-core': source(
+      'panorama-secure-access-core',
+      'core-$version',
+      executable: true,
+    ),
     'libconcord_tsnet.so': source('libconcord_tsnet.so', 'library-$version'),
   };
 
@@ -60,13 +64,17 @@ void main() {
       'libconcord_tsnet.so': 'library-a',
       manifestName: allOf(
         contains('"coreSha256":"$coreSha256"'),
+        // Sorted by name, as the manifest lists them.
         contains(
-          '"files":["panorama-secure-access-core","libconcord_tsnet.so","$manifestName"]',
+          '"files":["libconcord_tsnet.so","$manifestName",'
+          '"panorama-secure-access-core"]',
         ),
       ),
     });
     if (!Platform.isWindows) {
-      final mode = File(p.join(published, 'panorama-secure-access-core')).statSync().mode;
+      final mode = File(
+        p.join(published, 'panorama-secure-access-core'),
+      ).statSync().mode;
       expect(mode & 0x49, 0x49);
     }
   });
@@ -89,7 +97,10 @@ void main() {
       // fails after the Core's.
       await expectLater(
         publishSet(dir, {
-          'panorama-secure-access-core': source('panorama-secure-access-core', 'core-b'),
+          'panorama-secure-access-core': source(
+            'panorama-secure-access-core',
+            'core-b',
+          ),
           'missing/libconcord_tsnet.so': source('lib', 'library-b'),
         }),
         throwsA(isA<FileSystemException>()),
@@ -112,7 +123,10 @@ void main() {
 
     expect(published, isNot(old));
     expect(installed()['panorama-secure-access-core'], 'core-b');
-    expect(File(p.join(old, 'panorama-secure-access-core')).readAsStringSync(), 'core-a');
+    expect(
+      File(p.join(old, 'panorama-secure-access-core')).readAsStringSync(),
+      'core-a',
+    );
   });
 
   test('an unchanged set writes nothing', () async {
@@ -144,8 +158,10 @@ void main() {
       'the manifest removed': (set) =>
           File(p.join(set, manifestName)).deleteSync(),
       if (!Platform.isWindows)
-        'the Core without its execute bit': (set) =>
-            Process.runSync('chmod', ['644', p.join(set, 'panorama-secure-access-core')]),
+        'the Core without its execute bit': (set) => Process.runSync('chmod', [
+          '644',
+          p.join(set, 'panorama-secure-access-core'),
+        ]),
     };
     for (final MapEntry(key: damage, value: apply) in damages.entries) {
       test(damage, () async {
