@@ -21,7 +21,7 @@ env:
   FLUTTER_VERSION: '3.50.2'
   # Concord's tsnet crate builds its Go archive only with the exact toolchain
   # its go.mod names (concord/crates/tsnet/go/go.mod), so this follows it.
-  GO_VERSION: '1.27.3'
+  GO_VERSION: '1.27.5'
   LLVM_MINGW_VERSION: '20261104'
   LLVM_MINGW_SHA256: 7d7f8387a8706639b0b47a629d6e23f8b3ef9acce67e9832b8cd4c5bb2816eab
   NDK_VERSION: r28c
@@ -229,7 +229,7 @@ jobs:
       CARGO_TERM_COLOR: always
       # The release budget in bytes for the desktop Core; keep it equal to
       # CORE_MAX_BYTES in concord/.github/workflows/ci.yaml.
-      CORE_MAX_BYTES: 38000000
+      CORE_MAX_BYTES: 40000000
       CONCORD_REQUIRE_APP_TREE: '1'
     steps:
       - name: Checkout

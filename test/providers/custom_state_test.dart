@@ -37,6 +37,7 @@ Map<String, ({Set<String> top, Set<String> nested})> _parserFunctions() {
   final functions = <String, ({Set<String> top, Set<String> nested})>{};
   for (final file in const [
     'parse',
+    'parse/easytier',
     'parse/gost_relay',
     'parse/masque',
     'parse/naive',
@@ -1146,6 +1147,7 @@ void main() {
       'ssh': ['parse_ssh'],
       'mieru': ['parse_mieru'],
       'masque': ['masque'],
+      'easytier': ['easytier'],
       'openvpn': ['openvpn'],
       'rematch': ['rematch'],
       'direct': <String>[],

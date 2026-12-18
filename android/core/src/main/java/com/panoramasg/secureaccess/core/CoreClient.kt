@@ -186,6 +186,8 @@ class CoreClient(
                 opened.get("snapshot")?.takeUnless { it.isJsonNull }?.let(onSnapshot)
                 live.watches[id] =
                     Watch(callId) { batch ->
+                        // A watch reported lost hands nothing on, even before its removal lands.
+                        if (closed.get()) return@Watch
                         val elements = if (batch is JsonArray) batch.toList() else listOf(batch)
                         elements.forEach(onEvent)
                         notify(live, "\$/credit", mapOf("sub" to id, "n" to 1))
