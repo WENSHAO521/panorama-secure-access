@@ -7378,7 +7378,11 @@ rules:
         final restartGate = coreAction.restartGate = Completer<void>();
         final scoped = scopedWith(setupAction, coreAction: coreAction);
         final restart = scoped.read(coreActionProvider.notifier).restartCore();
-        await pumpEventQueue();
+        // The grant must join this restart, so it waits until the restart is underway.
+        for (var turns = 0; coreAction.lifecycleRestarts == 0; turns++) {
+          expect(turns, lessThan(100), reason: 'the restart never began');
+          await pumpEventQueue();
+        }
         setTun(scoped, enable: true);
 
         var settled = false;
