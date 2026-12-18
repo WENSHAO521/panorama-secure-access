@@ -2,6 +2,59 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "3.5.19",
+      "tag": "v3.5.19",
+      "date": "2026-12-18",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "45b5cf4",
+              "scope": "core",
+              "text": "Test every group and provider at 300 s through our Concord fork"
+            },
+            {
+              "id": "a2cc2b6",
+              "scope": "dashboard",
+              "text": "Star-chart look for the live status deck, and the usage today card"
+            },
+            {
+              "id": "de614c3",
+              "scope": "core",
+              "text": "The proxy core is now Concord, the Rust core of upstream FlClash v0.9.6"
+            },
+            {
+              "id": "693342b",
+              "scope": "core",
+              "text": "Hysteria2, TUN IPv6 and DNS reset fixes carried into the core"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "3acda7a",
+              "scope": "app",
+              "text": "Beta builds wear a BETA corner banner instead of PRE"
+            },
+            {
+              "id": "f8e13c8",
+              "scope": "deps",
+              "text": "Go 1.27.5 and golang.org/x/net v0.64.0 for govulncheck"
+            },
+            {
+              "id": "201cf7c",
+              "scope": "deps",
+              "text": "Update serde_json in rust_api for RUSTSEC-2026-0649/0650/0659"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "3.5.18",
       "tag": "v3.5.18",
       "date": "2026-11-28",
