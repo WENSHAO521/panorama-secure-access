@@ -423,8 +423,8 @@ jobs:
           cargo audit --file services/helper/Cargo.lock --ignore RUSTSEC-2026-0258
           cargo audit --file plugins/rust_api/rust/Cargo.lock
           cargo audit --file android/core/jni/Cargo.lock
-          # concord/Cargo.lock is upstream's: the Rust core job checks it with
-          # cargo-deny under Concord's own deny.toml, and a fix lands as a pin bump.
+          # Concord's lock is upstream's: its findings are fixed by a pin bump.
+          cargo audit --file concord/Cargo.lock
 
       - *setup-go
 
