@@ -29,22 +29,22 @@ void main() {
   ) async {
     final context = await pump(tester, star: true);
     final scheme = context.colorScheme;
-    expect(
-      starStatusTone(context, scheme.errorFill, scheme.onErrorFill),
-      (scheme.errorContainer, scheme.onErrorContainer),
-    );
-    expect(
-      starStatusTone(context, scheme.warningFill, scheme.onWarningFill),
-      (scheme.warningContainer, scheme.onWarningContainer),
-    );
-    expect(
-      starStatusTone(context, scheme.successFill, scheme.onSuccessFill),
-      (scheme.successContainer, scheme.onSuccessContainer),
-    );
-    expect(
-      starStatusTone(context, scheme.primary, scheme.onPrimary),
-      (scheme.primary, scheme.onPrimary),
-    );
+    expect(starStatusTone(context, scheme.errorFill, scheme.onErrorFill), (
+      scheme.errorContainer,
+      scheme.onErrorContainer,
+    ));
+    expect(starStatusTone(context, scheme.warningFill, scheme.onWarningFill), (
+      scheme.warningContainer,
+      scheme.onWarningContainer,
+    ));
+    expect(starStatusTone(context, scheme.successFill, scheme.onSuccessFill), (
+      scheme.successContainer,
+      scheme.onSuccessContainer,
+    ));
+    expect(starStatusTone(context, scheme.primary, scheme.onPrimary), (
+      scheme.primary,
+      scheme.onPrimary,
+    ));
   });
 
   testWidgets('off the star-chart look a status keeps its fill', (
@@ -52,9 +52,9 @@ void main() {
   ) async {
     final context = await pump(tester, star: false);
     final scheme = context.colorScheme;
-    expect(
-      starStatusTone(context, scheme.errorFill, scheme.onErrorFill),
-      (scheme.errorFill, scheme.onErrorFill),
-    );
+    expect(starStatusTone(context, scheme.errorFill, scheme.onErrorFill), (
+      scheme.errorFill,
+      scheme.onErrorFill,
+    ));
   });
 }
