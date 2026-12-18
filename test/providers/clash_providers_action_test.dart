@@ -739,8 +739,12 @@ rules:
 
     expect(await action().prepare(named), named);
     expect(File(await named.legacyCompiledPath).existsSync(), isTrue);
-    expect(logs.join(), contains('drop old mrs of ${named.label}:'));
-    expect(logs.join(), contains(await named.legacyCompiledPath));
+    // The log names the provider with its secrets redacted.
+    final logged = logs.join();
+    expect(logged, contains('drop old mrs of https://***@a.test/r?***'));
+    expect(logged, isNot(contains('private-value')));
+    expect(logged, isNot(contains('user:pass')));
+    expect(logged, contains(await named.legacyCompiledPath));
   }, skip: Platform.isWindows);
 
   test('prepare downloads a remote set whose source is gone', () async {
