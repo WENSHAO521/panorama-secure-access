@@ -1,0 +1,5 @@
+HELPER_SERVICE_NAME=panorama-secure-access-helper
+HELPER_PORT_KEY=SYSTEM\CurrentControlSet\Services\panorama-secure-access-helper\Runtime
+HELPER_PORT_VALUE=Port
+HELPER_UNIT_PATH=/etc/systemd/system/panorama-secure-access-helper.service
+HELPER_SOCKET_PATH=/run/panorama-secure-access/helper.sock

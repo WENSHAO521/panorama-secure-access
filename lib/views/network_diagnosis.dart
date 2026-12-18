@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/conflicts.dart';
 import 'package:fl_clash/common/network_diagnosis.dart';
+import 'package:fl_clash/core/desktop/privilege.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -64,7 +65,7 @@ class _NetworkDiagnosisViewState extends ConsumerState<NetworkDiagnosisView> {
           : await probePortListening(systemProxyPort),
       tunEnabled: clash.tun.enable,
       tunAuthorized: desktop && clash.tun.enable
-          ? await system.checkIsAdmin()
+          ? await corePrivilege.checkIsAdmin()
           : null,
       dnsError: dnsError,
       ipv4Error: ipv4Error,
@@ -105,7 +106,7 @@ class _NetworkDiagnosisViewState extends ConsumerState<NetworkDiagnosisView> {
       case DiagnosisRepair.clearStaleProxy:
         await systemProxyQueue?.recoverStale();
       case DiagnosisRepair.authorizeTun:
-        await system.authorizeCore();
+        await corePrivilege.authorizeCore();
       case DiagnosisRepair.disableIpv6:
         ref
             .read(patchClashConfigProvider.notifier)

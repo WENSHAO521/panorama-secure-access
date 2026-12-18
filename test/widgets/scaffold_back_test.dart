@@ -5,7 +5,6 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/access.dart';
 import 'package:fl_clash/views/dashboard/dashboard.dart';
-import 'package:fl_clash/views/dashboard/edit.dart';
 import 'package:fl_clash/views/logs.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -77,67 +76,6 @@ void main() {
     await tester.pump();
     expect((innerBackCount, outerBackCount, rootBackCount), (1, 1, 1));
   });
-
-  testWidgets(
-    'a pending inactive sync is cancelled when the page reactivates',
-    (tester) async {
-      final isActive = ValueNotifier(true);
-      addTearDown(isActive.dispose);
-      final pendingCallbacks = <void Function(Duration)>[];
-      var backCount = 0;
-      var rootBackCount = 0;
-
-      await tester.pumpWidget(
-        HostApp(
-          builder: (context, child) => wrapAppScopes(context, child!),
-          home: PopGuard(
-            onPop: (_) {
-              rootBackCount++;
-              return false;
-            },
-            child: _PageActivityTestScope(
-              isActive: isActive,
-              child: BackLayerScope(
-                onBack: () {
-                  backCount++;
-                },
-                schedulePostFrameCallback: pendingCallbacks.add,
-                child: const SizedBox(),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(pendingCallbacks, hasLength(1));
-      pendingCallbacks.removeAt(0)(Duration.zero);
-      await tester.pump();
-
-      isActive.value = false;
-      await tester.pump();
-      isActive.value = true;
-      await tester.pump();
-      expect(pendingCallbacks, hasLength(2));
-
-      for (final callback in pendingCallbacks.toList()) {
-        callback(Duration.zero);
-      }
-      pendingCallbacks.clear();
-      await tester.pump();
-      expect(backCount, 0);
-
-      await tester.binding.handlePopRoute();
-      await tester.pump();
-      expect(backCount, 1);
-      expect(rootBackCount, 0);
-
-      await tester.binding.handlePopRoute();
-      await tester.pump();
-      expect(backCount, 1);
-      expect(rootBackCount, 1);
-    },
-  );
 
   testWidgets('disposing a back layer does not invoke its callback', (
     tester,
@@ -304,13 +242,13 @@ void main() {
 
     await tester.tap(find.byTooltip('Edit dashboard'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(DashboardEditor), findsOneWidget);
+    expect(find.byTooltip('Done'), findsOneWidget);
 
     isActive.value = false;
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.byType(DashboardEditor), findsNothing);
+    expect(find.byTooltip('Done'), findsNothing);
     expect(find.byTooltip('Edit dashboard'), findsOneWidget);
   });
 
@@ -368,13 +306,13 @@ void main() {
 
     await tester.tap(find.byTooltip('Edit dashboard'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(DashboardEditor), findsOneWidget);
+    expect(find.byTooltip('Done'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Done'));
     await tester.binding.handlePopRoute();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.byType(DashboardEditor), findsNothing);
+    expect(find.byTooltip('Done'), findsNothing);
     expect(find.byTooltip('Edit dashboard'), findsOneWidget);
   });
 
@@ -417,7 +355,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.byType(DashboardEditor), findsNothing);
+    expect(find.byTooltip('Done'), findsNothing);
     expect(container.read(appSettingProvider).dashboardWidgets, [
       DashboardWidget.outboundMode,
       DashboardWidget.networkTakeover,

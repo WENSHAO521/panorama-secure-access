@@ -77,7 +77,7 @@ void main() {
 
   testWidgets('offers a retry after a failure', (tester) async {
     await _pump(tester, _state(UpdateStage.failed));
-    expect(find.text('Download failed'), findsOneWidget);
+    expect(find.text('Update failed'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
   });
 

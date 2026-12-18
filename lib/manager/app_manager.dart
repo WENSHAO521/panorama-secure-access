@@ -62,6 +62,11 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
         ref.read(setupActionProvider.notifier).syncSuspend();
       }
     });
+    ref.listenManual(ignoredInboundsProvider, (_, next) {
+      if (next != null) {
+        _showIgnoredInbounds(next);
+      }
+    });
     final systemDns = systemDnsCoordinator;
     if (systemDns != null) {
       ref.listenManual(shouldPatchSystemDnsProvider, (prev, next) {
@@ -74,6 +79,23 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _showIgnoredInbounds(IgnoredInboundsNotice notice) {
+    dialogs.showBanner(
+      currentAppLocalizations.ignoredInbounds(notice.count),
+      level: BannerLevel.warning,
+      onTap: () => _editProfile(notice.profileId),
+    );
+  }
+
+  void _editProfile(int profileId) {
+    final context = rootNavigatorKey.currentContext;
+    final profile = ref.read(profilesProvider).getProfile(profileId);
+    if (context == null || profile == null) {
+      return;
+    }
+    unawaited(navigationPort?.editProfile(context, profile));
   }
 
   void _updateVisible(AppLifecycleState? state) {
@@ -189,6 +211,28 @@ class _Sidebar extends ConsumerWidget {
   }
 }
 
+class _SidePaddingRemoved extends StatelessWidget {
+  const _SidePaddingRemoved({
+    required this.left,
+    required this.right,
+    required this.child,
+  });
+
+  final bool left;
+  final bool right;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return MediaQuery.removePadding(
+      context: context,
+      removeLeft: left,
+      removeRight: right,
+      child: child,
+    );
+  }
+}
+
 class AppSidebarContainer extends ConsumerWidget {
   final Widget child;
 
@@ -245,10 +289,9 @@ class AppSidebarContainer extends ConsumerWidget {
                   ? chrome.withValues(alpha: backdropOpacity)
                   : chrome,
               shape: BorderDirectional(end: Divider.createBorderSide(context)),
-              child: MediaQuery.removePadding(
-                context: context,
-                removeLeft: !isLtr,
-                removeRight: isLtr,
+              child: _SidePaddingRemoved(
+                left: !isLtr,
+                right: isLtr,
                 child: _Sidebar(
                   items: navigationItems,
                   currentIndex: currentIndex,
@@ -264,10 +307,9 @@ class AppSidebarContainer extends ConsumerWidget {
               child: LayoutBuilder(
                 builder: (_, constraints) {
                   _updateSideBarWidth(ref, constraints.maxWidth);
-                  return MediaQuery.removePadding(
-                    context: context,
-                    removeLeft: hasSidebar && isLtr,
-                    removeRight: hasSidebar && !isLtr,
+                  return _SidePaddingRemoved(
+                    left: hasSidebar && isLtr,
+                    right: hasSidebar && !isLtr,
                     child: child,
                   );
                 },

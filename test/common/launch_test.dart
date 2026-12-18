@@ -67,7 +67,7 @@ void main() {
     expect(await autoLaunch.enable(), isTrue);
     expect(launcher.enabled, isTrue);
 
-    expect(launcher.calls, ['isEnabled', 'disable', 'enable']);
+    expect(launcher.calls, ['setup', 'isEnabled', 'disable', 'enable']);
   });
 
   test('a debug build never registers autostart', () async {

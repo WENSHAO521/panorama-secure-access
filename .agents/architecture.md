@@ -280,15 +280,22 @@ choose one for a new setting.
 - Observable phases are `idle`, `starting`, `running`, `stopping`, `failed`, and `closed`.
 - A completed command reports `applied`, `coalesced`, or `superseded`, allowing callers and tests to distinguish a command
   that won from one satisfied or replaced by a newer compatible intent.
-- Startup opens or replaces the IPC transport, resolves a launcher, generates a 128-bit lowercase hexadecimal session ID,
-  launches Core, and waits for the matching connection. Windows additionally verifies that the named-pipe peer PID equals
-  the process PID returned by the Helper lease.
-- Each running session retains its process owner, lease, PID, session ID, and transport connection generation. Stop waits
-  for both process-exit confirmation and the matching disconnect generation; a missing disconnect replaces the transport
-  before later starts.
-- An unconfirmed process exit is retained as an unconfirmed lease. New start/restart intents fail until ownership can be
-  cleaned up, preventing two Core instances from being treated as the active session. Terminal close may continue on a
-  best-effort basis because the application is exiting.
+- Startup resets a transport that still holds a peer nobody owns, opens it, resolves a launcher, generates a 128-bit
+  lowercase hexadecimal session ID, launches Core, and accepts the peer the transport holds once the launcher has
+  returned. The connection timeout starts there, so a slow launch does not use it up, and a Core that connected and
+  died during the launch is never accepted. Windows additionally verifies that the named-pipe peer PID equals the
+  process PID returned by the Helper lease.
+- Each running session retains its process owner, lease, PID, session ID, and transport connection generation. Stop
+  needs the process exit confirmed; if the transport still holds a peer one event-loop turn later, the lifecycle resets
+  the transport rather than wait for a disconnect that may never come.
+- A lease whose exit is unconfirmed stays the leftover Core. Every later intent releases it first and fails until that
+  succeeds, preventing two Core instances from being treated as the active session. Terminal close may continue on a
+  best-effort basis because the application is exiting, but only after a forced stop: `stop(closing)` that does not
+  confirm the exit, or throws, is followed by `stop(kill, force: true)`, which a direct lease turns into SIGKILL by the
+  recorded `Process`. The two budgets (`DesktopCoreTimeouts.closing`, `kill`) add to 2.5 s from the start of the Core
+  step; `SystemAction.exitWatchdogDuration` counts 3 s from the start of the whole exit and ends the application
+  regardless, so the steps before the Core's decide how much of the second stop it leaves. A Helper-owned Core is not killed from
+  the UI; it ends with its IPC host, its Job Object or cgroup, or the Helper's next `/start`.
 - An unexpected disconnect or transport failure while running is converted to `DesktopCoreFailure`, the owned process is
   cleaned up, and `CoreService` emits a Core crash event for the normal UI recovery path.
 
@@ -461,6 +468,10 @@ probe launched on the spot often fails, and the config re-apply that follows eve
 without the hold a card flashes a failure and then takes it back. The hold is local display state like the connecting
 hold above: the cache still records the failure, the hold arms only on an observed transition, a result that is not a
 failure shows at once, a stop cancels it, and a failure still standing when it ends is shown.
+
+An edit badge hangs `DashboardEditBadge.overhang` past its card's corner, and a tap outside a render box reaches
+nothing. So each box in `DashboardFlow` is `DashboardEditBadge.room` larger than its card, editing or not, which keeps
+the cards from moving as an edit begins; the gap between boxes and the page's padding are that much smaller.
 
 ## Route Consistency
 
@@ -795,7 +806,8 @@ over it, as iOS's does, and lets go 0.2 s after the change, as LiquidGlassKit's 
   pushes, so its glass keeps reading the page as it goes.
 - The edit menu of a touch selection fades under a `LiquidGlassFade`, as a plain `Opacity` would be a root with nothing
   to read until fully opaque, and its color jumped there. It holds over all it will cover under `steadyFrost`, and both
-  keep its haze as well, so it captures once as it opens and not at all as it closes.
+  keep its haze as well, so it captures once as it opens and not at all as it is pressed or closes. The hold reaches
+  past all a press may swell the bar to.
 - An alert on glass takes the `alert` glass, the `menu` glass frosted wider, under the `AlertDialog`'s surface, which it lays
   out itself. Its route fades it under a
   `LiquidGlassFade`, so the glass keeps its full blur and fades with the text, as UIKit fades an alert and its glass
@@ -992,9 +1004,15 @@ few keys of a `tun` section the network settings own, so its spec does not mix i
 
 ## Where A Route Opens
 
-On desktop each navigation destination has its own `Navigator` (`_NavigationPage` in `lib/pages/home.dart`); on mobile
-there is none, and everything goes on the root navigator, `rootNavigatorKey` in `prism_ui/lib/navigator.dart`. A route
-takes the navigator of the context it opens from: `BaseNavigator.push`, `showExtend`, `showSheet`, `showFormSheet` and
+On desktop each navigation destination has its own `Navigator` (`_NavigationPage` in `lib/pages/home.dart`). A mobile
+destination normally opens everything on the root navigator, `rootNavigatorKey` in `prism_ui/lib/navigator.dart`.
+When a desktop window narrows, a destination with a route above its first page keeps its navigator through the last
+route's exit transition. That preserves the page's state, including unsaved input. While that destination is shown,
+both kinds of bottom bar give way and the page gets the full safe area. A desktop-only destination with an open
+stack stays in `homePagesProvider` but gains no mobile bar item. Back goes through the shown navigator's `maybePop`
+so the page can still decline it. A search layer on the first page alone does not keep the navigator.
+
+A route takes the navigator of the context it opens from: `BaseNavigator.push`, `showExtend`, `showSheet`, `showFormSheet` and
 `showSnapSheet` all do, so a page or sheet opened from a destination stays beside the navigation rail, leaves the rail usable, and
 stays in that destination's stack when the user switches away and back. `sheetNavigatorOf` lifts a sheet out of a
 paged sheet's own `SheetPagesNavigator`, never past the destination.
@@ -1057,7 +1075,8 @@ takes its width from its labels measured as `EmojiText` lays them out.
 
 A form that edits more than one value opens with `showFormSheet` (`prism_ui/lib/sheet.dart`): a bottom sheet in the mobile
 layout, and elsewhere a card `FormSheetRoute` centers over the navigator, as iPad and macOS present a form sheet, moving
-as an alert does. Both give the page `SheetType.bottomSheet` or `SheetType.formSheet`, compact sheets that share
+as an alert does. An open desktop form keeps its card when the window narrows, even while a new form opens as a
+bottom sheet over it. Both give the page `SheetType.bottomSheet` or `SheetType.formSheet`, compact sheets that share
 `Scaffold`'s sheet bar, so one page serves both: `FormPage` for a plain form, or the page a `NestedPagedSheet`
 pushes for the custom profile editors. Its values sit in `FormRow`s inside `generateSection` groups, each field a
 `FormRowTextField`, bare and set against the end in both, so a focused field's only outline is its row's focus ring.
@@ -1240,6 +1259,23 @@ than the frames a load costs. What a transition must not carry is work that repe
   thread 6 to 13 ms for the custom profile page, with or without glass: holding the pop still for one or two frames
   first moved its missed vsyncs a frame later without fewer of them, and drawing the leaving page live dropped more.
   `FadePageRoute` fades in place through a plain 200 ms `FadeTransition`.
+
+## Requests Page View State
+
+- `AppSettingProps.requestsView` holds what the requests page shows and how: its segment and, per segment, the status,
+  the connection order, the filter conditions and the values picked from a row. It is read as the page is built and
+  written as the user changes it (`views/connection/requests_memory.dart`). The search, the scroll position and the
+  selection are not kept.
+- A dashboard card opens the page on its own list (`RequestsEntry`): that status, newest first and unfiltered, whatever
+  was last picked. Opening writes nothing; a change made there writes only what it changed, the status, the order or the
+  filter (conditions and picked values together), so changing the filter on a card's list replaces the remembered
+  conditions and picked values.
+- The page in the navigation and a sheet over the dashboard each read the setting only as they are built, so where both
+  change the same part of a segment, the later change is the one remembered.
+- A condition on the text shown for a connection without a rule (global, or no rule) or on a DNS query's initiator holds
+  the translated text, so it matches nothing after a language change. The condition block still shows and removes it.
+- Conditions hold host names, app names and paths the user picked or typed, and go into backups with the other settings,
+  as rules and bypass domains do.
 
 ## State Management
 
@@ -1466,12 +1502,12 @@ group, as both live in mihomo's one namespace; where older data has both, the na
 and a proxy rename leaves it alone. `Profiles` writes rows one at a time from the state as it then stands, so a rename
 rewriting custom profiles is never written over by a put issued before it landed.
 
-An app-level rule set's behavior and format are what the Core's `compileRuleSet` found in its source, never a user
-choice. The source stays at `getProviderCachePath(fileName)`; a domain or ipcidr set also gets an `.mrs` beside it, and
-that is what the config loads, while classical rules have no mrs form and load from the source. The Core downloads a
-remote set too and mihomo sees it as a `file` provider, so a sync goes through `ClashProvidersAction`, not mihomo's
-HTTP vehicle. `ClashProvidersAction.prepare` rebuilds a missing cache while the config is built, since backups carry
-only local sources and sets saved before compiling existed have no `.mrs`.
+An app-level rule set's behavior and format are what the Core's `inspectRuleSet` found in its source, never a user
+choice, and are stored only to show them. The config names the source at `getProviderCachePath(fileName)` and neither
+type, so the Core reads both from the content at every load. The Core downloads a remote set too and mihomo sees it as a
+`file` provider, so a sync goes through `ClashProvidersAction`, not mihomo's HTTP vehicle.
+`ClashProvidersAction.prepare` downloads a missing remote source while the config is built, since backups carry only
+local sources, and removes the `.mrs` older builds compiled beside a source.
 
 `IconSets` and `IconRecords` only feed the proxy-group icon picker. A set is an icon gallery in the format Quantumult X
 and Loon subscribe to, kept whole as one JSON column; a record is an icon the user saved on a group, written on save and
@@ -1689,7 +1725,8 @@ Windows helper integrity/version check:
 - `/ping` is loopback-only and requires no request token. The Helper compares the requested SHA256 with its embedded value
   and checks that the fixed `panorama-secure-access-core.exe` beside it exists; `/start` performs the actual Core SHA256 verification before
   every launch. The response includes the running Helper path and protocol header; Dart checks both against the current
-  installation. The launcher selects the Helper only when `/ping` reports ready; any other readiness (missing manifest,
+  installation (on Windows the path of the copy under Program Files, and that its bytes equal the packaged Helper's).
+  The launcher selects the Helper only when `/ping` reports ready; any other readiness (missing manifest,
   unavailable Helper, or a Helper built for a different Core) falls back to the direct Core without requesting elevation.
   If `/start` reports a pre-spawn failure — `coreVerificationFailed` (the on-disk Core no longer matches the SHA the
   Helper and manifest agree on) or `processLaunchFailed` (the Core process could not be spawned) — the launcher degrades
@@ -1707,9 +1744,10 @@ Windows helper integrity/version check:
 - `/stop` requires the same session ID. A missing process returns `notRunning`; a different owner returns
   `sessionMismatch` without terminating that process. Session IDs are ownership tokens for lifecycle safety, not a claim
   that the loopback HTTP endpoints are authenticated.
-- The Core must not outlive the Helper. On Linux the systemd unit's cgroup and `Restart=on-failure` cover that; on
-  Windows the Helper puts the Core in a Job Object with `KILL_ON_JOB_CLOSE`, so the kernel kills the Core when the Helper
-  process ends for any reason, and the `install` subcommand configures SCM failure actions (three restarts, 5 s apart,
+- The Core must not outlive the Helper. On Linux the systemd unit's cgroup and `Restart=on-failure` cover that. On
+  Windows the Helper creates the Core suspended and resumes its main thread only after assigning it to a Job Object
+  with `KILL_ON_JOB_CLOSE`. The kernel then kills the Core when the Helper process ends for any reason.
+  The `install` subcommand configures SCM failure actions (three restarts, 5 s apart,
   reset after 24 h). Stopping a Core sends SIGTERM first on Linux, because only a shutdown removes the policy routes
   sing-tun installed; the Core runs the same teardown itself when its IPC host disconnects or it receives a termination
   signal. `HelperClient.stopTimeout` must stay above the Helper's graceful-plus-kill budget.
@@ -2023,10 +2061,19 @@ The helper owns its Windows Service Control Manager lifecycle through two elevat
 
 - `panorama-secure-access-helper.exe install --owner-pid <pid>` reads the account of that process (the app, which Dart names with
   its own PID because the elevated installer may be another administrator), stops and removes any stale registration,
-  creates the auto-start service for the current executable path with `--owner-sid <SID>` as its launch argument,
-  starts it, and waits for the running state. A service started without an owner exits instead of serving anyone.
-- `panorama-secure-access-helper.exe uninstall` stops the service, waits for shutdown, removes its registration, and is also used
-  by the Windows package uninstaller.
+  copies itself, the Core and the Core's library (the names the setup hook gives the Helper build beside the Core
+  SHA256, so no manifest on disk is read) to `%ProgramFiles%\<service name>` (the shell's Program Files folder, not
+  the environment variable; the Core is hashed against the SHA256 embedded in the Helper before anything is written,
+  and a copy already holding the same bytes is left alone), then creates the auto-start service for the copied
+  executable with `--owner-sid <SID>` as its launch argument, starts it, and waits for the running state. The folder
+  the app was unpacked to is the user's to choose and other accounts may write it, so the SYSTEM service and the Core
+  it starts never run from there; `verify_install_dir` checks the copy, which Program Files passes by inheritance,
+  and nothing writes a custom ACL. A service started without an owner exits instead of serving anyone.
+- `FlClashHelperService.exe uninstall` stops the service, waits for shutdown, removes its registration and the copy
+  under Program Files, and is also used by the Windows package installer and uninstaller. An update therefore
+  unregisters the service and deletes the copy, and the next TUN authorization installs a fresh one; a portable copy
+  has no such step, so `HelperClient` also compares the installed Helper with the packaged one and treats a
+  difference as not ready.
 
 The Dart layer only launches the helper's `install` command through `ShellExecuteW`; it does not compose `sc.exe`,
 `taskkill`, or `cmd.exe` command lines.

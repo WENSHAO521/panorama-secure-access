@@ -30,16 +30,22 @@ final class _CheckboxAction extends _ListItemAction {
 }
 
 final class _OpenAction extends _ListItemAction {
-  final Widget widget;
+  final Widget? widget;
+  final WidgetBuilder? builder;
   final ValueChanged<dynamic>? onChanged;
 
   final bool forceFull;
+  final bool enabled;
 
   const _OpenAction({
-    required this.widget,
+    this.widget,
+    this.builder,
     this.onChanged,
     required this.forceFull,
-  });
+    required this.enabled,
+  }) : assert((widget == null) != (builder == null));
+
+  Widget buildPage(BuildContext context) => widget ?? builder!(context);
 }
 
 final class _OptionsAction<T> extends _ListItemAction {
@@ -62,6 +68,7 @@ final class _InputAction extends _ListItemAction {
   final String title;
   final String value;
   final String? suffixText;
+  final String? hintText;
   final ValueChanged<String?> onChanged;
   final FormFieldValidator<String>? validator;
   final int? maxLength;
@@ -72,6 +79,7 @@ final class _InputAction extends _ListItemAction {
     required this.title,
     required this.value,
     this.suffixText,
+    this.hintText,
     required this.onChanged,
     this.resetValue,
     this.validator,
@@ -84,12 +92,12 @@ class ListItem<T> extends StatelessWidget {
   final Widget? leading;
   final Widget title;
   final Widget? subtitle;
-  final EdgeInsets padding;
+  final EdgeInsetsGeometry? padding;
   final ListRowAlignment alignment;
   final Widget? trailing;
   final _ListItemAction _action;
   final double? horizontalTitleGap;
-  final double minVerticalPadding;
+  final double? minVerticalPadding;
   final double? minTileHeight;
   final void Function()? onTap;
 
@@ -98,12 +106,12 @@ class ListItem<T> extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.padding,
     this.trailing,
     this.horizontalTitleGap,
     this.onTap,
     this.minTileHeight,
-    this.minVerticalPadding = listRowVerticalPadding,
+    this.minVerticalPadding,
     this.alignment = ListRowAlignment.center,
   }) : _action = const _DefaultAction();
 
@@ -112,19 +120,24 @@ class ListItem<T> extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.padding,
     this.trailing,
-    required Widget widget,
+    Widget? widget,
+    WidgetBuilder? builder,
     ValueChanged<dynamic>? onChanged,
     bool forceFull = true,
+    bool enabled = true,
     this.horizontalTitleGap,
     this.minTileHeight,
-    this.minVerticalPadding = listRowVerticalPadding,
+    this.minVerticalPadding,
     this.alignment = ListRowAlignment.center,
-  }) : _action = _OpenAction(
+  }) : assert((widget == null) != (builder == null)),
+       _action = _OpenAction(
          widget: widget,
+         builder: builder,
          onChanged: onChanged,
          forceFull: forceFull,
+         enabled: enabled,
        ),
        onTap = null;
 
@@ -133,7 +146,7 @@ class ListItem<T> extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
-    this.padding = const EdgeInsets.only(left: 16, right: 8),
+    this.padding,
     required List<T> options,
     required T value,
     required String Function(T value) textBuilder,
@@ -141,7 +154,7 @@ class ListItem<T> extends StatelessWidget {
     Set<T> sectionStarts = const {},
     this.horizontalTitleGap,
     this.minTileHeight,
-    this.minVerticalPadding = listRowVerticalPadding,
+    this.minVerticalPadding,
     this.alignment = ListRowAlignment.center,
   }) : _action = _OptionsAction<T>(
          options: options,
@@ -158,11 +171,12 @@ class ListItem<T> extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.padding,
     this.trailing,
     required String dialogTitle,
     required String value,
     String? suffixText,
+    String? hintText,
     required ValueChanged<String?> onChanged,
     FormFieldValidator<String>? validator,
     int? maxLength,
@@ -170,12 +184,13 @@ class ListItem<T> extends StatelessWidget {
     String? resetValue,
     this.horizontalTitleGap,
     this.minTileHeight,
-    this.minVerticalPadding = listRowVerticalPadding,
+    this.minVerticalPadding,
     this.alignment = ListRowAlignment.center,
   }) : _action = _InputAction(
          title: dialogTitle,
          value: value,
          suffixText: suffixText,
+         hintText: hintText,
          onChanged: onChanged,
          validator: validator,
          maxLength: maxLength,
@@ -189,12 +204,12 @@ class ListItem<T> extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
-    this.padding = const EdgeInsets.only(left: 16, right: 8),
+    this.padding,
     bool value = false,
     ValueChanged<bool?>? onChanged,
     this.horizontalTitleGap,
     this.minTileHeight,
-    this.minVerticalPadding = listRowVerticalPadding,
+    this.minVerticalPadding,
     this.alignment = ListRowAlignment.center,
   }) : _action = _CheckboxAction(value: value, onChanged: onChanged),
        trailing = null,
@@ -205,60 +220,16 @@ class ListItem<T> extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
-    this.padding = const EdgeInsets.only(left: 16, right: 8),
+    this.padding,
     required bool value,
     ValueChanged<bool>? onChanged,
     this.horizontalTitleGap,
     this.minTileHeight,
-    this.minVerticalPadding = listRowVerticalPadding,
+    this.minVerticalPadding,
     this.alignment = ListRowAlignment.center,
   }) : _action = _ToggleAction(value: value, onChanged: onChanged),
        trailing = null,
        onTap = null;
-
-  Widget _buildRow(
-    BuildContext context, {
-    required ItemPosition? position,
-    void Function()? onTap,
-    Widget? trailing,
-    Widget? leading,
-  }) {
-    if (position != null) {
-      // OpenContainer reparents the closed tile out of the section's provider.
-      return ItemPositionProvider(
-        position: position,
-        child: DecorationListItem(
-          leading: _starLeading(context, leading ?? this.leading),
-          title: title,
-          subtitle: subtitle,
-          trailing: trailing ?? this.trailing,
-          contentPadding: padding,
-          horizontalTitleGap: horizontalTitleGap,
-          onPressed: onTap,
-        ),
-      );
-    }
-    final row = ListRow(
-      leading: _starLeading(context, leading ?? this.leading),
-      title: title,
-      subtitle: subtitle,
-      trailing: trailing ?? this.trailing,
-      padding: padding,
-      horizontalTitleGap: horizontalTitleGap,
-      minVerticalPadding: minVerticalPadding,
-      minHeight: minTileHeight ?? listRowMinHeight,
-      alignment: alignment,
-    );
-    if (onTap == null) {
-      return row;
-    }
-    return PressSurface(
-      fill: Colors.transparent,
-      shape: AppShape.all(AppCorner.none),
-      onPressed: onTap,
-      child: row,
-    );
-  }
 
   /// Gilt leading icons under the star-chart look, as on its dashboard cards.
   static Widget? _starLeading(BuildContext context, Widget? leading) {
@@ -273,26 +244,132 @@ class ListItem<T> extends StatelessWidget {
     );
   }
 
+  Widget _buildRow(
+    BuildContext context, {
+    required ItemPosition? position,
+    void Function()? onTap,
+    Widget? trailing,
+    double trailingInset = 0,
+  }) {
+    trailing ??= this.trailing;
+    final insets = context.listInsets;
+    final padding =
+        this.padding ??
+        EdgeInsetsDirectional.only(
+          start: insets.leading,
+          end: trailing == null
+              ? insets.leading
+              : insets.trailing - trailingInset,
+        );
+    if (position != null) {
+      // OpenContainer reparents the closed tile out of the section's provider.
+      return ItemPositionProvider(
+        position: position,
+        child: DecorationListItem(
+          leading: _starLeading(context, leading),
+          useItemIcon: true,
+          title: title,
+          subtitle: subtitle,
+          trailing: trailing,
+          contentPadding: padding,
+          horizontalTitleGap: horizontalTitleGap,
+          minVerticalPadding: minVerticalPadding,
+          alignment: alignment,
+          minHeight: minTileHeight,
+          onPressed: onTap,
+        ),
+      );
+    }
+    final row = ListRow(
+      leading: _starLeading(context, leading),
+      useItemIcon: true,
+      title: title,
+      subtitle: subtitle,
+      trailing: trailing,
+      padding: padding,
+      horizontalTitleGap: horizontalTitleGap,
+      minVerticalPadding: minVerticalPadding,
+      minHeight: minTileHeight,
+      alignment: alignment,
+    );
+    if (onTap == null) {
+      return row;
+    }
+    return PressSurface(
+      fill: Colors.transparent,
+      shape: AppShape.all(AppCorner.none),
+      onPressed: onTap,
+      child: row,
+    );
+  }
+
+  Future<void> _editInput(BuildContext context, _InputAction input) async {
+    final value = await showFloatingDialog<String>(
+      context: Navigator.of(context, rootNavigator: true).context,
+      child: InputDialog(
+        title: input.title,
+        value: input.value,
+        suffixText: input.suffixText,
+        hintText: input.hintText,
+        resetValue: input.resetValue,
+        inputFormatters: input.maxLength == null
+            ? null
+            : [LengthLimitingTextInputFormatter(input.maxLength)],
+        keyboardType: input.keyboardType,
+        validator: input.validator,
+      ),
+    );
+    input.onChanged(value);
+  }
+
   Widget get _pageTrailing =>
       trailing ?? const GlyphIcon(Glyphs.chevronForward);
+
+  // The glyph's stroke ends 6.7 inside its box; iOS's ends 0.7 inside its own.
+  /// What the chevron glyph leaves beside its stroke.
+  static const chevronInset = 6.0;
+
+  /// A row's padding when it ends in a chevron, whose stroke then meets the
+  /// margin the row's other ends keep.
+  static EdgeInsetsDirectional chevronPaddingOf(BuildContext context) {
+    final insets = context.listInsets;
+    return EdgeInsetsDirectional.only(
+      start: insets.leading,
+      end: insets.trailing - chevronInset,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final position = ItemPositionProvider.of(context)?.position;
     switch (_action) {
       case final _OpenAction openDelegate:
-        final child = openDelegate.widget;
         final onChanged = openDelegate.onChanged;
+        if (!openDelegate.enabled) {
+          // Dimmed as a disabled Switch draws its thumb; the row's text stays as it is.
+          return _buildRow(
+            context,
+            position: position,
+            trailingInset: chevronInset,
+            trailing:
+                trailing ??
+                GlyphIcon(
+                  Glyphs.chevronForward,
+                  color: context.colorScheme.onSurface.opacity38,
+                ),
+          );
+        }
         if (!context.isMobileView) {
           return _buildRow(
             context,
             position: position,
             trailing: _pageTrailing,
+            trailingInset: chevronInset,
             onTap: () async {
-              final result = await showExtend<dynamic>(
+              final result = await showNestedExtend<dynamic>(
                 context,
                 props: ExtendProps(forceFull: openDelegate.forceFull),
-                builder: (_) => child,
+                builder: openDelegate.buildPage,
               );
               onChanged?.call(result);
             },
@@ -308,12 +385,13 @@ class ListItem<T> extends StatelessWidget {
               context,
               position: position,
               trailing: _pageTrailing,
+              trailingInset: chevronInset,
               onTap: action,
             );
           },
           onClosed: onChanged,
-          openBuilder: (_, action) {
-            return child;
+          openBuilder: (context, action) {
+            return openDelegate.buildPage(context);
           },
         );
       case final _OptionsAction options:
@@ -325,6 +403,7 @@ class ListItem<T> extends StatelessWidget {
           // As an iOS pop-up row does, a tap anywhere on the row opens the
           // menu out of its value.
           onTap: () => openMenu?.call(),
+          trailingInset: _OptionsValueButton.endInset,
           trailing: PopupAnchor(
             targetBuilder: (open) {
               openMenu = open;
@@ -352,27 +431,7 @@ class ListItem<T> extends StatelessWidget {
         return _buildRow(
           context,
           position: position,
-          onTap: () async {
-            final value = await showFloatingDialog<String>(
-              context: Navigator.of(context, rootNavigator: true).context,
-              child: InputDialog(
-                title: inputDelegate.title,
-                value: inputDelegate.value,
-                suffixText: inputDelegate.suffixText,
-                resetValue: inputDelegate.resetValue,
-                inputFormatters: inputDelegate.maxLength == null
-                    ? null
-                    : [
-                        LengthLimitingTextInputFormatter(
-                          inputDelegate.maxLength,
-                        ),
-                      ],
-                keyboardType: inputDelegate.keyboardType,
-                validator: inputDelegate.validator,
-              ),
-            );
-            inputDelegate.onChanged(value);
-          },
+          onTap: () => _editInput(context, inputDelegate),
         );
       case final _CheckboxAction checkboxDelegate:
         return _buildRow(
@@ -383,6 +442,7 @@ class ListItem<T> extends StatelessWidget {
               : () {
                   checkboxDelegate.onChanged!(!checkboxDelegate.value);
                 },
+          trailingInset: Checkbox.edgeInset,
           trailing: Checkbox(
             value: checkboxDelegate.value,
             onChanged: checkboxDelegate.onChanged,
@@ -397,6 +457,7 @@ class ListItem<T> extends StatelessWidget {
               : () {
                   toggleAction.onChanged!(!toggleAction.value);
                 },
+          trailingInset: Switch.edgeInset,
           trailing: Switch(
             value: toggleAction.value,
             onChanged: toggleAction.onChanged,
@@ -413,6 +474,10 @@ const _optionsValueMaxWidth = 160.0;
 class _OptionsValueButton extends StatelessWidget {
   const _OptionsValueButton({required this.label, required this.onPressed});
 
+  static const _padding = 8.0;
+
+  static const endInset = _padding + 5.7;
+
   final String label;
   final VoidCallback onPressed;
 
@@ -423,7 +488,7 @@ class _OptionsValueButton extends StatelessWidget {
       style: ButtonStyle.from(
         foregroundColor: context.colorScheme.onSurfaceVariant,
         textStyle: context.listTitleStyle,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(horizontal: _padding),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

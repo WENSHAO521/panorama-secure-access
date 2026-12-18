@@ -20,6 +20,7 @@ class Card extends StatelessWidget {
     this.statesController,
     this.inert = false,
     this.fillsSelection = false,
+    this.fill,
     this.framed = true,
     this.frameInner = true,
     required this.child,
@@ -30,6 +31,9 @@ class Card extends StatelessWidget {
   final bool enterActionsOnRight;
   final bool isSelected;
   final bool fillsSelection;
+
+  /// The resting fill in place of the card's level.
+  final Color? fill;
   final bool isError;
   final void Function()? onPressed;
   final Widget child;
@@ -46,11 +50,7 @@ class Card extends StatelessWidget {
   /// draw the edge alone.
   final bool frameInner;
 
-  static BoxConstraints minimumOf(BuildContext context) =>
-      prism.Card.minimumOf(context);
-
-  static EdgeInsets paddingOf(BuildContext context, EdgeInsets padding) =>
-      prism.Card.paddingOf(context, padding);
+  static const minimumSize = prism.Card.minimumSize;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +66,7 @@ class Card extends StatelessWidget {
       statesController: statesController,
       inert: inert,
       fillsSelection: fillsSelection,
+      fill: fill,
       child: child,
     );
     if (!framed || isError || !StarChartScope.of(context)) {

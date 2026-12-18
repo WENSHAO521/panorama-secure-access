@@ -26,6 +26,10 @@ throw stays catchable as an `Exception` and carries a stack trace. Assert on it
 with `isA<MessageException>().having((e) => e.message, 'message', ...)`, not on a
 raw string.
 
+A size or padding never follows the platform implicitly, so `prism_ui` has no theme-level density: when a control
+should differ on desktop, write that on the control itself, as a named value per platform. The one theme-level platform
+default left is `tapTargetSize`, which sets a tap target's extent and nothing drawn.
+
 ### Corner Radius
 
 Rounded corners are superellipses (continuous corners) everywhere, never circular arcs; when a component offers
@@ -73,10 +77,20 @@ clear of the button on either side.
 On Android, Flutter maps `enableSuggestions: false` to the visible-password input type, not only to "no suggestions"
 (`TextInputPlugin.inputTypeFromTextInputType` in the engine). Input methods then treat the field as a password: no
 clipboard panel, no Chinese layouts, and on some systems a secure keyboard. With the app's clipboard permission denied,
-that leaves no way to paste a link at all. Only the secret fields, `SecretTextFormField` and `FormRowSecretTextField`,
-ask for a password keyboard; a link, key, rule or regex field that should not be corrected sets `autocorrect: false`
-alone. `test/lint/text_field_suggestions_test.dart` fails on `enableSuggestions: false` or
-`TextInputType.visiblePassword` anywhere else in `lib/`.
+that leaves no way to paste a link at all. Only the secret fields ask for a password keyboard: `SecretTextFormField`,
+`FormRowSecretTextField`, and the private key editor (`ProxyPemView`), where no input method may suggest or learn key
+material. On Android that editor gets the visible-password keyboard, so its bar has a paste button of its own.
+
+A rule, regex or filter field that should not be corrected sets `autocorrect: false` alone. A field that takes a link, a
+credential or a value that can carry one, such as a header or a module argument, also sets
+`enableIMEPersonalizedLearning: false`. Text overrides, test settings, a User-Agent, an interface name and the editor's
+replace box set both too. A name keeps the keyboard's help. In the node editor everything typed but the node's name sets
+both, whether it is a row, a list entry, a key and value or a certificate. `EntryDialog` always sets both. An
+`InputDialog` sets both when given `keyboardType: TextInputType.url`, so a prompt for such a value passes it, link or
+not: it is also the keyboard a dialog gets by default, so nothing looks different.
+
+`test/lint/text_field_suggestions_test.dart` fails on `TextInputType.visiblePassword`, or on `enableSuggestions:` given
+anything but a literal `true`, anywhere else in `lib/`.
 
 ### Text Selection Menu
 
@@ -103,7 +117,7 @@ tool plugins setup.dart` runs before `flutter analyze`.
 These directories are excluded from analysis:
 
 - `build/**`
-- `lib/l10n/intl/**`
+- `lib/l10n/**`
 - `lib/**/generated/**`
 - `plugins/**`
 - the platform runner directories: `android/`, `ios/`, `web/`, `windows/`, `macos/`, `linux/`
@@ -426,7 +440,7 @@ as it needs anywhere else, so this part is about where work runs, not how much o
 - Work that grows with the user's data (profiles, rules, proxies, groups, dialers, icons, connections) and can take
   more than about 8 ms on the largest data the app expects runs in an isolate, through `compute` or `Isolate.run`.
   Thousands of rules or proxies and hundreds of groups are in that range. `makeRealProfileTask` in
-  `lib/common/task.dart` and the backup tasks in `lib/common/backup.dart` are the existing shape.
+  `lib/common/task.dart` and the backup tasks in `lib/database/backup.dart` are the existing shape.
 - Make the algorithm linear or cached first. Work superlinear in that data, such as a walk of the whole graph per
   item, a scan of every group per group, or a list copy per inserted element, is a defect on any isolate; moving it
   only hides the cost until the data outgrows the move.
@@ -479,6 +493,13 @@ the singleton calls `CoreController.resetInstance()` in `tearDown`. It also only
 when nothing has read it yet: that is a top-level `final`, bound to whichever instance existed at the first read, which
 in a shared isolate is another file's.
 
+No tracked file carries a published third-party module, not even with its author header removed, no tracked file or
+commit message names such a module's author or channel or links a module or script file beyond the official references
+in `tool/hooks/mitm_links.txt`, and MITM sources, tests and fixtures name only reserved hosts (`a.test`, `example.com`,
+or one `test/lint/mitm_fixture_hosts.txt` lists with its reason) and neutral samples written for the test, never a real
+app's ad or tracking endpoint; `test/lint/mitm_fixtures_test.dart` and the commit-msg hook check the names, links and
+hosts.
+
 ### Shared Test Isolate
 
 `tool/test.dart` imports many test files into one entrypoint, so process-wide state outlives the file that set it, and
@@ -504,6 +525,15 @@ a file alone so it cannot fail the run, and lists it; fix it where it reads the 
 Construct the Android lib handler with `CoreLib.scoped(fakeService)`. The `service` global is gated on `Platform.isAndroid`
 and is therefore null on every test host, so a `CoreLib()` built from it silently takes the null-service fallback on every
 path. `CoreLib.scoped` binds an explicit `Service` instead; reset the singleton with `CoreLib.resetInstance()` in `tearDown`.
+
+`RustLib.initMock` replaces the Rust bridge for the whole isolate, so follow it with `addTearDown(RustLib.dispose)`. A
+mock left behind makes the next `initEditorNative` throw that the bridge is initialized twice, and hands every later
+`EditorView` the mock's null `RopeBridge`.
+
+The test binding installs the `flutter/assets` handler once per isolate. `setMockMessageHandler` on that channel, with a
+handler or with null, takes the assets from every later file, and a widget waiting for one animates until
+`pumpAndSettle` times out. Intercept it with the messenger's `allMessagesHandler` and set that back to null in
+`addTearDown`.
 
 Three globals in `lib/common` reach real host state and carry a `@visibleForTesting` seam to stand in front of it:
 `AutoLaunch.launcher`, `listNetworkInterfaces` and `LinkManager.uriLinkStream`. Replace the launcher in particular — every
@@ -699,7 +729,7 @@ introduced it, or `git show <tag>:<path>` for the file as the release had it. A 
 two releases gets no migration; a development install holding it may lose that setting or fall back to its default.
 
 A release that resets or rewrites settings, instead of reading their old shape, adds a step to `_upgrades` in
-`lib/common/migration.dart` under the next `upgradeVersion`. A step takes and returns the `Config`, runs once on an
+`lib/database/migration.dart` under the next `upgradeVersion`. A step takes and returns the `Config`, runs once on an
 install that already had settings, and never on a new one. Leave `currentVersion` for changes to the stored format:
 backups carry it, and an older app refuses a backup stamped newer than its own, so bumping it for a reset would strand
 backups between devices on different releases.
@@ -714,33 +744,36 @@ name, so it can run again on a database that went through part of it. Its tests 
 
 Do not manually edit generated files under:
 
-- `lib/l10n/l10n.dart`
+- `lib/l10n/`
 - `lib/models/generated/`
 - `lib/providers/generated/`
 - `lib/database/generated/`
-- `lib/l10n/intl/`
 
 After schema, model, or provider changes, run build generation and include focused tests when behavior changes.
 
-`lib/l10n/l10n.dart` is the one file that still imports `package:flutter/material.dart`.
-`intl_utils` hardcodes that import in its own template, so regenerating rewrites it;
-`test/lint/design_package_test.dart` exempts the generated l10n paths for that reason. It
-only needs what `package:flutter/widgets.dart` exports. Flutter 3.50 deprecates
-`material.dart`, so `flutter analyze` reports one `deprecated_member_use` info there.
-`intl_utils` is discontinued, so the import goes only when the SDK removes the library or
-the localization generator is replaced, whichever comes first.
+Flutter's `gen-l10n` writes `lib/l10n/` from `arb/` with the options in `l10n.yaml`. `pubspec.yaml` sets
+`generate: true`, so `flutter pub get` regenerates it; `flutter gen-l10n` does so on demand. The generated
+`AppLocalizations.localizationsDelegates` lists the Material and Cupertino delegates, so the app registers its own list:
+`appLocalizationsDelegate`, `AppUiLocalizations.delegate` and `GlobalWidgetsLocalizations.delegate`.
+`appLocalizationsDelegate` loads through `loadAppLocalizations`, which records the locale `currentAppLocalizations`
+reads; the generated `AppLocalizations.delegate` would leave it behind.
 
-The project has no design library: `material_ui`, `cupertino_ui` and the SDK's
-`material.dart` and `cupertino.dart` are banned by the same test, and the lock file holds
-neither package. Widgets come from `package:flutter/widgets.dart` and components, the
-`ThemeData` and the `ColorScheme` from `prism_ui`.
+The project has no design library: `test/lint/design_package_test.dart` bans importing `material_ui`,
+`cupertino_ui` and the SDK's `material.dart` and `cupertino.dart`; the two packages are in the lock file only as
+transitive dependencies. Widgets come from `package:flutter/widgets.dart` and components, the `ThemeData` and the
+`ColorScheme` from `prism_ui`.
 
-Strings live in `arb/intl_{en,zh_CN,ja,ru,fr,es,ko}.arb` — flat JSON, no `@` metadata. Add a key to all seven, then regenerate with
-`dart run intl_utils:generate`, which rewrites `lib/l10n/`. A key present in only some locales silently falls back to
-English at runtime, so add the translation rather than leaving it out.
+Strings live in `arb/intl_{en,zh,ja,ru,fr,es,ko}.arb` — flat JSON. Add a key to all seven, then regenerate with
+`flutter gen-l10n`. A key missing from a locale is generated with its English text and reported as untranslated, so add
+the translation rather than leaving it out. The only metadata is in `intl_en.arb`: a message with more than one
+placeholder declares them in the order the text first uses them, under `@key.placeholders`, since `gen-l10n` otherwise
+orders the parameters alphabetically and, as they are untyped `Object`s, a call written in text order would pass them
+swapped. `test/lint/dynamic_message_key_test.dart` enforces it. Chinese is `zh`; a setting saved as `zh_CN` by older
+versions still resolves to it.
 
 Labels for enum values go through the exhaustive switches in `lib/common/l10n_labels.dart`, never
-`Intl.message(<runtime string>)`. A key built from an enum name or a stored string is invisible to the analyzer, and a
-failed lookup returns the key itself, so a stale key ships as `routeMode_config` in the UI rather than throwing.
+`Intl.message(<runtime string>)`. A key built from an enum name or a stored string is invisible to the analyzer, and
+`Intl.message` has no messages to look up under `gen-l10n`, so it returns the key itself and ships
+`routeMode_config` in the UI rather than throwing.
 `test/lint/dynamic_message_key_test.dart` fails on any `Intl.message(` in `lib` outside the generated code, and checks
 that every locale carries the same keys and has a display name.

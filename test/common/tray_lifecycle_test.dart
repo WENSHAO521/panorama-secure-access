@@ -1,6 +1,6 @@
+import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/tray.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +20,7 @@ TrayState _trayState({bool isStart = false}) {
     tunEnable: false,
     isStart: isStart,
     groups: const [],
-    selectedMap: const {},
+    selectedNames: const {},
     showTrayTitle: false,
     safeMode: false,
   );
@@ -33,7 +33,7 @@ void main() {
   late ProviderContainer container;
 
   setUpAll(() async {
-    await AppLocalizations.load(const Locale('en'));
+    loadAppLocalizations(const Locale('en'));
   });
 
   setUp(() {

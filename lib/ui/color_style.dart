@@ -133,7 +133,6 @@ ColorScheme appColorScheme({
     primaryContainer: onPaper.primaryContainer,
     onPrimaryContainer: onPaper.onPrimaryContainer,
     inversePrimary: onPaper.inversePrimary,
-    surfaceTint: onPaper.surfaceTint,
   );
 }
 
@@ -186,7 +185,6 @@ extension on ColorScheme {
     final scheme = copyWith(
       surface: tone(surface, darkTone: _darkTones.surface),
       surfaceBright: tone(surfaceBright, darkTone: _darkTones.bright),
-      surfaceDim: tone(surfaceDim, darkTone: _darkTones.dim),
       surfaceContainerLowest: tone(
         surfaceContainerLowest,
         darkTone: _darkTones.lowest,
@@ -222,7 +220,6 @@ extension on ColorScheme {
     );
     return scheme.copyWith(
       primary: lifted,
-      surfaceTint: lifted,
       onPrimary: Color(
         Hct.from(accent.hue, min(accent.chroma, 24), 12).toInt(),
       ),

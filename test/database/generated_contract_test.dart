@@ -14,11 +14,11 @@ void main() {
       currentGroupName: 'Select',
       url: 'https://example.com/profile.yaml',
       ageSecretKey: 'AGE-SECRET-KEY-1',
-      headers: const {'x-hwid': 'abc'},
       lastUpdateDate: date,
       extendType: 'script',
       scriptId: 2,
       matchTarget: 'Proxy',
+      exitTargets: const {'MATCH': 'Proxy'},
       autoUpdateDurationMillis: 3600000,
       subscriptionInfo: const SubscriptionInfo(
         upload: 1,
@@ -27,15 +27,12 @@ void main() {
         expire: 4,
       ),
       autoUpdate: true,
+      trustInbounds: true,
       selectedMap: const {'Select': 'DIRECT'},
       unfoldSet: const {'Select'},
       order: 3,
       overrides: const ProfileOverrides(
         dnsOverrideKeys: {DnsOverrideKey.nameserver},
-      ),
-      trafficQuota: const TrafficQuota(
-        total: 1 << 30,
-        period: TrafficQuotaPeriod.permanent,
       ),
     );
 
@@ -67,12 +64,13 @@ void main() {
       extendType: 'standard',
       autoUpdateDurationMillis: 0,
       autoUpdate: false,
+      trustInbounds: false,
       selectedMap: {},
       unfoldSet: {},
     );
-    expect(emptyProfile.toColumns(true), hasLength(9));
-    expect(emptyProfile.toColumns(false), hasLength(19));
-    expect(emptyProfile.toCompanion(true).toColumns(true), hasLength(9));
+    expect(emptyProfile.toColumns(true), hasLength(10));
+    expect(emptyProfile.toColumns(false), hasLength(21));
+    expect(emptyProfile.toCompanion(true).toColumns(true), hasLength(10));
 
     final insertedProfile = ProfilesCompanion.insert(
       type: ProfileType.file,
@@ -94,7 +92,6 @@ void main() {
         currentGroupName: const Variable('group'),
         url: const Variable('url'),
         ageSecretKey: const Variable('AGE-SECRET-KEY-1'),
-        headers: const Variable('{}'),
         lastUpdateDate: Variable(date),
         extendType: const Variable('standard'),
         scriptId: const Variable(2),
@@ -106,9 +103,8 @@ void main() {
         unfoldSet: const Variable('[]'),
         order: const Variable(1),
         overrides: const Variable('{}'),
-        trafficQuota: const Variable('{"total":1}'),
       ).toColumns(false),
-      hasLength(19),
+      hasLength(17),
     );
 
     final script = RawScript(id: 2, label: 'Script', lastUpdateTime: date);
@@ -161,10 +157,11 @@ void main() {
       noResolve: true,
       src: true,
       order: 'a0',
+      customExit: true,
     );
 
-    expect(rule.toColumns(true), hasLength(10));
-    expect(rule.toCompanion(true).toColumns(true), hasLength(10));
+    expect(rule.toColumns(true), hasLength(11));
+    expect(rule.toCompanion(true).toColumns(true), hasLength(11));
     expect(RawRule.fromJson(rule.toJson()), rule);
     expect(rule.copyWith(content: const Value(null)).content, null);
     expect(
@@ -186,9 +183,10 @@ void main() {
       ruleAction: RuleAction.MATCH,
       noResolve: false,
       src: false,
+      customExit: false,
     );
-    expect(emptyRule.toColumns(true), hasLength(4));
-    expect(emptyRule.toColumns(false), hasLength(10));
+    expect(emptyRule.toColumns(true), hasLength(5));
+    expect(emptyRule.toColumns(false), hasLength(11));
 
     final ruleCompanion =
         RulesCompanion.insert(ruleAction: RuleAction.DOMAIN_SUFFIX).copyWith(

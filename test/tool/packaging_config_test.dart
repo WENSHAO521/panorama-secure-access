@@ -115,8 +115,19 @@ void main() {
 
     test('binaries, packages and services carry no FlClash name', () {
       final buildConfig = loadYaml(read('build_config.yaml')) as YamlMap;
-      expect(buildConfig['core_name'], 'panorama-secure-access-core');
-      expect(buildConfig['helper_name'], 'panorama-secure-access-helper');
+      expect(buildConfig['product_name'], 'Panorama Secure Access');
+      expect(buildConfig['core_bundle_id'], 'com.panoramasg.secureaccess.core');
+      final artifacts = read(
+        'plugins/setup/setup_hooks/lib/src/artifact_set.dart',
+      );
+      expect(
+        artifacts,
+        contains("const coreName = 'panorama-secure-access-core';"),
+      );
+      expect(
+        artifacts,
+        contains("const helperName = 'panorama-secure-access-helper';"),
+      );
       expect(
         read('linux/CMakeLists.txt'),
         contains('set(BINARY_NAME "panorama-secure-access")'),

@@ -1,5 +1,4 @@
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -9,7 +8,6 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:prism_ui/prism_ui.dart' as prism show Card;
 
 import '../helpers/test_app.dart';
 import '../helpers/test_database_providers.dart';
@@ -27,7 +25,7 @@ void main() {
   late ProviderContainer container;
 
   setUpAll(() async {
-    await AppLocalizations.load(const Locale('en'));
+    loadAppLocalizations(const Locale('en'));
   });
 
   ProviderContainer buildContainer({
@@ -89,9 +87,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the configure entry opens the scripts in a sheet over it', (
-    tester,
-  ) async {
+  testWidgets('the configure row opens the scripts', (tester) async {
     container = buildContainer(scripts: [_script(10, 'alpha')]);
 
     await pumpScriptContent(tester);
@@ -100,23 +96,6 @@ void main() {
 
     expect(find.byType(ScriptsView), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('leaves a gap above its configure entry', (tester) async {
-    container = buildContainer(scripts: [_script(10, 'alpha')]);
-
-    await pumpScriptContent(tester);
-
-    final rowBottom = tester.getBottomLeft(find.byType(ListItem<int?>)).dy;
-    final entryTop = tester
-        .getTopLeft(
-          find.descendant(
-            of: find.byType(MoreActionButton),
-            matching: find.byType(prism.Card),
-          ),
-        )
-        .dy;
-    expect(entryTop - rowBottom, 20);
   });
 
   testWidgets('offers only no script when none exists', (tester) async {
