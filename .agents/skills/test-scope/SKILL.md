@@ -22,9 +22,8 @@ Verify) and `make help`; this skill decides which of them a change runs and wher
 | `android/` | compile the touched modules, the JVM unit tests; `make rust-check` for `android/core/jni` | host; a device or emulator for system callbacks such as always-on VPN, revoke, the permission UI, rapid start and stop |
 | `linux/`, `macos/`, `windows/`, `plugins/*/{linux,macos,windows}` | `flutter build <platform> --debug` | that platform |
 | `tool/` scripts, `Makefile` | `test/tool/` | host |
-| `tool/package.dart` and packaging config | `test/tool/`, a `DRY=1` package target | host; that platform for a real package |
 | `tool/hooks/` | `make hooks-test` | host |
-| `site/` | `test/tool/site_palette_test.dart`, `test/tool/site_shapes_test.dart` | host |
+| `site/` | none; look at the built page | host |
 | `changelog.json`, `CHANGELOG.md` | `make changelog-verify` | host |
 | `.github/scripts/`, `.github/ISSUE_TEMPLATE/` | `node --test .github/scripts/` | host |
 | `.github/workflows/` | none locally; only a run proves it | CI |
@@ -41,8 +40,7 @@ Verify) and `make help`; this skill decides which of them a change runs and wher
 The root package's Flutter and Dart tests, sized to the change; the full suite runs before a merge into `main`, as
 below.
 
-- While editing, run only the tests of the files you changed: the mirrored path (`lib/a/b.dart` →
-  `test/a/b_test.dart`), test files named for the same feature, and tests that import a changed file directly.
+- While editing, run only the tests of the files you changed: the mirrored path under `test/`, test files named for the same feature, and tests that import a changed file directly.
 - Before sending a change for review, run the test directories it touches with `dart run tool/test.dart <dir>...`,
   adding `test/lint` whenever `lib/` changed, since those tests scan all of `lib/`. Name the directories and the test
   count from the run's last line in the report.

@@ -16,7 +16,7 @@ file-lines lib/views/dashboard/widgets/current_outbound.dart 1152
 file-lines lib/views/dashboard/widgets/service_status.dart 941
 file-lines lib/views/proxies/list.dart 804
 file-lines lib/views/theme.dart 1259
-file-lines lib/views/theme_preview.dart 1090
+file-lines lib/views/theme_preview.dart 1095
 file-lines plugins/prism_ui/test/widgets/drag_back_test.dart 1142
 file-lines plugins/prism_ui/test/widgets/liquid_glass_host_test.dart 1319
 file-lines plugins/prism_ui/test/widgets/open_container_test.dart 984
@@ -97,7 +97,7 @@ fn-lines lib/features/connection/tracker_timeline.dart::trackerTimelineEvents 15
 fn-lines lib/pages/error.dart::_InitErrorScreenState.build 128
 fn-lines lib/pages/scan.dart::_ScanPageState.build 121
 fn-lines lib/ui/list_item.dart::ListItem.build 127
-fn-lines lib/views/backup_and_restore.dart::_BackupAndRestoreState.build 133
+fn-lines lib/views/backup_and_restore.dart::_BackupAndRestoreState.build 132
 fn-lines lib/views/config/dns.dart::_DnsOverrideSpec.fieldOf 158
 fn-lines lib/views/dashboard/dashboard.dart::_DesktopDashboard.build 160
 fn-lines lib/views/dashboard/widgets/current_outbound.dart::_CurrentOutboundCardState.build 208

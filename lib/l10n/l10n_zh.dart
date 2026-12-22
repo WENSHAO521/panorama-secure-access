@@ -1085,7 +1085,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get liquidGlass => '液态玻璃';
 
   @override
-  String get keepAliveIntervalDesc => 'TCP保持活动间隔';
+  String get keepAliveIntervalDesc => 'TCP 保持活动间隔';
 
   @override
   String get entries => '个条目';
@@ -1569,7 +1569,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get interfaceNameMode => '出站网卡';
 
   @override
-  String get interfaceNameModeClear => '清空';
+  String get interfaceNameModeClear => '不指定';
 
   @override
   String get interfaceNameModeFollow => '跟随配置';

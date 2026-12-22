@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart'
     hide
         DecorationListItem,
+        InfoHeader,
         ListHeader,
         SelectedDecorationListItem,
         generateAnimatedSection,
@@ -14,6 +15,7 @@ import 'package:prism_ui/prism_ui.dart'
     as prism
     show
         DecorationListItem,
+        InfoHeader,
         ListHeader,
         SelectedDecorationListItem,
         generateGroup;
@@ -149,6 +151,41 @@ class ListHeader extends StatelessWidget {
           ),
         header,
       ],
+    );
+  }
+}
+
+/// prism_ui's header over a page's block; under the star-chart look the same
+/// ruled heading as [ListHeader], so one page never mixes the two.
+class InfoHeader extends StatelessWidget {
+  const InfoHeader({
+    super.key,
+    required this.info,
+    this.padding,
+    this.actions = const [],
+  });
+
+  final Info info;
+  final EdgeInsets? padding;
+  final List<IconButtonData> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!StarChartScope.of(context)) {
+      return prism.InfoHeader(info: info, padding: padding, actions: actions);
+    }
+    final inset = listHeaderPaddingOf(context);
+    final margin = context.listInsets.margin;
+    return ListHeader(
+      title: info.label,
+      actions: actions,
+      padding:
+          padding ??
+          inset.copyWith(
+            left: inset.left + margin,
+            right: inset.right + margin,
+            bottom: 0,
+          ),
     );
   }
 }

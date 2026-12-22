@@ -2,6 +2,7 @@ export 'package:prism_ui/prism_ui.dart'
     hide
         Card,
         DecorationListItem,
+        InfoHeader,
         ListHeader,
         SelectedDecorationListItem,
         Switch,

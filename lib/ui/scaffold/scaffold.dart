@@ -719,19 +719,8 @@ class ScaffoldState extends State<Scaffold>
   }
 
   /// The star-chart sky and land under a whole page, not under a sheet.
-  Widget _withBackdrop(_SheetForm form, Widget body) {
-    if (!StarChartScope.of(context) || form.isCompact || form.pop != null) {
-      return body;
-    }
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: StarChartBackdrop(lit: StarChartScope.litOf(context)),
-        ),
-        body,
-      ],
-    );
-  }
+  bool _hasBackdrop(_SheetForm form) =>
+      StarChartScope.of(context) && !form.isCompact && form.pop == null;
 
   @override
   Widget build(BuildContext context) {
@@ -748,48 +737,51 @@ class ScaffoldState extends State<Scaffold>
     final keywords = widget.keywords;
     final header = widget.header;
     final docked = form.dockedSearch;
-    return PrismScaffold(
-      bar: _buildAppBar(backAction, form),
-      body: _withBackdrop(
-        form,
-        SortModeScope(sorting: _sorting, child: widget.body),
-      ),
-      headerListenable: keywords,
-      headerBuilder: header != null
-          ? (_) => header
-          : keywords == null
-          ? null
-          : (_) => keywords.value.isEmpty
-                ? null
-                : Padding(
-                    padding: const EdgeInsets.only(top: 4, bottom: 16),
-                    child: _buildKeywordsBar(
-                      context,
-                      keywords.value,
-                      caption: widget.keywordsCaption,
+    return StarChartPage(
+      shown: _hasBackdrop(form),
+      color: widget.backgroundColor,
+      child: PrismScaffold(
+        bar: _buildAppBar(backAction, form),
+        body: SortModeScope(sorting: _sorting, child: widget.body),
+        headerListenable: keywords,
+        headerBuilder: header != null
+            ? (_) => header
+            : keywords == null
+            ? null
+            : (_) => keywords.value.isEmpty
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 4, bottom: 16),
+                      child: _buildKeywordsBar(
+                        context,
+                        keywords.value,
+                        caption: widget.keywordsCaption,
+                      ),
                     ),
-                  ),
-      foot: docked == null
-          ? null
-          : _buildDockedSearch(
-              context,
-              searchState: docked,
-              controller: _textController,
-              focusNode: _searchFocusNode,
-              onCancel: _handleCancelDockedSearch,
-            ),
-      footHidden: _sorting,
-      footInset: BottomInsetScope.dockedSearchInset,
-      footActions: form.pop?.atFoot == true
-          ? _buildFootActions(
-              context,
-              confirmation: widget.confirmationAction!,
-              loading: widget.isLoading,
-              onCancel: _closeSheet,
-            )
-          : null,
-      backgroundColor: widget.backgroundColor,
-      resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
+        foot: docked == null
+            ? null
+            : _buildDockedSearch(
+                context,
+                searchState: docked,
+                controller: _textController,
+                focusNode: _searchFocusNode,
+                onCancel: _handleCancelDockedSearch,
+              ),
+        footHidden: _sorting,
+        footInset: BottomInsetScope.dockedSearchInset,
+        footActions: form.pop?.atFoot == true
+            ? _buildFootActions(
+                context,
+                confirmation: widget.confirmationAction!,
+                loading: widget.isLoading,
+                onCancel: _closeSheet,
+              )
+            : null,
+        backgroundColor: _hasBackdrop(form)
+            ? Colors.transparent
+            : widget.backgroundColor,
+        resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
+      ),
     );
   }
 }
