@@ -1,5 +1,20 @@
 # Changelog
 
+## v3.5.20 (2026-12-22)
+
+**Features**
+
+- **app** Sync with upstream FlClash v0.9.7 and its newer Concord core (13c2021)
+- **profiles** A subscription warns before it runs out: days left in the last week, amber traffic from 90 % used, red once spent (1399c5c)
+- **proxies** Group types read in the app's language instead of Selector or URLTest (1399c5c)
+- **profiles** Pull down to update profiles or test delays, and the settings page is regrouped (13c2021)
+
+**Bug Fixes**
+
+- **proxies** A delay from 200 ms shows amber; it was green up to 600 ms (1399c5c)
+- **dashboard** One status button instead of two alike, and a softer green for the running state (cffe88e)
+- **ui** The star-chart sky runs unbroken under page headers, and the theme and backup pages match the rest (cffe88e)
+
 ## v3.5.19 (2026-12-18)
 
 **Features**
