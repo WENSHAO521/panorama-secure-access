@@ -257,10 +257,10 @@ void main() {
     expect(currentSsid(), isNull);
   });
 
-  testWidgets('a safe mode build never reads the SSID', (tester) async {
+  testWidgets('a Developer build never reads the SSID', (tester) async {
     container.dispose();
     container = ProviderContainer(
-      overrides: [safeModeProvider.overrideWithValue(true)],
+      overrides: [isDeveloperBuildProvider.overrideWithValue(true)],
     );
     globalState.container = container;
     var reads = 0;

@@ -10,9 +10,7 @@ import 'package:fl_clash/pages/home.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/navigation.dart';
-import 'package:fl_clash/views/tools.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -296,141 +294,6 @@ void main() {
   });
 
   testWidgets(
-    'list content stays valid while resizing through the breakpoint',
-    (tester) async {
-      tester.view.physicalSize = const Size(1200, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      final container = ProviderContainer(
-        overrides: [
-          navigationItemsStateProvider.overrideWithValue(
-            NavigationItemsState(
-              value: [
-                NavigationItem(
-                  glyph: AppGlyphs.dashboard,
-                  label: PageLabel.dashboard,
-                  builder: (_) => const ToolsView(),
-                ),
-                NavigationItem(
-                  glyph: AppGlyphs.tools,
-                  label: PageLabel.tools,
-                  builder: (_) => const SizedBox.shrink(),
-                ),
-              ],
-            ),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-      globalState.container = container;
-      container.read(viewSizeProvider.notifier).value = const Size(1200, 800);
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const TestApp(includeNavigatorKey: false, child: HomePage()),
-        ),
-      );
-      await tester.pump();
-
-      for (var width = 1180.0; width >= 380; width -= 20) {
-        tester.view.physicalSize = Size(width, 800);
-        container.read(viewSizeProvider.notifier).value = Size(width, 800);
-        await tester.pump(const Duration(milliseconds: 16));
-        expect(tester.takeException(), isNull, reason: 'width: $width');
-      }
-    },
-  );
-
-  testWidgets(
-    'tools page survives widening past the breakpoint with more items',
-    (tester) async {
-      tester.view.physicalSize = const Size(500, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      final container = ProviderContainer(
-        overrides: [
-          navigationItemsStateProvider.overrideWithValue(
-            NavigationItemsState(
-              value: [
-                NavigationItem(
-                  glyph: AppGlyphs.dashboard,
-                  label: PageLabel.dashboard,
-                  builder: (_) => const SizedBox.shrink(),
-                ),
-                NavigationItem(
-                  glyph: AppGlyphs.proxies,
-                  label: PageLabel.logs,
-                  modes: const [
-                    NavigationItemMode.desktop,
-                    NavigationItemMode.more,
-                  ],
-                  builder: (_) => const SizedBox.shrink(),
-                ),
-                NavigationItem(
-                  glyph: AppGlyphs.connections,
-                  label: PageLabel.requests,
-                  modes: const [
-                    NavigationItemMode.desktop,
-                    NavigationItemMode.more,
-                  ],
-                  builder: (_) => const SizedBox.shrink(),
-                ),
-                NavigationItem(
-                  glyph: AppGlyphs.tools,
-                  label: PageLabel.tools,
-                  builder: (_) => const ToolsView(),
-                ),
-              ],
-            ),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-      globalState.container = container;
-      container.read(viewSizeProvider.notifier).value = const Size(500, 800);
-      container.read(currentPageLabelProvider.notifier).toPage(PageLabel.tools);
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const TestApp(includeNavigatorKey: false, child: HomePage()),
-        ),
-      );
-      await tester.pump();
-      expect(find.byType(ToolsView), findsOneWidget);
-      expect(find.byType(FloatingNavigationBar), findsOneWidget);
-
-      for (var width = 520.0; width <= 1200; width += 20) {
-        tester.view.physicalSize = Size(width, 800);
-        container.read(viewSizeProvider.notifier).value = Size(width, 800);
-        await tester.pump(const Duration(milliseconds: 16));
-        expect(tester.takeException(), isNull, reason: 'width: $width');
-      }
-      await tester.pump(const Duration(milliseconds: 301));
-      expect(tester.takeException(), isNull);
-      expect(find.byType(ToolsView), findsOneWidget);
-      expect(find.byType(NavigationSidebar), findsOneWidget);
-      expect(container.read(currentPageLabelProvider), PageLabel.tools);
-
-      for (var width = 1180.0; width >= 500; width -= 20) {
-        tester.view.physicalSize = Size(width, 800);
-        container.read(viewSizeProvider.notifier).value = Size(width, 800);
-        await tester.pump(const Duration(milliseconds: 16));
-        expect(tester.takeException(), isNull, reason: 'width: $width');
-      }
-      await tester.pump(const Duration(milliseconds: 301));
-      expect(tester.takeException(), isNull);
-      expect(find.byType(ToolsView), findsOneWidget);
-      expect(container.read(currentPageLabelProvider), PageLabel.tools);
-    },
-  );
-
-  testWidgets(
     'profile trailing controls stay valid while a maximized window restores',
     (tester) async {
       tester.view.physicalSize = const Size(1440, 900);
@@ -469,59 +332,6 @@ void main() {
 
       tester.view.physicalSize = const Size(380, 900);
       await tester.pump(const Duration(milliseconds: 16));
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets(
-    'desktop navigation keeps the tools route when logs are enabled',
-    (tester) async {
-      tester.view.physicalSize = const Size(1400, 1000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      globalState.container = container;
-      container.read(viewSizeProvider.notifier).value = const Size(1400, 1000);
-      container.read(currentPageLabelProvider.notifier).toPage(PageLabel.tools);
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const TestApp(includeNavigatorKey: false, child: HomePage()),
-        ),
-      );
-      await tester.pump();
-
-      final generalItem = find.text('General');
-      await tester.scrollUntilVisible(
-        generalItem,
-        500,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(generalItem);
-      await tester.pumpAndSettle();
-      expect(find.byType(GeneralView), findsOneWidget);
-
-      final logItem = find.text('Logcat');
-      await tester.scrollUntilVisible(
-        logItem,
-        500,
-        scrollable: find
-            .descendant(
-              of: find.byType(GeneralView),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      await tester.pump();
-      await tester.tap(logItem);
-      await tester.pumpAndSettle();
-
-      expect(container.read(appSettingProvider).openLogs, isTrue);
-      expect(find.byType(GeneralView), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

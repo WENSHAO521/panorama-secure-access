@@ -141,8 +141,6 @@ final class HelperClient {
     );
   }
 
-  /// The Windows service runs from a copy the elevated install made under Program
-  /// Files, named after the service like the Helper names it.
   static String _defaultHelperPath() {
     if (!Platform.isWindows) {
       return _packagedHelper();

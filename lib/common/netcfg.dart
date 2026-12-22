@@ -1,4 +1,4 @@
-import 'package:rust_api/netcfg.dart' as native;
+import 'package:native/netcfg.dart' as native;
 
 bool isHost(String value) => native.isHost(value: value);
 

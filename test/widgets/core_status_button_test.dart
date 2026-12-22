@@ -109,7 +109,7 @@ void main() {
     container.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
 
     Future<void> pumpAt(Size size) async {
-      container.read(viewSizeProvider.notifier).value = size;
+      setTestView(tester, size);
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,

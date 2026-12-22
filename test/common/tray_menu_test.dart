@@ -47,7 +47,7 @@ TrayState _trayState({
   bool autoLaunch = false,
   bool showTrayTitle = false,
   bool monochromeTrayIcon = true,
-  bool safeMode = false,
+  bool developerBuild = false,
   Mode mode = Mode.rule,
   List<Group> groups = const [],
   Map<HotAction, HotKeyAction> hotKeys = const {},
@@ -63,7 +63,8 @@ TrayState _trayState({
     selectedNames: const {},
     showTrayTitle: showTrayTitle,
     monochromeTrayIcon: monochromeTrayIcon,
-    safeMode: safeMode,
+    tunActive: tunEnable,
+    developerBuild: developerBuild,
     hotKeys: hotKeys,
   );
 }
@@ -186,7 +187,7 @@ void main() {
 
   group('safe mode', () {
     test('keeps the full menu', () async {
-      await update(_trayState(isStart: true, safeMode: true));
+      await update(_trayState(isStart: true, developerBuild: true));
 
       final labels = _labels(showCall());
       final l10n = currentAppLocalizations;
@@ -197,11 +198,14 @@ void main() {
     });
 
     test('names the mode in the tooltip and ships the safe icon', () async {
-      await update(_trayState(isStart: true, safeMode: true));
+      await update(_trayState(isStart: true, developerBuild: true));
 
       final arguments = showCall()!.arguments as Map;
       final l10n = currentAppLocalizations;
-      expect(arguments['toolTip'], '$appName (${l10n.safeMode})');
+      expect(
+        arguments['toolTip'],
+        '${appTitle(developerBuild: true)}\n${l10n.developerNoSystemChanges}',
+      );
       final reps = ((arguments['icon'] as Map)['reps'] as List).cast<Map>();
       final base = reps.firstWhere((rep) => rep['scale'] == 1.0);
       expect(

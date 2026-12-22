@@ -2,8 +2,10 @@ package com.panoramasg.secureaccess.core
 
 import com.panoramasg.secureaccess.core.mobile.Mobile
 
-fun interface FrameReceiver {
+interface FrameReceiver {
     fun onFrame(frame: ByteArray): Boolean
+
+    fun onClosed()
 }
 
 interface PlatformHost {

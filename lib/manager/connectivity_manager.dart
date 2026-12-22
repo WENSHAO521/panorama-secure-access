@@ -77,7 +77,7 @@ class _ConnectivityManagerState extends ConsumerState<ConnectivityManager> {
     // Android, macOS and Windows, and nothing reads it until a network is
     // excluded.
     if (!_onWifi ||
-        ref.read(safeModeProvider) ||
+        ref.read(isDeveloperBuildProvider) ||
         ref.read(excludeSSIDsProvider).isEmpty) {
       _publishSsid(requestId, null);
       return;

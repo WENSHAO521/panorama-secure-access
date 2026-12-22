@@ -88,7 +88,7 @@ void main() {
           for (final module in modules)
             mitmModuleContentProvider(
               module.id,
-            ).overrideWith((_) async => moduleContent),
+            ).overrideWithBuild((_, _) async => moduleContent),
       ],
     );
     addTearDown(container.dispose);

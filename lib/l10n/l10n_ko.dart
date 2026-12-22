@@ -42,6 +42,110 @@ class AppLocalizationsKo extends AppLocalizations {
   String get resources => '리소스';
 
   @override
+  String get usageDay => '일';
+
+  @override
+  String get usageWeek => '주';
+
+  @override
+  String get usageMonth => '월';
+
+  @override
+  String get usageToday => '오늘';
+
+  @override
+  String get usageYesterday => '어제';
+
+  @override
+  String get usageThisWeek => '이번 주';
+
+  @override
+  String get usageLastWeek => '지난주';
+
+  @override
+  String get usageThisMonth => '이번 달';
+
+  @override
+  String get usageLastMonth => '지난달';
+
+  @override
+  String get usagePrevious => '이전';
+
+  @override
+  String get usageNext => '다음';
+
+  @override
+  String get usageProxy => '프록시';
+
+  @override
+  String get usageApps => '앱';
+
+  @override
+  String get usageDomains => '도메인';
+
+  @override
+  String get usageNodes => '노드';
+
+  @override
+  String usageAllDay(Object period) {
+    return '$period 하루 전체';
+  }
+
+  @override
+  String usageProxyShare(Object percent) {
+    return '프록시 $percent%';
+  }
+
+  @override
+  String usageLargestShown(Object count) {
+    return '사용량이 많은 상위 $count개만 표시';
+  }
+
+  @override
+  String get usageAllApps => '모든 앱';
+
+  @override
+  String get usageAllDomains => '모든 도메인';
+
+  @override
+  String get usageAllNodes => '모든 노드';
+
+  @override
+  String get usageAppDetail => '앱 상세';
+
+  @override
+  String get usageDomainDetail => '도메인 상세';
+
+  @override
+  String get usageNodeDetail => '노드 상세';
+
+  @override
+  String get usageHosts => '호스트 이름';
+
+  @override
+  String usageShare(Object percent) {
+    return '전체의 $percent%';
+  }
+
+  @override
+  String get usageOff => '트래픽 통계가 꺼져 있습니다';
+
+  @override
+  String get usageOffNotice => '이후의 트래픽은 기록되지 않습니다';
+
+  @override
+  String get usageOffDesc => '켜면 앱, 도메인, 노드별 사용량을 기록합니다. 데이터는 이 기기에만 저장됩니다';
+
+  @override
+  String get usageNotRecording => '새 트래픽 기록 안 함';
+
+  @override
+  String get usageNoTraffic => '아직 트래픽 없음';
+
+  @override
+  String get usageTodayNarrow => '오늘';
+
+  @override
   String get trafficUsage => '트래픽 사용량';
 
   @override
@@ -49,6 +153,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get outboundMode => '아웃바운드 모드';
+
+  @override
+  String get noProfileDirect => '프로필 없음, 모든 트래픽 직접 연결';
 
   @override
   String get serviceStatus => '서비스 상태';
@@ -162,6 +269,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tun => 'TUN';
 
   @override
+  String get tailscale => 'Tailscale';
+
+  @override
   String get tunDesc => 'TUN은 관리자 모드에서만 작동합니다.';
 
   @override
@@ -192,6 +302,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get betaUpdates => '베타 참여';
 
   @override
+  String get updateChannel => '업데이트 채널';
+
+  @override
+  String get installedVersion => '설치된 버전';
+
+  @override
+  String get betaChannelSaveFailed => '설정을 저장하지 못해 업데이트 채널이 바뀌지 않았습니다.';
+
+  @override
+  String get updateChannelStable => '정식 버전';
+
+  @override
+  String get updateChannelPre => '프리릴리스';
+
+  @override
   String get checkCertificate => 'TLS 인증서 검증';
 
   @override
@@ -208,6 +333,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get update => '업데이트';
+
+  @override
+  String get updatingProfiles => '프로필 업데이트 중';
 
   @override
   String get add => '추가';
@@ -379,11 +507,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get systemProxy => '시스템 프록시';
 
   @override
-  String get safeMode => '안전 모드';
+  String systemProxyFailed(Object reason) {
+    return '시스템 프록시 설정 실패: $reason';
+  }
 
   @override
-  String safeModeAppTitle(Object appName) {
-    return '$appName (안전 모드)';
+  String get developerNoSystemChanges => '시스템 설정을 변경하지 않음';
+
+  @override
+  String developerAppTitle(Object appName) {
+    return '$appName Developer';
   }
 
   @override
@@ -391,6 +524,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get core => '코어';
+
+  @override
+  String get ui => 'UI';
 
   @override
   String get tabAnimation => '탭 애니메이션';
@@ -492,6 +628,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get externalControllerSecret => '외부 컨트롤러 시크릿';
+
+  @override
+  String get externalControllerCors => '교차 출처 접근 허용';
+
+  @override
+  String get externalControllerCorsDesc => '웹 대시보드가 다른 사이트에서 연결할 수 있습니다.';
 
   @override
   String get ipv6Desc => 'IPv6 트래픽은 IPv6가 켜져 있을 때만 수신됩니다.';
@@ -612,6 +754,236 @@ class AppLocalizationsKo extends AppLocalizations {
   String get liveConnections => '실시간 연결';
 
   @override
+  String get speed => '속도';
+
+  @override
+  String get closeActiveConnections => '활성 연결 모두 닫기';
+
+  @override
+  String closeActiveConnectionsTip(int count) {
+    return '활성 연결 $count개를 모두 닫을까요? 사용 중인 앱은 스스로 다시 연결하지만 진행 중인 다운로드나 통화는 끊길 수 있습니다.';
+  }
+
+  @override
+  String get connectionsAll => '전체';
+
+  @override
+  String get connectionsActive => '활성';
+
+  @override
+  String get connectionsFailed => '실패';
+
+  @override
+  String get connectionsDecrypted => '복호화됨';
+
+  @override
+  String get connectionRuleGlobal => '전역 모드';
+
+  @override
+  String get connectionRuleNone => '규칙 없음';
+
+  @override
+  String get failureRefused => '거부됨';
+
+  @override
+  String get failureUnreachable => '도달 불가';
+
+  @override
+  String get failureDns => 'DNS 확인 실패';
+
+  @override
+  String get dnsNoSuchDomain => '도메인이 존재하지 않음';
+
+  @override
+  String get dnsServerFailure => '업스트림 오류';
+
+  @override
+  String get dnsRefused => '업스트림이 거부함';
+
+  @override
+  String get dnsTimedOut => '쿼리 시간 초과';
+
+  @override
+  String get dnsBlockedByRule => '규칙으로 차단됨';
+
+  @override
+  String get failureHandshake => '핸드셰이크 실패';
+
+  @override
+  String get failureOther => '기타 오류';
+
+  @override
+  String get connectionClosed => '종료됨';
+
+  @override
+  String get timeline => '타임라인';
+
+  @override
+  String get connectionInfo => '정보';
+
+  @override
+  String get decryption => '복호화';
+
+  @override
+  String connectionRuleIndex(Object number) {
+    return '$number번째';
+  }
+
+  @override
+  String get handshake => '핸드셰이크';
+
+  @override
+  String get now => '지금';
+
+  @override
+  String get mitmCertificateRefused => '클라이언트가 인증서를 거부함';
+
+  @override
+  String get connectionEndLocal => '로컬에서 닫힘';
+
+  @override
+  String get connectionEndRemote => '원격에서 닫힘';
+
+  @override
+  String get connectionEndFinished => '종료됨';
+
+  @override
+  String get connectionEndReset => '재설정됨';
+
+  @override
+  String get connectionEndCore => '코어가 닫음';
+
+  @override
+  String get fakeIpMapping => 'fake-ip 매핑';
+
+  @override
+  String get dnsFromHosts => 'hosts에서';
+
+  @override
+  String get condition => '조건';
+
+  @override
+  String get addCondition => '조건 추가';
+
+  @override
+  String get conditionField => '필드';
+
+  @override
+  String get conditionContains => '포함';
+
+  @override
+  String get conditionEquals => '같음';
+
+  @override
+  String get conditionTip =>
+      '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다. 검색창도 같은 형식을 씁니다. 예: host:github.com -app:chrome';
+
+  @override
+  String get conditionNotContains => '포함 안 함';
+
+  @override
+  String get conditionNotEquals => '같지 않음';
+
+  @override
+  String get editCondition => '조건 편집';
+
+  @override
+  String conditionValuesIn(String field) {
+    return '현재 연결의 $field';
+  }
+
+  @override
+  String conditionShows(String count) {
+    return '연결 $count개로 좁혀집니다';
+  }
+
+  @override
+  String get conditionRows => '같은 줄은 하나만, 모든 줄은 모두 충족';
+
+  @override
+  String get clearAll => '모두 지우기';
+
+  @override
+  String get conditionOr => '또는';
+
+  @override
+  String get selectConnection => '연결을 선택하세요';
+
+  @override
+  String get selectConnectionHint => '타임라인, HTTP 요청, 연결 정보가 여기에 표시됩니다';
+
+  @override
+  String get selectDnsQuery => '쿼리를 선택하세요';
+
+  @override
+  String get selectDnsQueryHint => '응답, 업스트림, 관련 연결이 여기에 표시됩니다';
+
+  @override
+  String get relatedConnections => '관련 연결';
+
+  @override
+  String get upstream => '업스트림';
+
+  @override
+  String get dnsQueryFields => '쿼리';
+
+  @override
+  String dnsQueryAskedBy(String initiator) {
+    return '$initiator에서 요청';
+  }
+
+  @override
+  String get dnsConditionTip => '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
+
+  @override
+  String dnsConditionValuesIn(String field) {
+    return '현재 쿼리의 $field';
+  }
+
+  @override
+  String dnsConditionShows(String count) {
+    return '쿼리 $count개로 좁혀집니다';
+  }
+
+  @override
+  String get connectionPath => '경로';
+
+  @override
+  String get processPath => '프로세스 경로';
+
+  @override
+  String get proxyNode => '노드';
+
+  @override
+  String get closingTime => '종료 시간';
+
+  @override
+  String processUid(int uid) {
+    return 'UID $uid';
+  }
+
+  @override
+  String get onlyThisApp => '이 앱만 보기';
+
+  @override
+  String get onlyThisDomain => '이 도메인만 보기';
+
+  @override
+  String get hideThisHost => '이 호스트 숨기기';
+
+  @override
+  String get copySummary => '요약 복사';
+
+  @override
+  String get copyDomain => '도메인 복사';
+
+  @override
+  String get copyAnswers => '응답 복사';
+
+  @override
+  String get viewHttp => 'HTTP 보기';
+
+  @override
   String get inbound => '인바운드';
 
   @override
@@ -706,6 +1078,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backgroundBlur => '배경 흐림';
+
+  @override
+  String get listIcons => '목록 아이콘';
+
+  @override
+  String get filledIcons => '채워진 아이콘';
 
   @override
   String get liquidGlass => 'Liquid Glass';
@@ -1158,7 +1536,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bypassDomain => '우회 도메인';
 
   @override
+  String get pacMode => 'PAC 모드';
+
+  @override
+  String get pacScript => 'PAC 스크립트';
+
+  @override
   String get bypassDomainDesc => '우회 도메인은 시스템 프록시가 켜져 있을 때만 적용됩니다.';
+
+  @override
+  String get bypassLocalWindowsOnly => 'Windows 전용: 점이 없는 호스트 이름';
 
   @override
   String get resetTip => '초기화하시겠습니까?';
@@ -1461,9 +1848,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get none => '없음';
 
   @override
-  String get advancedConfig => '고급 구성';
-
-  @override
   String get addRule => '규칙 추가';
 
   @override
@@ -1477,6 +1861,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get followProfile => '프로필 따르기';
+
+  @override
+  String get exitDefault => '기본값';
+
+  @override
+  String get customExit => '사용자 지정 출구';
+
+  @override
+  String get existingExits => '기존 출구';
+
+  @override
+  String get inputExitName => '출구 이름을 입력하세요';
+
+  @override
+  String get scriptFailed => '스크립트 실행에 실패했습니다';
 
   @override
   String get noResolve => 'IP 확인 안 함';
@@ -1901,6 +2300,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String weeksAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count주 전',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String daysAgo(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2008,9 +2417,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get customProfile => '사용자 지정';
 
   @override
-  String get customResources => '사용자 지정';
-
-  @override
   String get unknownNetworkError => '알 수 없는 네트워크 오류';
 
   @override
@@ -2070,6 +2476,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get invalidBackupFile => '올바르지 않은 백업 파일';
 
   @override
+  String backupTooManyFiles(Object count) {
+    return '백업 파일 수가 제한($count개)을 초과했습니다';
+  }
+
+  @override
+  String backupTooLarge(Object size) {
+    return '백업의 압축 해제 크기가 제한($size MB)을 초과했습니다';
+  }
+
+  @override
   String get pruneCache => '캐시 정리';
 
   @override
@@ -2092,6 +2508,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get delayTest => '지연 테스트';
+
+  @override
+  String get testingDelay => '지연 시간 테스트 중';
 
   @override
   String get proxyGroupEmpty => '프록시 그룹이 비어 있습니다';
@@ -2126,6 +2545,10 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get helperCorruptTip =>
       '헬퍼 서비스를 사용할 수 없어 TUN 모드를 켤 수 없습니다. Panorama Secure Access를 다시 설치하여 복구하세요.';
+
+  @override
+  String get helperInsecureDirTip =>
+      'Helper가 복사되는 폴더(Program Files의 Panorama Secure AccessHelperService)를 다른 계정에서 수정할 수 있어 헬퍼 서비스를 등록할 수 없습니다. 해당 폴더의 권한을 확인한 뒤 다시 시도하세요.';
 
   @override
   String get tunAuthorizationFailed => 'TUN 권한을 받지 못해 이번 실행에서는 TUN을 사용하지 않습니다.';
@@ -2368,6 +2791,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get invalidDscpContent => 'DSCP 마크는 63을 넘을 수 없습니다';
 
   @override
+  String vpnAddress(Object family) {
+    return '$family 주소(CIDR)';
+  }
+
+  @override
+  String invalidVpnAddress(Object family) {
+    return '유효한 $family 주소와 접두사를 입력하세요.';
+  }
+
+  @override
+  String get vpnAddressHint => '사용자 지정 주소는 fake-ip 범위를 피하세요.';
+
+  @override
+  String get vpnAddressSpace4 => 'IP와 DNS(+1)에 호스트 두 개가 필요합니다.';
+
+  @override
+  String get vpnAddressSpace6 => 'DNS(+1)가 서브넷 범위를 벗어납니다.';
+
+  @override
   String get invalidCidrContent => '192.168.0.0/16과 같은 CIDR 형식의 IP 범위를 입력하세요';
 
   @override
@@ -2553,6 +2995,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get scrollToSelected => '선택 항목으로 스크롤';
 
   @override
+  String viewAllInApp(Object count) {
+    return '앱에서 모두 보기 (총 $count개)';
+  }
+
+  @override
   String get showMore => '펼치기';
 
   @override
@@ -2569,6 +3016,24 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get noSearchResults => '일치하는 결과 없음';
+
+  @override
+  String get noActiveConnections => '활성 연결이 없습니다';
+
+  @override
+  String get noFailedConnections => '실패한 연결이 없습니다';
+
+  @override
+  String get noFailedDnsQueries => '실패한 DNS 쿼리가 없습니다';
+
+  @override
+  String get noCachedDnsQueries => '캐시에서 응답한 DNS 쿼리가 없습니다';
+
+  @override
+  String get noFailedHttpRequests => '실패한 HTTP 요청이 없습니다';
+
+  @override
+  String get noRewrittenHttpRequests => '재작성된 HTTP 요청이 없습니다';
 
   @override
   String get showPassword => '비밀번호 표시';
@@ -2655,6 +3120,26 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ipSourceIpMismatch => '아웃바운드 IP가 다름';
+
+  @override
+  String get ipScore => '청결도';
+
+  @override
+  String get ipScoreBreakdown => '점수 내역';
+
+  @override
+  String get ipScoreClear => '기록 없음';
+
+  @override
+  String ipScoreHits(Object hits, Object total) {
+    return '소스 $hits/$total 감지';
+  }
+
+  @override
+  String get ipScoreUnavailable => '점수 없음';
+
+  @override
+  String get ipScoreNoDeductions => '감점 없음';
 
   @override
   String get hideIp => 'IP 숨기기';
@@ -2825,6 +3310,11 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String dialerProxyLoopStopped(Object name) {
     return '$name을(를) 거치는 다이얼이 이를 사용하는 프록시로 되돌아와 연결을 중단했습니다';
+  }
+
+  @override
+  String scriptNotification(Object script, Object text) {
+    return '스크립트 $script\n$text';
   }
 
   @override
@@ -3470,6 +3960,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get usedShort => '사용';
 
   @override
+  String get proxyGroupsShort => '그룹';
+
+  @override
   String profileUpdatedAt(Object time) {
     return '$time 업데이트';
   }
@@ -3531,6 +4024,36 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dashboardAddableSection => '추가 가능';
 
   @override
+  String get statusCardSettings => '상태 카드 설정';
+
+  @override
+  String get statusExitAddress => '출구 IP 확인';
+
+  @override
+  String get statusExitAddressDesc => '끄면 카드에 실행 시간, 프로필, 아웃바운드 모드가 표시됩니다';
+
+  @override
+  String get statusStyleClassic => '클래식';
+
+  @override
+  String get statusStyleBloom => '개화';
+
+  @override
+  String dashboardReplaceCard(Object name) {
+    return '$name 교체';
+  }
+
+  @override
+  String customImportSkipped(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '편집기에서 지원하지 않는 설정 $count개를 건너뛰었습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get autoInclude => '자동 포함';
 
   @override
@@ -3550,21 +4073,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get updateVerifying => '다운로드 확인 중';
-
-  @override
-  String get updateReady => '설치 준비 완료';
-
-  @override
-  String get updateFailed => '업데이트 실패';
-
-  @override
-  String get updateWhatsNew => '새로운 기능';
-
-  @override
-  String get updateRetryHint => '네트워크를 확인한 후 다시 시도해 주십시오.';
-
-  @override
-  String get updateLater => '나중에';
 
   @override
   String get clearDnsCache => 'DNS 캐시 지우기';
@@ -3644,15 +4152,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get betaStay => '베타 계속 사용';
 
   @override
-  String get updateChannel => '업데이트 채널';
-
-  @override
-  String get installedVersion => '설치된 버전';
-
-  @override
-  String get betaChannelSaveFailed => '설정을 저장하지 못해 업데이트 채널이 바뀌지 않았습니다.';
-
-  @override
   String get mitm => 'MITM';
 
   @override
@@ -3678,10 +4177,29 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get httpCaptureMemoryOnly => '메모리에만 보관';
+
+  @override
   String get httpRequests => 'HTTP 요청';
 
   @override
+  String httpRequestCount(int count) {
+    return 'HTTP 요청 $count개';
+  }
+
+  @override
+  String latestHttpRequest(String request) {
+    return '최근 $request';
+  }
+
+  @override
   String get httpRequestsMissing => '캡처를 켜기 전에 보냈거나 이미 지워진 요청은 표시되지 않습니다.';
+
+  @override
+  String get noHttpRequests => '아직 요청이 없습니다';
+
+  @override
+  String get noHttpRequestsHint => '이 연결은 복호화되었으며, 그 위의 HTTP 요청이 여기에 표시됩니다';
 
   @override
   String get httpRequestCleared => '이 요청의 기록은 지워졌습니다';
@@ -3700,6 +4218,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get timeToFirstByte => '첫 바이트까지 시간';
+
+  @override
+  String get httpTiming => '소요 시간';
+
+  @override
+  String get httpWaiting => '응답 대기';
+
+  @override
+  String get httpReceiving => '수신';
 
   @override
   String get requestBody => '요청 본문';
@@ -3789,9 +4316,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '켜면 Panorama Secure Access가 복호화되는 호스트로 보내는 모든 내용을 읽을 수 있습니다(쿠키와 비밀번호 포함). 재작성이 필요한 호스트에만 켜세요.';
 
   @override
-  String get certificate => '인증서';
-
-  @override
   String get generateCertificate => '인증서 생성';
 
   @override
@@ -3838,6 +4362,9 @@ class AppLocalizationsKo extends AppLocalizations {
       '사용자 인증서를 신뢰하는 앱(주로 브라우저)만 복호화됩니다.';
 
   @override
+  String get mitmAndroidRootDesc => '루팅하지 않으면 사용자 인증서를 신뢰하는 앱만 복호화됩니다.';
+
+  @override
   String get mitmCertificateLinuxTip => 'Flatpak 브라우저에는 내보낸 인증서를 직접 가져와야 합니다.';
 
   @override
@@ -3848,6 +4375,25 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String mitmMissingStores(Object stores) {
     return '아직 추가되지 않음: $stores';
+  }
+
+  @override
+  String get httpRequestsReadFailed => '요청을 읽을 수 없습니다';
+
+  @override
+  String get requestBodyReadFailed => '요청 본문을 읽을 수 없습니다';
+
+  @override
+  String get responseBodyReadFailed => '응답 본문을 읽을 수 없습니다';
+
+  @override
+  String mitmGrpcOverLimit(Object size) {
+    return '압축을 풀면 $size MB를 넘어 압축된 데이터를 표시합니다';
+  }
+
+  @override
+  String mitmUntrustedStores(Object stores) {
+    return '설치됐지만 신뢰하지 않음: $stores';
   }
 
   @override
@@ -3892,6 +4438,31 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get removeCertificate => '인증서 제거';
+
+  @override
+  String get removeCertificateSuccess => '인증서를 제거했습니다';
+
+  @override
+  String get mitmSystemStoreRemoveFailed =>
+      '인증서를 시스템의 신뢰할 수 있는 루트에서 제거하지 못했습니다';
+
+  @override
+  String get mitmRemoveInSettings => '설정에서 제거';
+
+  @override
+  String mitmRemoveUserCertificateTip(Object name) {
+    return 'Android에서는 앱이 사용자 인증서를 제거할 수 없습니다. 설정의 \'보안 › 암호화 및 사용자 인증 정보 › 신뢰할 수 있는 자격증명 › 사용자\'에서 $name을(를) 제거하세요.';
+  }
+
+  @override
+  String get mitmCannotRemove => '제거할 수 없음';
+
+  @override
+  String get mitmRemoveSystemCertificateTip =>
+      '인증서는 루트 모듈 \'Panorama Secure Access MITM CA\'가 시스템에 추가했습니다. 루트 관리자에서 Panorama Secure Access의 루트 권한을 허용한 뒤 다시 시도하거나, 그곳에서 모듈을 제거하고 다시 시작하세요.';
+
+  @override
   String get mitmDecryptHost => '이 호스트 복호화';
 
   @override
@@ -3927,6 +4498,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mitmHostnameDesc => '앞에 -를 붙이면 제외하며, 처음 일치하는 항목이 적용됩니다.';
 
   @override
+  String get requestBodyMock => '요청 본문 대체';
+
+  @override
+  String get clientSourceAddress => '클라이언트 주소';
+
+  @override
+  String get skipVerifyHostname => '인증서를 검증하지 않는 호스트';
+
+  @override
   String get mitmModules => '모듈';
 
   @override
@@ -3949,8 +4529,73 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mitmModuleRulesDesc => '라우팅 규칙은 프로필 자체 규칙보다 앞에 적용됩니다.';
 
   @override
+  String get mitmRequestRulesDesc =>
+      'URL-REGEX 및 USER-AGENT 규칙은 URL 재작성으로 동작하며, HTTPS는 목록의 호스트에만 적용됩니다.';
+
+  @override
+  String mitmActionModule(Object module) {
+    return '$module에서';
+  }
+
+  @override
   String mitmModuleSystemTip(Object system) {
     return '$system용으로 작성되었습니다. 일부 줄은 이 기기의 앱과 맞지 않을 수 있습니다.';
+  }
+
+  @override
+  String mitmModuleRequirementTip(Object requirement) {
+    return '이 모듈은 $requirement을(를) 요구하지만 이 기기는 충족하지 않아 의도대로 작동하지 않을 수 있습니다.';
+  }
+
+  @override
+  String mitmExitProfileNote(Object name) {
+    return '현재 프로필 “$name”에만 적용되며 프로필을 전환하면 해당 프로필의 설정을 따릅니다.';
+  }
+
+  @override
+  String get mitmModuleRiskTitle => '이 모듈을 켤까요?';
+
+  @override
+  String get mitmNetworkRisk => '켜져 있는 동안 아래 네트워크 설정을 덮어씁니다.';
+
+  @override
+  String mitmSkipVerifyRisk(Object hosts) {
+    return '켜면 다음 호스트의 서버 인증서를 더 이상 검증하지 않아, 이들을 사칭하는 서버를 알아차릴 수 없습니다: $hosts';
+  }
+
+  @override
+  String mitmClientSourceRisk(Object addresses) {
+    return '다음 클라이언트의 트래픽만 복호화합니다: $addresses. TUN이 켜져 있으면 이 기기의 앱은 TUN 주소에서 연결하므로 제외될 수 있습니다.';
+  }
+
+  @override
+  String get mitmClientSourceTunTip =>
+      'TUN이 켜져 있으면 이 기기의 앱을 복호화하려면 TUN 주소를 포함하세요.';
+
+  @override
+  String get mitmNetworkChanges => '네트워크 설정';
+
+  @override
+  String mitmChangeReplace(Object values) {
+    return '$values(으)로 바꿈';
+  }
+
+  @override
+  String mitmChangeInsert(Object values) {
+    return '앞에 $values 추가';
+  }
+
+  @override
+  String mitmChangeAppend(Object values) {
+    return '$values 추가';
+  }
+
+  @override
+  String get mitmChangeOverridesYours => '내 설정보다 우선 적용됨';
+
+  @override
+  String mitmChangeReplacedBy(Object module) {
+    return '모듈 $module이(가) 우선 적용됨';
   }
 
   @override
@@ -3968,6 +4613,47 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mitmSkipRule => '이 규칙 유형은 지원되지 않습니다';
 
   @override
+  String get mitmSkipFinalRule => '모듈 규칙은 맨 앞에 들어가므로 최종 규칙은 그 뒤의 모든 규칙을 가립니다';
+
+  @override
+  String get mitmSkipDeviceRule =>
+      '이 규칙에는 Panorama Secure Access가 읽을 수 없는 기기 또는 네트워크 정보가 필요합니다';
+
+  @override
+  String get mitmSkipRequirement => '이 기기는 이 줄의 사용 조건을 충족하지 않습니다';
+
+  @override
+  String get mitmSkipManagedCa =>
+      'CA 인증서는 Panorama Secure Access가 관리하며 모듈이 변경할 수 없습니다';
+
+  @override
+  String get mitmSkipProxies => '모듈은 프록시와 프록시 그룹을 변경할 수 없습니다';
+
+  @override
+  String get mitmSkipAppOnly =>
+      '원래 앱에만 있는 기능으로, Panorama Secure Access에는 대응하는 항목이 없습니다';
+
+  @override
+  String get mitmSkipReflect =>
+      'Panorama Secure Access는 패킷을 보낸 쪽으로 되돌려 보낼 수 없습니다';
+
+  @override
+  String get mitmSkipSkipVerifyAll => '모든 호스트에 대해 인증서 검증을 끌 수는 없습니다';
+
+  @override
+  String get mitmSkipRelativeData =>
+      '이 줄이 가리키는 파일이 첨부되어 있지 않습니다. URL을 쓰거나 첨부하세요';
+
+  @override
+  String get mitmSkipUnreadable => '이 줄을 읽을 수 없습니다';
+
+  @override
+  String get mitmSkipNoSection => '이 줄은 어느 섹션에도 속하지 않습니다';
+
+  @override
+  String get mitmSkipRequirementUnreadable => '이 줄의 요구 조건을 읽을 수 없습니다';
+
+  @override
   String get mitmSkipPolicy => 'DIRECT 및 REJECT 정책만 지원됩니다';
 
   @override
@@ -3980,11 +4666,48 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mitmSkipRawHeader => '모든 헤더를 하나의 텍스트로 다시 쓰는 기능은 지원되지 않습니다';
 
   @override
-  String get mitmSkipRelativeData =>
-      '이 줄이 가리키는 파일이 첨부되어 있지 않습니다. URL을 쓰거나 첨부하세요';
+  String get mitmSkipNestedRuleSet => '규칙 집합 안에 다른 규칙 집합을 넣을 수 없습니다';
 
   @override
-  String get mitmSkipUnreadable => '이 줄을 읽을 수 없습니다';
+  String get mitmSkipCondition => '이 조건은 판별할 수 없습니다';
+
+  @override
+  String get mitmSkipRuntimeValue => '이 줄에는 처리 중인 요청에만 있는 값이 필요합니다';
+
+  @override
+  String get mitmResources => '원격 파일';
+
+  @override
+  String get mitmResourceOk => '다운로드됨';
+
+  @override
+  String get mitmResourceFetching => '다운로드 중';
+
+  @override
+  String get mitmResourceMissing => '아직 다운로드되지 않음';
+
+  @override
+  String get mitmFetchDns => '다운로드 실패: 호스트 이름을 확인할 수 없습니다';
+
+  @override
+  String get mitmFetchTls => '다운로드 실패: 보안 연결을 설정할 수 없습니다';
+
+  @override
+  String get mitmFetchTimeout => '다운로드 실패: 서버 응답이 너무 늦습니다';
+
+  @override
+  String get mitmFetchConnection => '다운로드 실패: 연결이 끊어졌습니다';
+
+  @override
+  String get mitmFetchOther => '다운로드 실패';
+
+  @override
+  String get mitmResourcesFetch => '다시 다운로드';
+
+  @override
+  String mitmFetchHttp(int status) {
+    return '다운로드 실패: 서버 응답 $status';
+  }
 
   @override
   String get mitmAddLocalFile => '로컬 파일 추가';
@@ -4014,10 +4737,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mitmRunScript => '지금 실행';
 
   @override
+  String get mitmScriptCron => '예약';
+
+  @override
+  String get mitmScriptEvent => '이벤트';
+
+  @override
+  String get mitmScriptGeneric => '일반';
+
+  @override
+  String get mitmScriptDns => 'DNS';
+
+  @override
+  String get mitmExcluded => '제외';
+
+  @override
   String get mitmScriptNoOutput => '스크립트가 출력 없이 끝났습니다';
 
   @override
   String get mitmScriptRiskTitle => '이 모듈의 스크립트를 실행할까요?';
+
+  @override
+  String get mitmModulesTurnedOff => '모듈이 꺼졌습니다';
+
+  @override
+  String mitmModuleTurnedOffDesc(Object name) {
+    return '$name 업데이트에 아직 동의하지 않은 스크립트나 네트워크 변경이 포함되어 있습니다';
+  }
+
+  @override
+  String mitmModulesTurnedOffDesc(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '모듈 $count개의 업데이트에 아직 동의하지 않은 스크립트나 네트워크 변경이 포함되어 있습니다',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get mitmScriptRisk =>
@@ -4027,6 +4783,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String mitmModuleScriptsChanged(Object name) {
     return '$name의 스크립트가 변경되어 껐습니다';
   }
+
+  @override
+  String get mitmModuleUnreadableRisk =>
+      '모듈 파일을 읽을 수 없어 무엇을 바꾸는지 알 수 없습니다. 출처를 신뢰할 때만 켜세요.';
+
+  @override
+  String get mitmModuleHostsUnread => '이 모듈의 호스트 이름을 읽을 수 없습니다';
+
+  @override
+  String mitmModuleReadFailed(Object error) {
+    return '읽지 못함: $error';
+  }
+
+  @override
+  String get mitmModuleFileMissing => '모듈 파일을 찾을 수 없음';
 
   @override
   String get skipServerCertVerify => '서버 인증서 검증 건너뛰기';
@@ -4049,10 +4820,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get downloadingUpdate => '업데이트 다운로드 중';
 
   @override
+  String get updateFailed => '업데이트 실패';
+
+  @override
+  String get updateWhatsNew => '새로운 기능';
+
+  @override
+  String get updateRetryHint => '네트워크를 확인한 후 다시 시도해 주십시오.';
+
+  @override
+  String get updateLater => '나중에';
+
+  @override
   String get updateDownloadTest => '업데이트 다운로드 테스트';
 
   @override
+  String get liveStatusTest => '실시간 상태 카드 테스트';
+
+  @override
   String get updateDownloadStarted => '업데이트 다운로드를 시작했습니다. 진행 상황은 대시보드에서 확인하세요.';
+
+  @override
+  String get updateReady => '설치 준비 완료';
 
   @override
   String get updateReadyTip => '업데이트를 다운로드했습니다. 눌러서 설치하세요.';
@@ -4061,8 +4850,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get stopUpdateDownloadTip => '업데이트 다운로드를 중지할까요?';
 
   @override
+  String get forceRestartCoreAsk => '코어를 강제로 다시 시작할까요?';
+
+  @override
+  String get forceRestartCoreAskDesc => '진행 중인 연결이 끊어집니다';
+
+  @override
+  String get stopUpdateDownloadDesc => '이미 받은 부분은 삭제됩니다';
+
+  @override
+  String get stopDownload => '중지';
+
+  @override
   String get updateInstallFailed =>
       '업데이트를 설치할 수 없습니다. 릴리스 페이지에서 직접 다운로드할 수 있습니다.';
+
+  @override
+  String get updateInstallPermissionRequired => '권한이 필요합니다';
+
+  @override
+  String get updateInstallPermissionDesc =>
+      'Panorama Secure Access에 아직 앱 설치 권한이 없어 Android가 이 업데이트를 차단합니다. 시스템 설정에서 Panorama Secure Access의 “출처를 알 수 없는 앱 설치”를 켠 다음 돌아와서 업데이트를 설치하세요.';
 
   @override
   String get updateNotVerified => '다운로드한 업데이트를 확인할 수 없습니다.';
@@ -4073,6 +4881,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get updateDownloadFailed => '업데이트를 다운로드할 수 없습니다.';
+
+  @override
+  String get updateFileMissing => '릴리스에 업데이트 파일이 없습니다. 릴리스 페이지에서 직접 다운로드하세요.';
 
   @override
   String get defaultNameserverDesc =>
@@ -4334,6 +5145,45 @@ class AppLocalizationsKo extends AppLocalizations {
   String get starChart => '성도';
 
   @override
+  String get liveStatus => '실시간 상태';
+
+  @override
+  String get coreDisconnected => '코어 연결 끊김';
+
+  @override
+  String get serviceStillRunning => '서비스는 계속 실행 중입니다. 코어에 다시 연결할 수 있습니다.';
+
+  @override
+  String get coreStopped => '코어가 중지됨';
+
+  @override
+  String get coreStoppedDesc => '앱과 코어의 연결이 끊어졌습니다';
+
+  @override
+  String coreStoppedWithReason(Object reason) {
+    return '앱과 코어의 연결이 끊어졌습니다: $reason';
+  }
+
+  @override
+  String get coreUnavailableTip => '코어가 실행되고 있지 않습니다. 시작된 뒤 다시 시도하세요.';
+
+  @override
+  String mixedPortReset(Object value, Object port) {
+    return '혼합 포트는 $value일 수 없어 $port(으)로 되돌렸습니다';
+  }
+
+  @override
+  String get restartCore => '코어 다시 시작';
+
+  @override
+  String get installUpdate => '업데이트 설치';
+
+  @override
+  String liveStatusPosition(Object index, Object count) {
+    return '$count개 중 $index번째';
+  }
+
+  @override
   String get coreStarting => '시작 중…';
 
   @override
@@ -4346,295 +5196,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get classicLook => '클래식';
 
   @override
-  String mixedPortReset(Object value, Object port) {
-    return '혼합 포트는 $value일 수 없어 $port(으)로 되돌렸습니다';
-  }
+  String get coreStartingDesc => '코어에 연결하는 중';
 
   @override
-  String get vpnPermissionNotGranted =>
-      'VPN 권한이 허용되지 않아 VPN을 시작하지 않았습니다. 다른 앱이 상시 사용 VPN으로 설정되어 있어도 시작할 수 없습니다.';
+  String get coreRunning => '코어 실행 중';
 
   @override
-  String get vpnServiceStartFailed => 'VPN 서비스를 시작하지 못했습니다.';
+  String get coreRunningDesc => '앱이 코어에 연결되어 있습니다';
 
   @override
-  String get coreDisconnected => '코어 연결 끊김';
-
-  @override
-  String get serviceStillRunning => '서비스는 계속 실행 중입니다. 코어에 다시 연결할 수 있습니다.';
-
-  @override
-  String get usageDay => '일';
-
-  @override
-  String get usageWeek => '주';
-
-  @override
-  String get usageMonth => '월';
-
-  @override
-  String get usageToday => '오늘';
-
-  @override
-  String get usageYesterday => '어제';
-
-  @override
-  String get usageThisWeek => '이번 주';
-
-  @override
-  String get usageLastWeek => '지난주';
-
-  @override
-  String get usageThisMonth => '이번 달';
-
-  @override
-  String get usageLastMonth => '지난달';
-
-  @override
-  String get usagePrevious => '이전';
-
-  @override
-  String get usageNext => '다음';
-
-  @override
-  String get usageProxy => '프록시';
-
-  @override
-  String get usageApps => '앱';
-
-  @override
-  String get usageDomains => '도메인';
-
-  @override
-  String get usageNodes => '노드';
-
-  @override
-  String usageAllDay(Object period) {
-    return '$period 하루 전체';
-  }
-
-  @override
-  String usageProxyShare(Object percent) {
-    return '프록시 $percent%';
-  }
-
-  @override
-  String usageLargestShown(Object count) {
-    return '사용량이 많은 상위 $count개만 표시';
-  }
-
-  @override
-  String get usageAllApps => '모든 앱';
-
-  @override
-  String get usageAllDomains => '모든 도메인';
-
-  @override
-  String get usageAllNodes => '모든 노드';
-
-  @override
-  String get usageAppDetail => '앱 상세';
-
-  @override
-  String get usageDomainDetail => '도메인 상세';
-
-  @override
-  String get usageNodeDetail => '노드 상세';
-
-  @override
-  String get usageHosts => '호스트 이름';
-
-  @override
-  String usageShare(Object percent) {
-    return '전체의 $percent%';
-  }
-
-  @override
-  String get usageOff => '트래픽 통계가 꺼져 있습니다';
-
-  @override
-  String get usageOffNotice => '이후의 트래픽은 기록되지 않습니다';
-
-  @override
-  String get usageOffDesc => '켜면 앱, 도메인, 노드별 사용량을 기록합니다. 데이터는 이 기기에만 저장됩니다';
-
-  @override
-  String get usageNotRecording => '새 트래픽 기록 안 함';
-
-  @override
-  String get usageNoTraffic => '아직 트래픽 없음';
-
-  @override
-  String get usageTodayNarrow => '오늘';
-
-  @override
-  String get noProfileDirect => '프로필 없음, 모든 트래픽 직접 연결';
-
-  @override
-  String get tailscale => 'Tailscale';
-
-  @override
-  String get ui => 'UI';
-
-  @override
-  String get externalControllerCors => '교차 출처 접근 허용';
-
-  @override
-  String get externalControllerCorsDesc => '웹 대시보드가 다른 사이트에서 연결할 수 있습니다.';
-
-  @override
-  String get listIcons => '목록 아이콘';
-
-  @override
-  String get filledIcons => '채워진 아이콘';
-
-  @override
-  String weeksAgo(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count주 전',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String backupTooManyFiles(Object count) {
-    return '백업 파일 수가 제한($count개)을 초과했습니다';
-  }
-
-  @override
-  String backupTooLarge(Object size) {
-    return '백업의 압축 해제 크기가 제한($size MB)을 초과했습니다';
-  }
-
-  @override
-  String get helperInsecureDirTip =>
-      'Helper가 복사되는 폴더(Program Files의 Panorama Secure AccessHelperService)를 다른 계정에서 수정할 수 있어 헬퍼 서비스를 등록할 수 없습니다. 해당 폴더의 권한을 확인한 뒤 다시 시도하세요.';
-
-  @override
-  String viewAllInApp(Object count) {
-    return '앱에서 모두 보기 (총 $count개)';
-  }
-
-  @override
-  String get ipScore => '청결도';
-
-  @override
-  String get ipScoreBreakdown => '점수 내역';
-
-  @override
-  String get ipScoreClear => '기록 없음';
-
-  @override
-  String ipScoreHits(Object hits, Object total) {
-    return '소스 $hits/$total 감지';
-  }
-
-  @override
-  String get ipScoreUnavailable => '점수 없음';
-
-  @override
-  String get ipScoreNoDeductions => '감점 없음';
-
-  @override
-  String scriptNotification(Object script, Object text) {
-    return '스크립트 $script\n$text';
-  }
-
-  @override
-  String get statusCardSettings => '상태 카드 설정';
-
-  @override
-  String get statusExitAddress => '출구 IP 확인';
-
-  @override
-  String get statusExitAddressDesc => '끄면 카드에 실행 시간, 프로필, 아웃바운드 모드가 표시됩니다';
-
-  @override
-  String get statusStyleClassic => '클래식';
-
-  @override
-  String get statusStyleBloom => '개화';
-
-  @override
-  String dashboardReplaceCard(Object name) {
-    return '$name 교체';
-  }
-
-  @override
-  String customImportSkipped(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '편집기에서 지원하지 않는 설정 $count개를 건너뛰었습니다',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String mitmActionModule(Object module) {
-    return '$module에서';
-  }
-
-  @override
-  String get mitmSkipNoSection => '이 줄은 어느 섹션에도 속하지 않습니다';
-
-  @override
-  String get mitmSkipRequirementUnreadable => '이 줄의 요구 조건을 읽을 수 없습니다';
-
-  @override
-  String get mitmSkipNestedRuleSet => '규칙 집합 안에 다른 규칙 집합을 넣을 수 없습니다';
-
-  @override
-  String get mitmSkipCondition => '이 조건은 판별할 수 없습니다';
-
-  @override
-  String get mitmSkipRuntimeValue => '이 줄에는 처리 중인 요청에만 있는 값이 필요합니다';
-
-  @override
-  String get mitmResources => '원격 파일';
-
-  @override
-  String get mitmResourceOk => '다운로드됨';
-
-  @override
-  String get mitmResourceFetching => '다운로드 중';
-
-  @override
-  String get mitmResourceMissing => '아직 다운로드되지 않음';
-
-  @override
-  String get mitmFetchDns => '다운로드 실패: 호스트 이름을 확인할 수 없습니다';
-
-  @override
-  String get mitmFetchTls => '다운로드 실패: 보안 연결을 설정할 수 없습니다';
-
-  @override
-  String get mitmFetchTimeout => '다운로드 실패: 서버 응답이 너무 늦습니다';
-
-  @override
-  String get mitmFetchConnection => '다운로드 실패: 연결이 끊어졌습니다';
-
-  @override
-  String get mitmFetchOther => '다운로드 실패';
-
-  @override
-  String get mitmResourcesFetch => '다시 다운로드';
-
-  @override
-  String mitmFetchHttp(int status) {
-    return '다운로드 실패: 서버 응답 $status';
-  }
-
-  @override
-  String get mitmScriptDns => 'DNS';
-
-  @override
-  String get mitmModuleHostsUnread => '이 모듈의 호스트 이름을 읽을 수 없습니다';
-
-  @override
-  String get coreUnavailableTip => '코어가 실행되고 있지 않습니다. 시작된 뒤 다시 시도하세요.';
+  String get forceRestartCore => '강제 다시 시작';
 
   @override
   String get configWarnings => '구성 경고';
@@ -4701,7 +5272,154 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tunStartFailed => 'TUN을 시작하지 못했습니다. 이번 실행에서는 다시 시도하지 않습니다.';
 
   @override
-  String get meshNetworks => '메시 네트워크';
+  String get vpnPermissionNotGranted =>
+      'VPN 권한이 허용되지 않아 VPN을 시작하지 않았습니다. 다른 앱이 상시 사용 VPN으로 설정되어 있어도 시작할 수 없습니다.';
+
+  @override
+  String get vpnServiceStartFailed => 'VPN 서비스를 시작하지 못했습니다.';
+
+  @override
+  String get requestPath => '경로';
+
+  @override
+  String get statusCode => '상태 코드';
+
+  @override
+  String get contentKind => '유형';
+
+  @override
+  String get httpRewritten => '재작성됨';
+
+  @override
+  String get httpAnswerReject => '거부됨';
+
+  @override
+  String get httpAnswerRedirect => '리디렉션';
+
+  @override
+  String get httpAnswerScript => '스크립트 응답';
+
+  @override
+  String get httpBodyText => '텍스트';
+
+  @override
+  String get httpBodyImage => '이미지';
+
+  @override
+  String get regexReplace => '정규식 치환';
+
+  @override
+  String get owningConnection => '소속 연결';
+
+  @override
+  String get selectHttpRequest => '요청을 선택하세요';
+
+  @override
+  String get selectHttpRequestHint => '요청, 응답, 소요 시간이 여기에 표시됩니다';
+
+  @override
+  String httpConditionShows(String count) {
+    return '요청 $count개로 좁혀집니다';
+  }
+
+  @override
+  String httpConditionValuesIn(String field) {
+    return '현재 요청의 $field';
+  }
+
+  @override
+  String get httpConditionTip =>
+      '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
+
+  @override
+  String get localNetworkDeniedTip =>
+      '로컬 네트워크 권한이 거부되었습니다. gvisor 스택을 사용하므로 LAN에 연결할 수 없습니다.';
+
+  @override
+  String get geodataLoader => 'Geo 저메모리 모드';
+
+  @override
+  String get ruleSetMixedTip => '규칙 세트에 도메인과 IP 범위가 섞여 있어 유형을 판별할 수 없습니다';
+
+  @override
+  String get stackMode => '스택 모드';
+
+  @override
+  String get memoryCoreHeapInuse => '사용 중인 힙';
+
+  @override
+  String get memoryCoreHeapIdle => '유휴 힙';
+
+  @override
+  String get memoryCoreStack => '고루틴 스택';
+
+  @override
+  String get memoryCoreRuntime => '런타임 오버헤드';
+
+  @override
+  String get memoryAppResident => '상주 메모리';
+
+  @override
+  String get memoryAppShared => '앱 및 공유';
+
+  @override
+  String get memoryEstimateSharedDesc =>
+      '코어는 앱 프로세스 안에서 실행됩니다. 코어의 점유량은 런타임 통계로 추정하며, 나머지는 앱 및 공유 메모리로 집계합니다.';
+
+  @override
+  String get sourceIp => '출발지 IP';
+
+  @override
+  String get restartCoreTip => '코어를 다시 시작하시겠습니까?';
+
+  @override
+  String get forceRestartCoreTip => '코어를 강제로 다시 시작하시겠습니까?';
+
+  @override
+  String get ipQualityLevel => '등급';
+
+  @override
+  String get ipFlags => '플래그';
+
+  @override
+  String get ipQualitySource => '응답 출처';
+
+  @override
+  String get congestionControllerDesc => 'TCP 혼잡 제어는 mips 스택에서만 작동합니다.';
+
+  @override
+  String get allowedIps => '허용 IP';
+
+  @override
+  String get ipQualityShort => '품질';
+
+  @override
+  String get totalDownload => '다운로드량';
+
+  @override
+  String get totalUpload => '업로드량';
+
+  @override
+  String get editDashboard => '대시보드 편집';
+
+  @override
+  String customImportDroppedSubRules(num count, Object label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '사용자 지정 프로필은 하위 규칙을 지원하지 않아 SUB-RULE 규칙 $label개를 제외했습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mitmSkipConditional => '조건부 재작성은 지원되지 않습니다';
+
+  @override
+  String get mitmSkipNotDownloaded => '파일이 아직 다운로드되지 않았습니다';
+
+  @override
+  String get batchLineInputTip => '한 줄에 한 항목';
 
   @override
   String get enableTailscale => 'Tailscale 사용';
@@ -4741,6 +5459,10 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get tailnetStartHint =>
       'Panorama Secure Access 서비스가 시작되면 Tailscale이 자동으로 연결됩니다.';
+
+  @override
+  String get tailnetSuspendedDesc =>
+      'Panorama Secure Access의 일시 중지가 끝나면 Tailscale이 자동으로 연결됩니다.';
 
   @override
   String get tailnetRetryHint => '다시 시도하면 재연결 없이 Tailscale 상태만 다시 확인합니다.';
@@ -4792,6 +5514,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tailnetRouting => '라우팅';
+
+  @override
+  String get tailnetInboundPorts => '인바운드 포트';
+
+  @override
+  String get tailnetInboundPortsNote =>
+      'tailnet의 기기는 이 기기의 Tailscale 주소를 통해 이 포트에 접속할 수 있습니다.';
+
+  @override
+  String get tailnetInboundPortInvalid => '1~65535 범위의 포트를 쉼표로 구분해 입력하세요.';
+
+  @override
+  String get tailnetInboundTcpReserved => 'TCP 포트 1은 Tailscale이 사용합니다.';
 
   @override
   String get tailnetOfficial => 'Tailscale 공식';
@@ -4998,681 +5733,30 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get updateChannelStable => '정식 버전';
+  String get profileResources => '프로필 리소스';
 
   @override
-  String get updateChannelPre => '프리릴리스';
+  String get resourcesBasic => '기본';
 
   @override
-  String get speed => '속도';
+  String get resourcesAdvanced => '고급';
 
   @override
-  String get closeActiveConnections => '활성 연결 모두 닫기';
+  String get coreGroup => '코어';
 
   @override
-  String closeActiveConnectionsTip(int count) {
-    return '활성 연결 $count개를 모두 닫을까요? 사용 중인 앱은 스스로 다시 연결하지만 진행 중인 다운로드나 통화는 끊길 수 있습니다.';
-  }
+  String get mitmTrustUnknown => '상태 알 수 없음';
 
   @override
-  String get connectionsAll => '전체';
+  String get certificate => '인증서';
 
   @override
-  String get connectionsActive => '활성';
+  String get mitmNoCertificateTip =>
+      'HTTPS를 복호화하려면 Panorama Secure Access가 이 기기에서 생성하는 루트 인증서가 필요합니다.';
 
   @override
-  String get connectionsFailed => '실패';
+  String get generate => '생성';
 
   @override
-  String get connectionsDecrypted => '복호화됨';
-
-  @override
-  String get connectionRuleGlobal => '전역 모드';
-
-  @override
-  String get connectionRuleNone => '규칙 없음';
-
-  @override
-  String get failureRefused => '거부됨';
-
-  @override
-  String get failureUnreachable => '도달 불가';
-
-  @override
-  String get failureDns => 'DNS 확인 실패';
-
-  @override
-  String get dnsNoSuchDomain => '도메인이 존재하지 않음';
-
-  @override
-  String get dnsServerFailure => '업스트림 오류';
-
-  @override
-  String get dnsRefused => '업스트림이 거부함';
-
-  @override
-  String get dnsTimedOut => '쿼리 시간 초과';
-
-  @override
-  String get dnsBlockedByRule => '규칙으로 차단됨';
-
-  @override
-  String get failureHandshake => '핸드셰이크 실패';
-
-  @override
-  String get failureOther => '기타 오류';
-
-  @override
-  String get connectionClosed => '종료됨';
-
-  @override
-  String get timeline => '타임라인';
-
-  @override
-  String get connectionInfo => '정보';
-
-  @override
-  String get decryption => '복호화';
-
-  @override
-  String connectionRuleIndex(Object number) {
-    return '$number번째';
-  }
-
-  @override
-  String get handshake => '핸드셰이크';
-
-  @override
-  String get now => '지금';
-
-  @override
-  String get mitmCertificateRefused => '클라이언트가 인증서를 거부함';
-
-  @override
-  String get connectionEndLocal => '로컬에서 닫힘';
-
-  @override
-  String get connectionEndRemote => '원격에서 닫힘';
-
-  @override
-  String get connectionEndFinished => '종료됨';
-
-  @override
-  String get connectionEndReset => '재설정됨';
-
-  @override
-  String get connectionEndCore => '코어가 닫음';
-
-  @override
-  String get fakeIpMapping => 'fake-ip 매핑';
-
-  @override
-  String get dnsFromHosts => 'hosts에서';
-
-  @override
-  String get condition => '조건';
-
-  @override
-  String get addCondition => '조건 추가';
-
-  @override
-  String get conditionField => '필드';
-
-  @override
-  String get conditionContains => '포함';
-
-  @override
-  String get conditionEquals => '같음';
-
-  @override
-  String get conditionTip =>
-      '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다. 검색창도 같은 형식을 씁니다. 예: host:github.com -app:chrome';
-
-  @override
-  String get conditionNotContains => '포함 안 함';
-
-  @override
-  String get conditionNotEquals => '같지 않음';
-
-  @override
-  String get editCondition => '조건 편집';
-
-  @override
-  String conditionValuesIn(String field) {
-    return '현재 연결의 $field';
-  }
-
-  @override
-  String conditionShows(String count) {
-    return '연결 $count개로 좁혀집니다';
-  }
-
-  @override
-  String get conditionRows => '같은 줄은 하나만, 모든 줄은 모두 충족';
-
-  @override
-  String get clearAll => '모두 지우기';
-
-  @override
-  String get conditionOr => '또는';
-
-  @override
-  String get selectConnection => '연결을 선택하세요';
-
-  @override
-  String get selectConnectionHint => '타임라인, HTTP 요청, 연결 정보가 여기에 표시됩니다';
-
-  @override
-  String get selectDnsQuery => '쿼리를 선택하세요';
-
-  @override
-  String get selectDnsQueryHint => '응답, 업스트림, 관련 연결이 여기에 표시됩니다';
-
-  @override
-  String get relatedConnections => '관련 연결';
-
-  @override
-  String get upstream => '업스트림';
-
-  @override
-  String get dnsQueryFields => '쿼리';
-
-  @override
-  String dnsQueryAskedBy(String initiator) {
-    return '$initiator에서 요청';
-  }
-
-  @override
-  String get dnsConditionTip => '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
-
-  @override
-  String dnsConditionValuesIn(String field) {
-    return '현재 쿼리의 $field';
-  }
-
-  @override
-  String dnsConditionShows(String count) {
-    return '쿼리 $count개로 좁혀집니다';
-  }
-
-  @override
-  String get connectionPath => '경로';
-
-  @override
-  String get processPath => '프로세스 경로';
-
-  @override
-  String get proxyNode => '노드';
-
-  @override
-  String get closingTime => '종료 시간';
-
-  @override
-  String processUid(int uid) {
-    return 'UID $uid';
-  }
-
-  @override
-  String get onlyThisApp => '이 앱만 보기';
-
-  @override
-  String get onlyThisDomain => '이 도메인만 보기';
-
-  @override
-  String get hideThisHost => '이 호스트 숨기기';
-
-  @override
-  String get copySummary => '요약 복사';
-
-  @override
-  String get copyDomain => '도메인 복사';
-
-  @override
-  String get copyAnswers => '응답 복사';
-
-  @override
-  String get viewHttp => 'HTTP 보기';
-
-  @override
-  String get pacMode => 'PAC 모드';
-
-  @override
-  String get pacScript => 'PAC 스크립트';
-
-  @override
-  String get bypassLocalWindowsOnly => 'Windows 전용: 점이 없는 호스트 이름';
-
-  @override
-  String get exitDefault => '기본값';
-
-  @override
-  String get customExit => '사용자 지정 출구';
-
-  @override
-  String get inputExitName => '출구 이름을 입력하세요';
-
-  @override
-  String get scriptFailed => '스크립트 실행에 실패했습니다';
-
-  @override
-  String get noActiveConnections => '활성 연결이 없습니다';
-
-  @override
-  String get noFailedConnections => '실패한 연결이 없습니다';
-
-  @override
-  String get noFailedDnsQueries => '실패한 DNS 쿼리가 없습니다';
-
-  @override
-  String get noCachedDnsQueries => '캐시에서 응답한 DNS 쿼리가 없습니다';
-
-  @override
-  String get noFailedHttpRequests => '실패한 HTTP 요청이 없습니다';
-
-  @override
-  String get noRewrittenHttpRequests => '재작성된 HTTP 요청이 없습니다';
-
-  @override
-  String get httpCaptureMemoryOnly => '메모리에만 보관';
-
-  @override
-  String httpRequestCount(int count) {
-    return 'HTTP 요청 $count개';
-  }
-
-  @override
-  String latestHttpRequest(String request) {
-    return '최근 $request';
-  }
-
-  @override
-  String get noHttpRequests => '아직 요청이 없습니다';
-
-  @override
-  String get noHttpRequestsHint => '이 연결은 복호화되었으며, 그 위의 HTTP 요청이 여기에 표시됩니다';
-
-  @override
-  String get httpTiming => '소요 시간';
-
-  @override
-  String get httpWaiting => '응답 대기';
-
-  @override
-  String get httpReceiving => '수신';
-
-  @override
-  String get mitmAndroidRootDesc => '루팅하지 않으면 사용자 인증서를 신뢰하는 앱만 복호화됩니다.';
-
-  @override
-  String get httpRequestsReadFailed => '요청을 읽을 수 없습니다';
-
-  @override
-  String get requestBodyReadFailed => '요청 본문을 읽을 수 없습니다';
-
-  @override
-  String get responseBodyReadFailed => '응답 본문을 읽을 수 없습니다';
-
-  @override
-  String mitmGrpcOverLimit(Object size) {
-    return '압축을 풀면 $size MB를 넘어 압축된 데이터를 표시합니다';
-  }
-
-  @override
-  String mitmUntrustedStores(Object stores) {
-    return '설치됐지만 신뢰하지 않음: $stores';
-  }
-
-  @override
-  String get removeCertificate => '인증서 제거';
-
-  @override
-  String get removeCertificateSuccess => '인증서를 제거했습니다';
-
-  @override
-  String get mitmSystemStoreRemoveFailed =>
-      '인증서를 시스템의 신뢰할 수 있는 루트에서 제거하지 못했습니다';
-
-  @override
-  String get mitmRemoveInSettings => '설정에서 제거';
-
-  @override
-  String mitmRemoveUserCertificateTip(Object name) {
-    return 'Android에서는 앱이 사용자 인증서를 제거할 수 없습니다. 설정의 \'보안 › 암호화 및 사용자 인증 정보 › 신뢰할 수 있는 자격증명 › 사용자\'에서 $name을(를) 제거하세요.';
-  }
-
-  @override
-  String get mitmCannotRemove => '제거할 수 없음';
-
-  @override
-  String get mitmRemoveSystemCertificateTip =>
-      '인증서는 루트 모듈 \'Panorama Secure Access MITM CA\'가 시스템에 추가했습니다. 루트 관리자에서 Panorama Secure Access의 루트 권한을 허용한 뒤 다시 시도하거나, 그곳에서 모듈을 제거하고 다시 시작하세요.';
-
-  @override
-  String get requestBodyMock => '요청 본문 대체';
-
-  @override
-  String get clientSourceAddress => '클라이언트 주소';
-
-  @override
-  String get skipVerifyHostname => '인증서를 검증하지 않는 호스트';
-
-  @override
-  String get mitmRequestRulesDesc =>
-      'URL-REGEX 및 USER-AGENT 규칙은 URL 재작성으로 동작하며, HTTPS는 목록의 호스트에만 적용됩니다.';
-
-  @override
-  String mitmModuleRequirementTip(Object requirement) {
-    return '이 모듈은 $requirement을(를) 요구하지만 이 기기는 충족하지 않아 의도대로 작동하지 않을 수 있습니다.';
-  }
-
-  @override
-  String mitmExitModules(Object modules) {
-    return '모듈: $modules';
-  }
-
-  @override
-  String get mitmModuleRiskTitle => '이 모듈을 켤까요?';
-
-  @override
-  String get mitmNetworkRisk => '켜져 있는 동안 아래 네트워크 설정을 덮어씁니다.';
-
-  @override
-  String mitmSkipVerifyRisk(Object hosts) {
-    return '켜면 다음 호스트의 서버 인증서를 더 이상 검증하지 않아, 이들을 사칭하는 서버를 알아차릴 수 없습니다: $hosts';
-  }
-
-  @override
-  String mitmClientSourceRisk(Object addresses) {
-    return '다음 클라이언트의 트래픽만 복호화합니다: $addresses. TUN이 켜져 있으면 이 기기의 앱은 TUN 주소에서 연결하므로 제외될 수 있습니다.';
-  }
-
-  @override
-  String get mitmClientSourceTunTip =>
-      'TUN이 켜져 있으면 이 기기의 앱을 복호화하려면 TUN 주소를 포함하세요.';
-
-  @override
-  String get mitmNetworkChanges => '네트워크 설정';
-
-  @override
-  String mitmChangeReplace(Object values) {
-    return '$values(으)로 바꿈';
-  }
-
-  @override
-  String mitmChangeInsert(Object values) {
-    return '앞에 $values 추가';
-  }
-
-  @override
-  String mitmChangeAppend(Object values) {
-    return '$values 추가';
-  }
-
-  @override
-  String get mitmChangeOverridesYours => '내 설정보다 우선 적용됨';
-
-  @override
-  String mitmChangeReplacedBy(Object module) {
-    return '모듈 $module이(가) 우선 적용됨';
-  }
-
-  @override
-  String get mitmSkipFinalRule => '모듈 규칙은 맨 앞에 들어가므로 최종 규칙은 그 뒤의 모든 규칙을 가립니다';
-
-  @override
-  String get mitmSkipDeviceRule =>
-      '이 규칙에는 Panorama Secure Access가 읽을 수 없는 기기 또는 네트워크 정보가 필요합니다';
-
-  @override
-  String get mitmSkipRequirement => '이 기기는 이 줄의 사용 조건을 충족하지 않습니다';
-
-  @override
-  String get mitmSkipManagedCa =>
-      'CA 인증서는 Panorama Secure Access가 관리하며 모듈이 변경할 수 없습니다';
-
-  @override
-  String get mitmSkipProxies => '모듈은 프록시와 프록시 그룹을 변경할 수 없습니다';
-
-  @override
-  String get mitmSkipAppOnly =>
-      '원래 앱에만 있는 기능으로, Panorama Secure Access에는 대응하는 항목이 없습니다';
-
-  @override
-  String get mitmSkipReflect =>
-      'Panorama Secure Access는 패킷을 보낸 쪽으로 되돌려 보낼 수 없습니다';
-
-  @override
-  String get mitmSkipSkipVerifyAll => '모든 호스트에 대해 인증서 검증을 끌 수는 없습니다';
-
-  @override
-  String get mitmScriptCron => '예약';
-
-  @override
-  String get mitmScriptEvent => '이벤트';
-
-  @override
-  String get mitmScriptGeneric => '일반';
-
-  @override
-  String get mitmExcluded => '제외';
-
-  @override
-  String get mitmModulesTurnedOff => '모듈이 꺼졌습니다';
-
-  @override
-  String mitmModuleTurnedOffDesc(Object name) {
-    return '$name 업데이트에 아직 동의하지 않은 스크립트나 네트워크 변경이 포함되어 있습니다';
-  }
-
-  @override
-  String mitmModulesTurnedOffDesc(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '모듈 $count개의 업데이트에 아직 동의하지 않은 스크립트나 네트워크 변경이 포함되어 있습니다',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get mitmModuleUnreadableRisk =>
-      '모듈 파일을 읽을 수 없어 무엇을 바꾸는지 알 수 없습니다. 출처를 신뢰할 때만 켜세요.';
-
-  @override
-  String get liveStatusTest => '실시간 상태 카드 테스트';
-
-  @override
-  String get forceRestartCoreAsk => '코어를 강제로 다시 시작할까요?';
-
-  @override
-  String get forceRestartCoreAskDesc => '진행 중인 연결이 끊어집니다';
-
-  @override
-  String get stopUpdateDownloadDesc => '이미 받은 부분은 삭제됩니다';
-
-  @override
-  String get stopDownload => '중지';
-
-  @override
-  String get updateFileMissing => '릴리스에 업데이트 파일이 없습니다. 릴리스 페이지에서 직접 다운로드하세요.';
-
-  @override
-  String get liveStatus => '실시간 상태';
-
-  @override
-  String get coreStopped => '코어가 중지됨';
-
-  @override
-  String get coreStoppedDesc => '앱과 코어의 연결이 끊어졌습니다';
-
-  @override
-  String coreStoppedWithReason(Object reason) {
-    return '앱과 코어의 연결이 끊어졌습니다: $reason';
-  }
-
-  @override
-  String get restartCore => '코어 다시 시작';
-
-  @override
-  String get installUpdate => '업데이트 설치';
-
-  @override
-  String liveStatusPosition(Object index, Object count) {
-    return '$count개 중 $index번째';
-  }
-
-  @override
-  String get coreStartingDesc => '코어에 연결하는 중';
-
-  @override
-  String get coreRunning => '코어 실행 중';
-
-  @override
-  String get coreRunningDesc => '앱이 코어에 연결되어 있습니다';
-
-  @override
-  String get forceRestartCore => '강제 다시 시작';
-
-  @override
-  String get requestPath => '경로';
-
-  @override
-  String get statusCode => '상태 코드';
-
-  @override
-  String get contentKind => '유형';
-
-  @override
-  String get httpRewritten => '재작성됨';
-
-  @override
-  String get httpAnswerReject => '거부됨';
-
-  @override
-  String get httpAnswerRedirect => '리디렉션';
-
-  @override
-  String get httpAnswerScript => '스크립트 응답';
-
-  @override
-  String get httpBodyText => '텍스트';
-
-  @override
-  String get httpBodyImage => '이미지';
-
-  @override
-  String get regexReplace => '정규식 치환';
-
-  @override
-  String get owningConnection => '소속 연결';
-
-  @override
-  String get selectHttpRequest => '요청을 선택하세요';
-
-  @override
-  String get selectHttpRequestHint => '요청, 응답, 소요 시간이 여기에 표시됩니다';
-
-  @override
-  String httpConditionShows(String count) {
-    return '요청 $count개로 좁혀집니다';
-  }
-
-  @override
-  String httpConditionValuesIn(String field) {
-    return '현재 요청의 $field';
-  }
-
-  @override
-  String get httpConditionTip =>
-      '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
-
-  @override
-  String get localNetworkDeniedTip =>
-      '로컬 네트워크 권한이 거부되었습니다. gvisor 스택을 사용하므로 LAN에 연결할 수 없습니다.';
-
-  @override
-  String get geodataLoader => 'Geo 저메모리 모드';
-
-  @override
-  String get ruleSetMixedTip => '규칙 세트에 도메인과 IP 범위가 섞여 있어 유형을 판별할 수 없습니다';
-
-  @override
-  String get stackMode => '스택 모드';
-
-  @override
-  String get memoryCoreHeapInuse => '사용 중인 힙';
-
-  @override
-  String get memoryCoreHeapIdle => '유휴 힙';
-
-  @override
-  String get memoryCoreStack => '고루틴 스택';
-
-  @override
-  String get memoryCoreRuntime => '런타임 오버헤드';
-
-  @override
-  String get memoryAppResident => '상주 메모리';
-
-  @override
-  String get memoryAppShared => '앱 및 공유';
-
-  @override
-  String get memoryEstimateSharedDesc =>
-      '코어는 앱 프로세스 안에서 실행됩니다. 코어의 점유량은 런타임 통계로 추정하며, 나머지는 앱 및 공유 메모리로 집계합니다.';
-
-  @override
-  String get sourceIp => '출발지 IP';
-
-  @override
-  String get restartCoreTip => '코어를 다시 시작하시겠습니까?';
-
-  @override
-  String get forceRestartCoreTip => '코어를 강제로 다시 시작하시겠습니까?';
-
-  @override
-  String get ipQualityLevel => '등급';
-
-  @override
-  String get ipFlags => '플래그';
-
-  @override
-  String get ipQualitySource => '응답 출처';
-
-  @override
-  String get congestionControllerDesc => 'TCP 혼잡 제어는 mips 스택에서만 작동합니다.';
-
-  @override
-  String get allowedIps => '허용 IP';
-
-  @override
-  String get ipQualityShort => '품질';
-
-  @override
-  String get totalDownload => '다운로드량';
-
-  @override
-  String get totalUpload => '업로드량';
-
-  @override
-  String get editDashboard => '대시보드 편집';
-
-  @override
-  String customImportDroppedSubRules(num count, Object label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '사용자 지정 프로필은 하위 규칙을 지원하지 않아 SUB-RULE 규칙 $label개를 제외했습니다',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get mitmSkipConditional => '조건부 재작성은 지원되지 않습니다';
-
-  @override
-  String get mitmSkipNotDownloaded => '파일이 아직 다운로드되지 않았습니다';
-
-  @override
-  String get batchLineInputTip => '한 줄에 한 항목';
+  String get mitmTrustNotGenerated => '생성되지 않음';
 }

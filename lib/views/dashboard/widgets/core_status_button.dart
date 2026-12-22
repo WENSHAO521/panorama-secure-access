@@ -122,9 +122,12 @@ class _CoreStatusButtonState extends ConsumerState<CoreStatusButton> {
                       ? statusColor
                       : Colors.transparent,
                   foregroundColor: statusForeground,
-                  backgroundBuilder: pane == null
+                  backgroundLayer: pane == null
                       ? null
-                      : LiquidGlass.buttonBackground((_) => pane),
+                      : LiquidGlass.buttonBackground(
+                          colorScheme,
+                          (_) => statusColor,
+                        ),
                   pressLook: PressLook.none,
                 ),
                 onPressed: _handleConnection,
@@ -138,9 +141,12 @@ class _CoreStatusButtonState extends ConsumerState<CoreStatusButton> {
                       ? statusColor
                       : Colors.transparent,
                   foregroundColor: statusForeground,
-                  backgroundBuilder: pane == null
+                  backgroundLayer: pane == null
                       ? null
-                      : LiquidGlass.buttonBackground((_) => pane),
+                      : LiquidGlass.buttonBackground(
+                          colorScheme,
+                          (_) => statusColor,
+                        ),
                   pressLook: PressLook.none,
                 ),
                 icon: SizedBox.square(

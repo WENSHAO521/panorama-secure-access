@@ -292,7 +292,11 @@ class _PrimaryColorItem extends ConsumerWidget {
           ),
           actions: [
             if (!themeColors.isDefault)
-              _ResetButton(onPressed: () => _handleReset(context, ref)),
+              IconButtonData(
+                glyph: AppGlyphs.reset,
+                tooltip: context.appLocalizations.reset,
+                onPressed: () => _handleReset(context, ref),
+              ),
           ],
         ),
         Padding(
@@ -704,7 +708,7 @@ class _NavigationBarItem extends ConsumerWidget {
     return PreviewChoiceGroup<bool>(
       info: Info(
         label: appLocalizations.navigationBarStyle,
-        glyph: AppGlyphs.layers,
+        glyph: AppGlyphs.appsList,
       ),
       value: floatingBar,
       choices: [
@@ -988,7 +992,9 @@ class _TextScaleFactorItemState extends ConsumerState<_TextScaleFactorItem> {
           ),
           actions: [
             if (textScale.enable && textScale.scale != 1)
-              _ResetButton(
+              IconButtonData(
+                glyph: AppGlyphs.reset,
+                tooltip: appLocalizations.reset,
                 onPressed: () => _update((state) => state.copyWith(scale: 1)),
               ),
           ],
@@ -1123,26 +1129,6 @@ class _TextScaleFactorItemState extends ConsumerState<_TextScaleFactorItem> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ResetButton extends StatelessWidget {
-  const _ResetButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return TonalButtonTheme(
-      size: TonalButtonSize.section,
-      child: ElasticPress(
-        child: IconButton(
-          tooltip: context.appLocalizations.reset,
-          onPressed: onPressed,
-          icon: const GlyphIcon(AppGlyphs.reset),
-        ),
-      ),
     );
   }
 }

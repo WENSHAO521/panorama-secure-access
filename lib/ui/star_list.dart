@@ -31,7 +31,6 @@ class ListHeader extends StatelessWidget {
     this.padding,
     this.actions = const [],
     this.trailing,
-    this.atTop = false,
   });
 
   static const _actionSize = TonalButtonSize.section;
@@ -45,9 +44,6 @@ class ListHeader extends StatelessWidget {
   final Widget? trailing;
   final EdgeInsets? padding;
 
-  /// Drops the gap above, for a list's first section.
-  final bool atTop;
-
   @override
   Widget build(BuildContext context) {
     // TODO(star-chart): draw the caption in the ruled heading too.
@@ -58,11 +54,9 @@ class ListHeader extends StatelessWidget {
         padding: padding,
         actions: actions,
         trailing: trailing,
-        atTop: atTop,
       );
     }
-    final baseInset = padding ?? listHeaderPaddingOf(context);
-    final inset = atTop ? baseInset.copyWith(top: 0) : baseInset;
+    final inset = padding ?? listHeaderPaddingOf(context);
     final style = AppTextStyle.headline.of(context);
     final lineHeight = MeasureScope.of(
       context,
@@ -70,10 +64,11 @@ class ListHeader extends StatelessWidget {
     final overhang = (_actionSize.button - lineHeight) / 2;
     final brightness = context.colorScheme.brightness;
     final grouped = actions.length > 1 ? actions.take(2) : null;
-    return Padding(
+    final gap = math.max(0.0, inset.top - overhang);
+    final header = Padding(
       padding: EdgeInsets.fromLTRB(
         inset.left,
-        math.max(0, inset.top - overhang),
+        0,
         inset.right,
         math.max(_actionsGap, inset.bottom - overhang),
       ),
@@ -139,6 +134,22 @@ class ListHeader extends StatelessWidget {
         ),
       ),
     );
+    final room = inset.top;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // prism_ui collapses this gap for a container's first section.
+        if (room > 0)
+          ClipRect(
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: gap / room,
+              child: const ListSectionGap(),
+            ),
+          ),
+        header,
+      ],
+    );
   }
 }
 
@@ -174,15 +185,14 @@ Widget generateSection({
   required Iterable<Widget> items,
   List<IconButtonData> actions = const [],
   String? footer,
-  bool atTop = false,
   bool last = false,
 }) {
   return Column(
     children: [
       if (items.isNotEmpty)
         if (title != null)
-          ListHeader(title: title, actions: actions, atTop: atTop)
-        else if (!atTop)
+          ListHeader(title: title, actions: actions)
+        else
           const ListSectionGap(),
       if (items.isNotEmpty) generateGroup(items),
       if (items.isNotEmpty && footer != null)
@@ -212,9 +222,9 @@ Widget generateSliverSection<T>({
   String? title,
   required List<T> items,
   required Widget Function(T item) itemBuilder,
+  Widget? trailing,
   List<IconButtonData> actions = const [],
   String? footer,
-  bool atTop = false,
   bool last = false,
   bool addAutomaticKeepAlives = true,
 }) {
@@ -225,9 +235,9 @@ Widget generateSliverSection<T>({
     slivers: [
       if (title != null)
         SliverToBoxAdapter(
-          child: ListHeader(title: title, actions: actions, atTop: atTop),
+          child: ListHeader(title: title, actions: actions, trailing: trailing),
         )
-      else if (!atTop)
+      else
         const SliverToBoxAdapter(child: ListSectionGap()),
       _StarSliverGroup(
         sliver: SliverPrismList(

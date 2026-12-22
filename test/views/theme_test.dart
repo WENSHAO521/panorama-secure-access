@@ -234,7 +234,7 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(find.byTooltip('Add'));
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 200));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Add'));
       await tester.pumpAndSettle();
