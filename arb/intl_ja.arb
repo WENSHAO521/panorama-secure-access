@@ -1710,5 +1710,11 @@
   "certificate": "証明書",
   "mitmNoCertificateTip": "HTTPS の復号には、Panorama Secure Access がこの端末で生成するルート証明書が必要です。",
   "generate": "生成",
-  "mitmTrustNotGenerated": "未生成"
+  "mitmTrustNotGenerated": "未生成",
+  "groupTypeSelector": "手動選択",
+  "groupTypeUrlTest": "自動選択",
+  "groupTypeFallback": "フォールバック",
+  "groupTypeLoadBalance": "負荷分散",
+  "groupTypeRelay": "リレー",
+  "groupTypeSmart": "スマート"
 }

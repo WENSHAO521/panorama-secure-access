@@ -10376,6 +10376,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not generated'**
   String get mitmTrustNotGenerated;
+
+  /// No description provided for @groupTypeSelector.
+  ///
+  /// In en, this message translates to:
+  /// **'Selector'**
+  String get groupTypeSelector;
+
+  /// No description provided for @groupTypeUrlTest.
+  ///
+  /// In en, this message translates to:
+  /// **'URLTest'**
+  String get groupTypeUrlTest;
+
+  /// No description provided for @groupTypeFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Fallback'**
+  String get groupTypeFallback;
+
+  /// No description provided for @groupTypeLoadBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'LoadBalance'**
+  String get groupTypeLoadBalance;
+
+  /// No description provided for @groupTypeRelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay'**
+  String get groupTypeRelay;
+
+  /// No description provided for @groupTypeSmart.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart'**
+  String get groupTypeSmart;
 }
 
 class _AppLocalizationsDelegate

@@ -5923,4 +5923,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'Not generated';
+
+  @override
+  String get groupTypeSelector => 'Selector';
+
+  @override
+  String get groupTypeUrlTest => 'URLTest';
+
+  @override
+  String get groupTypeFallback => 'Fallback';
+
+  @override
+  String get groupTypeLoadBalance => 'LoadBalance';
+
+  @override
+  String get groupTypeRelay => 'Relay';
+
+  @override
+  String get groupTypeSmart => 'Smart';
 }

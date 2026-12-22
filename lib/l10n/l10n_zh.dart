@@ -5617,4 +5617,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '未生成';
+
+  @override
+  String get groupTypeSelector => '手动选择';
+
+  @override
+  String get groupTypeUrlTest => '自动选择';
+
+  @override
+  String get groupTypeFallback => '故障转移';
+
+  @override
+  String get groupTypeLoadBalance => '负载均衡';
+
+  @override
+  String get groupTypeRelay => '链式代理';
+
+  @override
+  String get groupTypeSmart => '智能选择';
 }

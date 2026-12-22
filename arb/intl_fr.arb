@@ -1710,5 +1710,11 @@
   "certificate": "Certificat",
   "mitmNoCertificateTip": "Le déchiffrement HTTPS nécessite un certificat racine que Panorama Secure Access génère sur cet appareil.",
   "generate": "Générer",
-  "mitmTrustNotGenerated": "Non généré"
+  "mitmTrustNotGenerated": "Non généré",
+  "groupTypeSelector": "Sélection manuelle",
+  "groupTypeUrlTest": "Sélection auto",
+  "groupTypeFallback": "Basculement",
+  "groupTypeLoadBalance": "Répartition",
+  "groupTypeRelay": "Relais",
+  "groupTypeSmart": "Intelligent"
 }

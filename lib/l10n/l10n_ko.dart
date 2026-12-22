@@ -5759,4 +5759,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '생성되지 않음';
+
+  @override
+  String get groupTypeSelector => '수동 선택';
+
+  @override
+  String get groupTypeUrlTest => '자동 선택';
+
+  @override
+  String get groupTypeFallback => '장애 조치';
+
+  @override
+  String get groupTypeLoadBalance => '부하 분산';
+
+  @override
+  String get groupTypeRelay => '릴레이';
+
+  @override
+  String get groupTypeSmart => '스마트';
 }

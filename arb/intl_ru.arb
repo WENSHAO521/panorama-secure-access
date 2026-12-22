@@ -1710,5 +1710,11 @@
   "certificate": "Сертификат",
   "mitmNoCertificateTip": "Для расшифровки HTTPS нужен корневой сертификат, который Panorama Secure Access создаёт на этом устройстве.",
   "generate": "Создать",
-  "mitmTrustNotGenerated": "Не создан"
+  "mitmTrustNotGenerated": "Не создан",
+  "groupTypeSelector": "Ручной выбор",
+  "groupTypeUrlTest": "Автовыбор",
+  "groupTypeFallback": "Резерв",
+  "groupTypeLoadBalance": "Балансировка",
+  "groupTypeRelay": "Цепочка",
+  "groupTypeSmart": "Умный выбор"
 }

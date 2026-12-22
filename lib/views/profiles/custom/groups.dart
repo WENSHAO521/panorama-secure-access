@@ -309,7 +309,7 @@ class _ProxyGroupItem extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      subtitle: Text(proxyGroup.type.name),
+      subtitle: Text(proxyGroup.type.label(context.appLocalizations)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,

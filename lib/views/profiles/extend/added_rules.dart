@@ -354,7 +354,10 @@ class _OutboundSheet extends ConsumerWidget {
     final fallback = _watchFallback(ref, profileId);
     final groups = clashConfig?.proxyGroups ?? const [];
     final proxies = clashConfig?.proxies ?? const [];
-    final groupTypes = {for (final item in groups) item.name: item.type.name};
+    final groupTypes = {
+      for (final item in groups)
+        item.name: item.type.label(context.appLocalizations),
+    };
     final proxyTypes = {for (final item in proxies) item.name: item.type};
     OutboundPick outbound(String name) => (name: name, exit: false);
     return SelectionSheet<OutboundPick>(

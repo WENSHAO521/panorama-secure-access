@@ -5931,4 +5931,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'Не создан';
+
+  @override
+  String get groupTypeSelector => 'Ручной выбор';
+
+  @override
+  String get groupTypeUrlTest => 'Автовыбор';
+
+  @override
+  String get groupTypeFallback => 'Резерв';
+
+  @override
+  String get groupTypeLoadBalance => 'Балансировка';
+
+  @override
+  String get groupTypeRelay => 'Цепочка';
+
+  @override
+  String get groupTypeSmart => 'Умный выбор';
 }

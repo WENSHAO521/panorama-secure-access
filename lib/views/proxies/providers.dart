@@ -349,6 +349,9 @@ class _TrafficMeter extends StatelessWidget {
       children: [
         Text(
           '${used.traffic.show} / ${info.total.traffic.show}',
+          style: usage >= nearlyUsedShare
+              ? TextStyle(color: context.colorScheme.usageColor(usage))
+              : null,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

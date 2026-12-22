@@ -1939,5 +1939,11 @@
   "certificate": "Certificate",
   "mitmNoCertificateTip": "Decrypting HTTPS needs a root certificate that Panorama Secure Access generates on this device.",
   "generate": "Generate",
-  "mitmTrustNotGenerated": "Not generated"
+  "mitmTrustNotGenerated": "Not generated",
+  "groupTypeSelector": "Selector",
+  "groupTypeUrlTest": "URLTest",
+  "groupTypeFallback": "Fallback",
+  "groupTypeLoadBalance": "LoadBalance",
+  "groupTypeRelay": "Relay",
+  "groupTypeSmart": "Smart"
 }

@@ -55,8 +55,6 @@ void _openProfile(BuildContext context, Profile? profile) {
   }
 }
 
-const _nearlyUsedShare = 0.9;
-
 String _sourceOf(BuildContext context, ProfileType type) => switch (type) {
   ProfileType.url => context.appLocalizations.remote,
   ProfileType.file => context.appLocalizations.local,
@@ -65,8 +63,6 @@ String _sourceOf(BuildContext context, ProfileType type) => switch (type) {
 
 class ProfilesCard extends ConsumerWidget {
   const ProfilesCard({super.key});
-
-  static const _soonDays = 7;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -99,7 +95,7 @@ class ProfilesCard extends ConsumerWidget {
         child: Text(
           text,
           maxLines: 1,
-          style: _daysLeft(expiry) <= _soonDays
+          style: _daysLeft(expiry) <= expiresSoonDays
               ? label.copyWith(color: DashboardColors.of(context).warn)
               : label,
         ),
@@ -389,7 +385,7 @@ class _UsageMeter extends StatelessWidget {
           child: CustomPaint(
             painter: _WavyProgressPainter(
               value: usage.share,
-              active: usage.share >= _nearlyUsedShare
+              active: usage.share >= nearlyUsedShare
                   ? DashboardColors.of(context).warn
                   : context.colorScheme.primary,
               track: DashboardColors.of(context).tone2,

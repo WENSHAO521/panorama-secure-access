@@ -562,7 +562,13 @@ class ProfileItem extends ConsumerWidget {
           ),
           subtitle: Text(
             _subtitle(context),
-            style: AppTextStyle.footnote.of(context).toLighter,
+            style: switch (subscriptionInfo?.usage) {
+              final usage? when usage >= nearlyUsedShare =>
+                AppTextStyle.footnote
+                    .of(context, emphasized: true)
+                    .copyWith(color: context.colorScheme.usageColor(usage)),
+              _ => AppTextStyle.footnote.of(context).toLighter,
+            },
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

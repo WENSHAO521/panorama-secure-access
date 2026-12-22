@@ -383,7 +383,7 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
             final groupTypes = {
               for (final item
                   in profileData?.proxyGroups ?? const <ProxyGroup>[])
-                item.name: item.type.name,
+                item.name: item.type.label(context.appLocalizations),
             };
             final named = profileData?.namedProxies ?? const <String>{};
             final proxyTypes = {

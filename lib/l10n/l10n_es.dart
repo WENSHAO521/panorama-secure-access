@@ -5979,4 +5979,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'No generado';
+
+  @override
+  String get groupTypeSelector => 'Selección manual';
+
+  @override
+  String get groupTypeUrlTest => 'Selección automática';
+
+  @override
+  String get groupTypeFallback => 'Conmutación';
+
+  @override
+  String get groupTypeLoadBalance => 'Balanceo';
+
+  @override
+  String get groupTypeRelay => 'Relé';
+
+  @override
+  String get groupTypeSmart => 'Inteligente';
 }

@@ -5676,4 +5676,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '未生成';
+
+  @override
+  String get groupTypeSelector => '手動選択';
+
+  @override
+  String get groupTypeUrlTest => '自動選択';
+
+  @override
+  String get groupTypeFallback => 'フォールバック';
+
+  @override
+  String get groupTypeLoadBalance => '負荷分散';
+
+  @override
+  String get groupTypeRelay => 'リレー';
+
+  @override
+  String get groupTypeSmart => 'スマート';
 }

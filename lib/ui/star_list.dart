@@ -5,6 +5,7 @@ import 'package:prism_ui/prism_ui.dart'
     hide
         DecorationListItem,
         InfoHeader,
+        ListFooter,
         ListHeader,
         SelectedDecorationListItem,
         generateAnimatedSection,
@@ -16,6 +17,7 @@ import 'package:prism_ui/prism_ui.dart'
     show
         DecorationListItem,
         InfoHeader,
+        ListFooter,
         ListHeader,
         SelectedDecorationListItem,
         generateGroup;
@@ -188,6 +190,19 @@ class InfoHeader extends StatelessWidget {
           ),
     );
   }
+}
+
+/// prism_ui's footnote; under the star-chart look the next section keeps its
+/// whole gap, or its ruled heading reads as part of the footnote.
+class ListFooter extends StatelessWidget {
+  const ListFooter({super.key, required this.text, this.last = false});
+
+  final String text;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) =>
+      prism.ListFooter(text: text, last: last || StarChartScope.of(context));
 }
 
 StarFrameDecoration _groupFrameOf(BuildContext context) => StarFrameDecoration(

@@ -1710,5 +1710,11 @@
   "certificate": "证书",
   "mitmNoCertificateTip": "解密 HTTPS 需要 Panorama Secure Access 在本机生成的根证书。",
   "generate": "生成",
-  "mitmTrustNotGenerated": "未生成"
+  "mitmTrustNotGenerated": "未生成",
+  "groupTypeSelector": "手动选择",
+  "groupTypeUrlTest": "自动选择",
+  "groupTypeFallback": "故障转移",
+  "groupTypeLoadBalance": "负载均衡",
+  "groupTypeRelay": "链式代理",
+  "groupTypeSmart": "智能选择"
 }
