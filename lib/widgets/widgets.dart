@@ -14,6 +14,7 @@ export 'record_label_line.dart';
 export 'record_minute_list.dart';
 export 'record_table.dart';
 export 'staggered_notifier.dart';
+export 'status_label.dart';
 export 'subscription_info_view.dart';
 export 'update_card.dart';
 export 'package:fl_clash/ui/ui.dart';

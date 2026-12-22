@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rust_api/rust_api.dart';
+import 'package:native/native.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'application.dart';
@@ -18,6 +18,7 @@ import 'common/common.dart';
 import 'common/legacy_data.dart';
 import 'common/preferences_store.dart';
 import 'common/window.dart';
+import 'manager/held_escape_guard.dart';
 
 void main(List<String> args) {
   runZonedGuarded(
@@ -43,9 +44,9 @@ void main(List<String> args) {
         await FlClashHttpOverrides.trustCoreRoots();
         HttpOverrides.global = FlClashHttpOverrides(container);
         request.attach(container.read);
-        runApp(buildAppRoot(container));
+        runApp(guardedRoot(buildAppRoot(container)));
       } catch (e, s) {
-        runApp(initFailureApp(e, s));
+        runApp(guardedRoot(initFailureApp(e, s)));
         unawaited(window?.showInitFailure(onExit: _exitAfterInitFailure));
       }
     },
@@ -67,6 +68,9 @@ void logFlutterError(FlutterErrorDetails details) {
     );
   });
 }
+
+@visibleForTesting
+Widget guardedRoot(Widget app) => HeldEscapeGuard(child: app);
 
 @visibleForTesting
 Widget buildAppRoot(ProviderContainer container) {

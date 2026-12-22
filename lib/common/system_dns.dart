@@ -235,7 +235,7 @@ final class SystemDnsCoordinator {
   }
 }
 
-final systemDnsCoordinator = system.isMacOS && !safeModeBuild
+final systemDnsCoordinator = system.isMacOS && !developerBuild
     ? SystemDnsCoordinator(
         port: macOS!,
         store: const PreferencesSystemDnsStore(),

@@ -485,7 +485,9 @@ class _WindowHeaderState extends ConsumerState<WindowHeader> {
       backdropOpacity: backdropOpacity,
       onDragStart: desktopWindow.startDragging,
       onDoubleTap: caption.toggleMaximized,
-      title: system.isMacOS ? const Text(appName) : null,
+      title: system.isMacOS
+          ? Text(appTitle(developerBuild: ref.watch(isDeveloperBuildProvider)))
+          : null,
       actions: system.isMacOS
           ? null
           : WindowHeaderActions(

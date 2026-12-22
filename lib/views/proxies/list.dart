@@ -566,7 +566,7 @@ class ListHeader extends ConsumerWidget {
               isExpand: isExpand,
               unfold: unfold,
               isDelayTesting: isDelayTesting,
-              groupType: group.type.name,
+              groupType: group.type.label(context.appLocalizations),
               onScrollToSelected: () => onScrollToSelected(group),
               onDelayTest: () {
                 ref

@@ -10,9 +10,42 @@
   "tools": "Tools",
   "logs": "Logs",
   "resources": "Resources",
+  "usageDay": "Day",
+  "usageWeek": "Week",
+  "usageMonth": "Month",
+  "usageToday": "Today",
+  "usageYesterday": "Yesterday",
+  "usageThisWeek": "This week",
+  "usageLastWeek": "Last week",
+  "usageThisMonth": "This month",
+  "usageLastMonth": "Last month",
+  "usagePrevious": "Previous",
+  "usageNext": "Next",
+  "usageProxy": "Proxy",
+  "usageApps": "Apps",
+  "usageDomains": "Domains",
+  "usageNodes": "Nodes",
+  "usageAllDay": "{period}, all day",
+  "usageProxyShare": "{percent}% proxied",
+  "usageLargestShown": "Only the largest {count} are shown",
+  "usageAllApps": "All apps",
+  "usageAllDomains": "All domains",
+  "usageAllNodes": "All nodes",
+  "usageAppDetail": "App details",
+  "usageDomainDetail": "Domain details",
+  "usageNodeDetail": "Node details",
+  "usageHosts": "Hostnames",
+  "usageShare": "{percent}% of total",
+  "usageOff": "Traffic statistics are off",
+  "usageOffNotice": "New traffic isn't recorded",
+  "usageOffDesc": "Turn on to record usage by app, domain and node. The data stays on this device.",
+  "usageNotRecording": "Not recording",
+  "usageNoTraffic": "No traffic yet",
+  "usageTodayNarrow": "Now",
   "trafficUsage": "Traffic usage",
   "networkSpeed": "Network speed",
   "outboundMode": "Outbound mode",
+  "noProfileDirect": "No profile, all traffic goes direct",
   "serviceStatus": "Service status",
   "serviceRestricted": "Access restricted",
   "serviceAvailable": "Available",
@@ -50,6 +83,7 @@
   "runtimeConfig": "Runtime config",
   "allowLan": "Allow LAN",
   "tun": "TUN",
+  "tailscale": "Tailscale",
   "tunDesc": "TUN works only in administrator mode.",
   "minimizeOnExit": "Minimize on exit",
   "autoLaunch": "Auto launch",
@@ -60,12 +94,18 @@
   "logcatDesc": "Turning off Logcat hides the logs entry.",
   "autoCheckUpdate": "Auto check for updates",
   "betaUpdates": "Join the beta",
+  "updateChannel": "Update channel",
+  "installedVersion": "Installed version",
+  "betaChannelSaveFailed": "The setting could not be saved, so the update channel is unchanged.",
+  "updateChannelStable": "Stable",
+  "updateChannelPre": "Prerelease",
   "checkCertificate": "Verify TLS certificates",
   "checkCertificateDesc": "With TLS verification off, subscriptions and backups are open to man-in-the-middle attacks.",
   "accessControl": "Access control",
   "edit": "Edit",
   "confirm": "Confirm",
   "update": "Update",
+  "updatingProfiles": "Updating profiles",
   "add": "Add",
   "save": "Save",
   "delete": "Delete",
@@ -120,10 +160,12 @@
   "show": "Show",
   "exit": "Exit",
   "systemProxy": "System proxy",
-  "safeMode": "Safe mode",
-  "safeModeAppTitle": "{appName} (Safe mode)",
+  "systemProxyFailed": "Failed to set the system proxy: {reason}",
+  "developerNoSystemChanges": "Does not change system settings",
+  "developerAppTitle": "{appName} Developer",
   "project": "Project",
   "core": "Core",
+  "ui": "UI",
   "tabAnimation": "Tab animation",
   "desc": "A multi-platform proxy client based on the Concord core, simple and easy to use, open-source and ad-free.",
   "startVpn": "Starting VPN…",
@@ -157,6 +199,8 @@
   "externalController": "External controller",
   "externalControllerDesc": "The external controller lets you control the core on port 9090.",
   "externalControllerSecret": "External controller secret",
+  "externalControllerCors": "Allow cross-origin access",
+  "externalControllerCorsDesc": "Web dashboards can connect from other sites.",
   "ipv6Desc": "IPv6 traffic is received only while IPv6 is on.",
   "app": "App",
   "general": "General",
@@ -195,6 +239,126 @@
   "infiniteTime": "Never expires",
   "connections": "Connections",
   "liveConnections": "Live connections",
+  "speed": "Speed",
+  "closeActiveConnections": "Close all active connections",
+  "closeActiveConnectionsTip": "{count, plural, =1{1 active connection will close.} other{{count} active connections will close.}} Apps using them reconnect on their own, though downloads and calls in progress may drop.",
+  "@closeActiveConnectionsTip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionsAll": "All",
+  "connectionsActive": "Active",
+  "connectionsFailed": "Failed",
+  "connectionsDecrypted": "Decrypted",
+  "connectionRuleGlobal": "Global mode",
+  "connectionRuleNone": "No rule",
+  "failureRefused": "Refused",
+  "failureUnreachable": "Unreachable",
+  "failureDns": "DNS failed",
+  "dnsNoSuchDomain": "No such domain",
+  "dnsServerFailure": "The upstream failed",
+  "dnsRefused": "Refused by the upstream",
+  "dnsTimedOut": "Query timed out",
+  "dnsBlockedByRule": "Blocked by a rule",
+  "failureHandshake": "Handshake failed",
+  "failureOther": "Other error",
+  "connectionClosed": "Closed",
+  "timeline": "Timeline",
+  "connectionInfo": "Info",
+  "decryption": "Decryption",
+  "connectionRuleIndex": "#{number}",
+  "handshake": "Handshake",
+  "now": "Now",
+  "mitmCertificateRefused": "Certificate refused",
+  "connectionEndLocal": "Closed locally",
+  "connectionEndRemote": "Closed by the remote",
+  "connectionEndFinished": "Finished",
+  "connectionEndReset": "Reset",
+  "connectionEndCore": "Closed by the Core",
+  "fakeIpMapping": "fake-ip mapping",
+  "dnsFromHosts": "From hosts",
+  "condition": "Condition",
+  "addCondition": "Add condition",
+  "conditionField": "Field",
+  "conditionContains": "Contains",
+  "conditionEquals": "Equals",
+  "conditionTip": "Conditions on one field match any of them, on different fields all. Search takes the same form, as in host:github.com -app:chrome.",
+  "conditionNotContains": "Excludes",
+  "conditionNotEquals": "Not equal",
+  "editCondition": "Edit condition",
+  "conditionValuesIn": "{field} in the list",
+  "@conditionValuesIn": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "conditionShows": "Connections shown: {count}",
+  "@conditionShows": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "conditionRows": "Any in a row, every row",
+  "clearAll": "Clear all",
+  "conditionOr": "or",
+  "selectConnection": "Select a connection",
+  "selectConnectionHint": "Its timeline, HTTP requests and connection details appear here",
+  "selectDnsQuery": "Select a query",
+  "selectDnsQueryHint": "Its answers, upstream and related connections appear here",
+  "relatedConnections": "Related connections",
+  "upstream": "Upstream",
+  "dnsQueryFields": "Query",
+  "dnsQueryAskedBy": "Asked by {initiator}",
+  "@dnsQueryAskedBy": {
+    "placeholders": {
+      "initiator": {
+        "type": "String"
+      }
+    }
+  },
+  "dnsConditionTip": "Conditions on one field match any of them, on different fields all.",
+  "dnsConditionValuesIn": "{field} in the list",
+  "@dnsConditionValuesIn": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "dnsConditionShows": "Queries shown: {count}",
+  "@dnsConditionShows": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionPath": "Path",
+  "processPath": "Process path",
+  "proxyNode": "Node",
+  "closingTime": "Closed at",
+  "processUid": "UID {uid}",
+  "@processUid": {
+    "placeholders": {
+      "uid": {
+        "type": "int"
+      }
+    }
+  },
+  "onlyThisApp": "Only this app",
+  "onlyThisDomain": "Only this domain",
+  "hideThisHost": "Hide this host",
+  "copySummary": "Copy summary",
+  "copyDomain": "Copy domain",
+  "copyAnswers": "Copy answers",
+  "viewHttp": "View HTTP",
   "inbound": "Inbound",
   "intranetIP": "Intranet IP",
   "view": "View",
@@ -227,6 +391,8 @@
   "pureBlackMode": "Pure black mode",
   "sidebar": "Sidebar",
   "backgroundBlur": "Background blur",
+  "listIcons": "List icons",
+  "filledIcons": "Filled icons",
   "liquidGlass": "Liquid Glass",
   "keepAliveIntervalDesc": "TCP keep-alive interval",
   "entries": " entries",
@@ -370,7 +536,10 @@
   "hideTimeoutProxies": "Hide timed-out proxies",
   "network": "Network",
   "bypassDomain": "Bypass domains",
+  "pacMode": "PAC mode",
+  "pacScript": "PAC script",
   "bypassDomainDesc": "Bypass domains apply only while the system proxy is on.",
+  "bypassLocalWindowsOnly": "Windows only: host names without a dot",
   "resetTip": "Are you sure you want to reset?",
   "icon": "Icon",
   "noData": "No data",
@@ -469,12 +638,16 @@
   "redo": "Redo",
   "lineWrap": "Word wrap",
   "none": "None",
-  "advancedConfig": "Advanced configuration",
   "addRule": "Add rule",
   "content": "Content",
   "ruleTarget": "Rule target",
   "matchTarget": "MATCH-TARGET",
   "followProfile": "Follow profile",
+  "exitDefault": "Default",
+  "customExit": "Custom exit",
+  "existingExits": "Existing exits",
+  "inputExitName": "Enter the exit name",
+  "scriptFailed": "The script failed",
   "noResolve": "Don't resolve IP",
   "saveChanges": "Save the changes?",
   "applyNow": "Apply now",
@@ -528,16 +701,41 @@
   "invalidLinkTip": "Not a subscription link or a proxy share link",
   "numberTip": "{label} must be a number",
   "numberRangeTip": "{label} must be between {min} and {max}",
+  "@numberRangeTip": {
+    "placeholders": {
+      "label": {},
+      "min": {},
+      "max": {}
+    }
+  },
   "interval": "Interval",
   "existsTip": "{label} already exists",
   "maxLengthTip": "{label} must be at most {max} characters",
   "invalidCharactersTip": "{label} contains characters that are not allowed",
+  "@maxLengthTip": {
+    "placeholders": {
+      "label": {},
+      "max": {}
+    }
+  },
   "singleImport": "Single import",
   "batchImport": "Batch import",
   "batchUrlInputTip": "One URL per line",
   "batchLinkInputTip": "One link per line",
   "batchPreviewTip": "{count} to add, {skipped} skipped as existing",
+  "@batchPreviewTip": {
+    "placeholders": {
+      "count": {},
+      "skipped": {}
+    }
+  },
   "lineIssueTip": "Line {line}: {message}",
+  "@lineIssueTip": {
+    "placeholders": {
+      "line": {},
+      "message": {}
+    }
+  },
   "singleValueTip": "{label} must be a single item",
   "deleteTip": "Are you sure you want to delete this {label}?",
   "deleteMultipTip": "Are you sure you want to delete the selected {label}?",
@@ -600,6 +798,7 @@
   "loading": "Loading…",
   "yearsAgo": "{count, plural, =1{1 year ago} other{{count} years ago}}",
   "monthsAgo": "{count, plural, =1{1 month ago} other{{count} months ago}}",
+  "weeksAgo": "{count, plural, =1{1 week ago} other{{count} weeks ago}}",
   "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
   "hoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
   "minutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
@@ -617,7 +816,6 @@
   "speedStatistics": "Speed statistics",
   "resetPageChangesTip": "This page has changes. Are you sure you want to reset?",
   "customProfile": "Custom",
-  "customResources": "Custom",
   "unknownNetworkError": "Unknown network error",
   "backupFromNewerVersion": "This backup comes from a newer version of the app. Update the app before restoring it",
   "networkTimeoutError": "The request timed out. Check your network or proxy, then try again",
@@ -633,6 +831,8 @@
   "networkBadResponseError": "The server rejected the request (HTTP {code})",
   "networkRequestFailed": "Network request failed: {detail}",
   "invalidBackupFile": "Invalid backup file",
+  "backupTooManyFiles": "Backup exceeds the limit of {count} files",
+  "backupTooLarge": "Backup exceeds the {size} MB uncompressed size limit",
   "pruneCache": "Prune cache",
   "backupAndRestore": "Backup and restore",
   "restore": "Restore",
@@ -641,6 +841,7 @@
   "restoreAllData": "Restore all data",
   "addProfile": "Add profile",
   "delayTest": "Delay test",
+  "testingDelay": "Testing latency",
   "proxyGroupEmpty": "Proxy group is empty",
   "confirmExitWindow": "Are you sure you want to exit the current window?",
   "optional": "Optional",
@@ -652,6 +853,7 @@
   "tolerance": "Tolerance",
   "inputProxyGroupName": "Enter the proxy group name",
   "helperCorruptTip": "Helper service unavailable; TUN mode cannot be enabled. Reinstall Panorama Secure Access to restore it.",
+  "helperInsecureDirTip": "The folder the Helper is copied to (Panorama Secure AccessHelperService under Program Files) can be modified by other accounts, so the Helper service cannot be registered. Check that folder's permissions and try again.",
   "tunAuthorizationFailed": "TUN could not be authorized, so it is not used in this run.",
   "sudoPasswordTitle": "Enter your password for sudo",
   "coreBlockedByPolicyTip": "Windows refused to run panorama-secure-access-core.exe (error {code}). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow Panorama Secure Access in that policy or turn it off, then try again.",
@@ -728,6 +930,11 @@
   "invalidNetworkContent": "Only tcp or udp is supported",
   "invalidRangeContent": "Enter numbers or ranges such as 80 or 8000-9000, separated by /",
   "invalidDscpContent": "A DSCP mark cannot exceed 63",
+  "vpnAddress": "{family} CIDR",
+  "invalidVpnAddress": "Enter a valid {family} address and prefix.",
+  "vpnAddressHint": "Keep custom addresses outside the fake-ip range.",
+  "vpnAddressSpace4": "IP and DNS (+1) need two usable hosts.",
+  "vpnAddressSpace6": "DNS (+1) falls outside this subnet.",
   "invalidCidrContent": "Enter an IP range in CIDR form such as 192.168.0.0/16",
   "invalidPortRangeContent": "Enter a port or a range such as 443 or 8000-9000",
   "invalidHostContent": "Enter a domain or an IP address",
@@ -758,8 +965,26 @@
   "geoUpdated": "{name} updated",
   "secondsCount": "{count, plural, =1{1 second} other{{count} seconds}}",
   "proxiesCount": "{count, plural, =1{1 proxy} other{{label} proxies}}",
+  "@proxiesCount": {
+    "placeholders": {
+      "count": {},
+      "label": {}
+    }
+  },
   "rulesCount": "{count, plural, =1{1 rule} other{{label} rules}}",
+  "@rulesCount": {
+    "placeholders": {
+      "count": {},
+      "label": {}
+    }
+  },
   "proxyGroupsCount": "{count, plural, =1{1 proxy group} other{{label} proxy groups}}",
+  "@proxyGroupsCount": {
+    "placeholders": {
+      "count": {},
+      "label": {}
+    }
+  },
   "changelogBreaking": "Breaking changes",
   "changelogFeatures": "New features",
   "changelogFixes": "Bug fixes",
@@ -777,12 +1002,19 @@
   "pickFromAlbum": "Choose from album",
   "closeConnections": "Close connections",
   "scrollToSelected": "Scroll to selected",
+  "viewAllInApp": "View all in app ({count} total)",
   "showMore": "Expand",
   "showLess": "Collapse",
   "previousMatch": "Previous match",
   "nextMatch": "Next match",
   "clearSearch": "Clear search",
   "noSearchResults": "No matching results",
+  "noActiveConnections": "No active connections",
+  "noFailedConnections": "No failed connections",
+  "noFailedDnsQueries": "No failed DNS queries",
+  "noCachedDnsQueries": "No DNS queries answered from cache",
+  "noFailedHttpRequests": "No failed HTTP requests",
+  "noRewrittenHttpRequests": "No rewritten HTTP requests",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
   "authorize": "Authorize",
@@ -811,6 +1043,18 @@
   "ipSourceNoType": "No type",
   "ipSourceRateLimited": "Rate limited",
   "ipSourceIpMismatch": "Different outbound IP",
+  "ipScore": "Purity",
+  "ipScoreBreakdown": "Score breakdown",
+  "ipScoreClear": "None",
+  "ipScoreHits": "{hits}/{total} sources",
+  "@ipScoreHits": {
+    "placeholders": {
+      "hits": {},
+      "total": {}
+    }
+  },
+  "ipScoreUnavailable": "No score",
+  "ipScoreNoDeductions": "Nothing deducted",
   "hideIp": "Hide IP",
   "editorUnavailable": "Editor unavailable",
   "replace": "Replace",
@@ -837,6 +1081,12 @@
   "shareLinksInvalid": "No proxy could be read from the links",
   "shareLinkUnreadable": "No proxy could be read from {link}",
   "proxiesProfileLabel": "{name} and others ({count} proxies)",
+  "@proxiesProfileLabel": {
+    "placeholders": {
+      "name": {},
+      "count": {}
+    }
+  },
   "singleShareLinkOnly": "Enter one link here; edit several from the quick edit of the list",
   "username": "Username",
   "emptyFallback": "Empty fallback",
@@ -855,14 +1105,45 @@
   "customIssueGroupLoop": "Proxy groups reference each other in a loop: {path}",
   "customIssueInvalidEmptyFallback": "The empty fallback must be a proxy, but {name} does not exist or is a proxy group",
   "customIssueInvalidFilter": "{name} is not a valid regex: {message}",
+  "@customIssueInvalidFilter": {
+    "placeholders": {
+      "name": {},
+      "message": {}
+    }
+  },
   "customIssueMissingDialer": "The dialer proxy {name} does not exist",
   "customIssueDialerLoop": "{proxy} dials through {target}, which leads back to {proxy}, so the dial loops",
+  "@customIssueDialerLoop": {
+    "placeholders": {
+      "proxy": {},
+      "target": {}
+    }
+  },
   "dialerProxyLoopStopped": "Dialing through {name} leads back to the proxy that uses it, so the connection was stopped",
+  "scriptNotification": "Script {script}\n{text}",
+  "@scriptNotification": {
+    "placeholders": {
+      "script": {},
+      "text": {}
+    }
+  },
   "customIssuesSummary": "{count} items have problems, and applying this profile may fail",
   "providerInUse": "{label} is still used by {profiles}, which will not work properly once it is deleted. Are you sure you want to delete it?",
+  "@providerInUse": {
+    "placeholders": {
+      "label": {},
+      "profiles": {}
+    }
+  },
   "proxyGroupInUse": "{label} is still named by rules, proxy groups, dialer proxies, DNS or NTP in this profile, which stop working once it is deleted. Are you sure you want to delete it?",
   "proxiesRemovedTip": "These proxies will be deleted: {removed}. A line whose name changed counts as a new proxy, and custom profiles naming the deleted ones will flag them as missing. Apply anyway?",
   "proxiesReplacedTip": "These proxies will be deleted: {removed}. These will be added: {added}. A line whose name changed counts as a new proxy, and custom profiles naming the deleted ones will flag them as missing. Apply anyway?",
+  "@proxiesReplacedTip": {
+    "placeholders": {
+      "removed": {},
+      "added": {}
+    }
+  },
   "fontSize": "Size",
   "large": "Large",
   "extraLarge": "Extra large",
@@ -921,6 +1202,12 @@
   "ipVersion": "IP version",
   "addFilters": "Add filters",
   "failedItem": "{label}: {message}",
+  "@failedItem": {
+    "placeholders": {
+      "label": {},
+      "message": {}
+    }
+  },
   "failedCount": "{count} items failed. Tap to view",
   "importConfigInvalid": "This file is not a config that can be imported",
   "importConfigReplaceTip": "Importing replaces the proxy groups, rules and settings this profile has now",
@@ -1050,8 +1337,15 @@
   "groupCount": "{count, plural, =1{1 group} other{{count} groups}}",
   "proxyGroupsAfterStart": "Groups show up here once the core starts",
   "usedShort": "used",
+  "proxyGroupsShort": "Groups",
   "profileUpdatedAt": "Updated {time}",
   "profileExpiresIn": "Expires {date}, {days, plural, =1{1 day} other{{days} days}} left",
+  "@profileExpiresIn": {
+    "placeholders": {
+      "date": {},
+      "days": {}
+    }
+  },
   "profileDaysLeft": "{days, plural, =1{1 day left} other{{days} days left}}",
   "target": "Target",
   "outboundExit": "Exit",
@@ -1065,6 +1359,13 @@
   "memoryInfoDesc": "Memory the app and the core use",
   "done": "Done",
   "dashboardAddableSection": "Available to add",
+  "statusCardSettings": "Status card settings",
+  "statusExitAddress": "Exit IP check",
+  "statusExitAddressDesc": "When off, the card shows the run time, profile and outbound mode",
+  "statusStyleClassic": "Classic",
+  "statusStyleBloom": "Bloom",
+  "dashboardReplaceCard": "Replace {name}",
+  "customImportSkipped": "Skipped {count, plural, =1{1 setting} other{{count} settings}} the editor does not support",
   "autoInclude": "Auto-include",
   "allReferencedProxies": "All referenced proxies",
   "allReferencedProxyProviders": "All referenced proxy providers",
@@ -1072,11 +1373,6 @@
   "installNow": "Install now",
   "updateDownloading": "Downloading update",
   "updateVerifying": "Verifying download",
-  "updateReady": "Ready to install",
-  "updateFailed": "Update failed",
-  "updateWhatsNew": "What's new",
-  "updateRetryHint": "Check your network and try again.",
-  "updateLater": "Later",
   "clearDnsCache": "Clear DNS cache",
   "dnsCacheCleared": "DNS cache cleared",
   "clearDnsCacheFailed": "Failed to clear DNS cache",
@@ -1100,9 +1396,6 @@
   "betaLeaveConfirmDesc": "You will stop receiving beta updates. The installed beta is not removed or downgraded: you keep it until a stable release of the same or a newer version ships, then the app returns to stable.",
   "betaLeaveConfirm": "Leave",
   "betaStay": "Keep the beta",
-  "updateChannel": "Update channel",
-  "installedVersion": "Installed version",
-  "betaChannelSaveFailed": "The setting could not be saved, so the update channel is unchanged.",
   "mitm": "MITM",
   "httpsDecryption": "HTTPS decryption",
   "httpCapture": "HTTP capture",
@@ -1116,14 +1409,36 @@
       "body": {}
     }
   },
+  "httpCaptureMemoryOnly": "Kept in memory only",
   "httpRequests": "HTTP requests",
+  "httpRequestCount": "{count, plural, =1{1 HTTP request} other{{count} HTTP requests}}",
+  "@httpRequestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "latestHttpRequest": "Latest {request}",
+  "@latestHttpRequest": {
+    "placeholders": {
+      "request": {
+        "type": "String"
+      }
+    }
+  },
   "httpRequestsMissing": "Requests made before capture was on, or since cleared, are not listed.",
+  "noHttpRequests": "No requests yet",
+  "noHttpRequestsHint": "This connection is decrypted, and the HTTP requests on it will appear here",
   "httpRequestCleared": "This request is no longer kept",
   "httpCaptureOff": "Capture is off",
   "inProgress": "In progress",
   "method": "Method",
   "originalUrl": "Original URL",
   "timeToFirstByte": "Time to first byte",
+  "httpTiming": "Timing",
+  "httpWaiting": "Waiting",
+  "httpReceiving": "Receiving",
   "requestBody": "Request body",
   "response": "Response",
   "responseBody": "Response body",
@@ -1151,7 +1466,6 @@
   "httpBodyTruncated": "Only the start of this body was recorded.",
   "httpBodyUndecoded": "Could not decode {encoding}, so this is the data as it was sent.",
   "mitmEnableTip": "Panorama Secure Access will be able to read everything sent to the decrypted hosts, cookies and passwords included. Turn this on only for hosts you mean to rewrite.",
-  "certificate": "Certificate",
   "generateCertificate": "Generate certificate",
   "regenerateCertificate": "Regenerate certificate",
   "regenerateCertificateTip": "The new certificate replaces the current one, which Panorama Secure Access takes out of this device's trusted roots where it can. Every other device that trusts the current one has to install the new one.",
@@ -1166,9 +1480,15 @@
   "mitmTrustChecking": "Checking…",
   "trustCertificate": "Trust certificate",
   "mitmCertificateAndroidReadyTip": "Only apps that trust user certificates, mostly browsers, are decrypted.",
+  "mitmAndroidRootDesc": "Without root, only apps that trust user certificates are decrypted.",
   "mitmCertificateLinuxTip": "Flatpak browsers need the exported certificate imported by hand.",
   "mitmCertutilMissing": "Chrome and Firefox keep their own certificate stores, which need certutil: {command}",
   "mitmMissingStores": "Not yet in: {stores}",
+  "httpRequestsReadFailed": "Couldn't read the requests",
+  "requestBodyReadFailed": "Couldn't read the request body",
+  "responseBodyReadFailed": "Couldn't read the response body",
+  "mitmGrpcOverLimit": "Inflates past {size} MB; shown compressed",
+  "mitmUntrustedStores": "Installed but not trusted in: {stores}",
   "mitmSystemStoreFailed": "Adding the certificate to the system's trusted roots failed",
   "mitmRootUntilReboot": "No Magisk, KernelSU or APatch was found to keep the certificate. Install it again after the device restarts.",
   "mitmRootPendingReboot": "The certificate takes effect after the device restarts.",
@@ -1179,6 +1499,13 @@
   "mitmRemoveOldCertificateTip": "Remove the old certificate, {name}, in Settings under Security › Encryption & credentials › Trusted credentials › User, then install the new one.",
   "mitmOldCertificateLeftTip": "The old certificate, {name}, could not be removed. Remove it from the trusted roots yourself.",
   "mitmOldSystemCertificateLeftTip": "The old certificate, {name}, is still among the system's trusted CAs. Allow Panorama Secure Access root access in your root manager and regenerate, or remove the Panorama Secure Access MITM CA module there and restart.",
+  "removeCertificate": "Remove certificate",
+  "removeCertificateSuccess": "Certificate removed",
+  "mitmSystemStoreRemoveFailed": "Removing the certificate from the system's trusted roots failed",
+  "mitmRemoveInSettings": "Remove in Settings",
+  "mitmRemoveUserCertificateTip": "Android doesn't let apps remove user certificates. Remove {name} in Settings under Security › Encryption & credentials › Trusted credentials › User.",
+  "mitmCannotRemove": "Can't remove",
+  "mitmRemoveSystemCertificateTip": "The Panorama Secure Access MITM CA root module added the certificate to the system. Allow Panorama Secure Access root access in your root manager and try again, or remove the module there and restart.",
   "mitmDecryptHost": "Decrypt this host",
   "mitmDecryptHostTip": "Add {host} to the hostname list? Panorama Secure Access can then read what is sent to it, cookies and passwords included.",
   "mitmClientRefusedCertificate": "The client refused the certificate. Install the CA, or exclude this host if the app pins its certificate.",
@@ -1189,6 +1516,9 @@
   "bodyRewrite": "Body rewrite",
   "mapLocal": "Map local",
   "mitmHostnameDesc": "A leading - excludes a host, and the first match decides.",
+  "requestBodyMock": "Request body mock",
+  "clientSourceAddress": "Client addresses",
+  "skipVerifyHostname": "Hosts without certificate checks",
   "mitmModules": "Modules",
   "mitmModule": "Module",
   "mitmModuleInvalid": "This is not a Surge module, a Loon plugin, a Quantumult X snippet or a Stash override",
@@ -1196,17 +1526,63 @@
   "mitmRoutingRules": "Routing rules",
   "mitmIgnoredLines": "Ignored lines",
   "mitmModuleRulesDesc": "Routing rules go in front of the profile’s own.",
+  "mitmRequestRulesDesc": "URL-REGEX and USER-AGENT rules run as URL rewrites, on HTTPS only for listed hosts.",
+  "mitmActionModule": "From {module}",
   "mitmModuleSystemTip": "Written for {system}; some lines may not match apps on this device.",
+  "mitmModuleRequirementTip": "The module requires {requirement}, which this device does not meet; it may not work as intended.",
+  "mitmExitProfileNote": "This setting applies only to “{name}”. Each profile has its own setting.",
+  "mitmModuleRiskTitle": "Turn on this module?",
+  "mitmNetworkRisk": "While on, it overrides these network settings.",
+  "mitmSkipVerifyRisk": "Turning it on stops checking the certificates of these hosts' servers, so a server posing as one of them goes unnoticed: {hosts}",
+  "mitmClientSourceRisk": "It decrypts only for these clients: {addresses}. With TUN on, this device's apps reach Panorama Secure Access from the TUN's address, so they may be left out.",
+  "mitmClientSourceTunTip": "With TUN on, include its address to decrypt this device’s apps.",
+  "mitmNetworkChanges": "Network settings",
+  "mitmChangeReplace": "Replaced with {values}",
+  "mitmChangeInsert": "Adds {values} first",
+  "mitmChangeAppend": "Adds {values}",
+  "mitmChangeOverridesYours": "Goes over your setting",
+  "mitmChangeReplacedBy": "Overridden by the module {module}",
   "mitmSkipSection": "The [{section}] section is not supported",
   "mitmSkipSetting": "This setting is not supported",
   "mitmSkipScriptType": "This script type is not supported",
   "mitmSkipRule": "This rule type is not supported",
+  "mitmSkipFinalRule": "Module rules go first, so a final rule would hide every rule after it",
+  "mitmSkipDeviceRule": "This rule needs device or network details Panorama Secure Access cannot read",
+  "mitmSkipRequirement": "This line’s requirement is not met on this device",
+  "mitmSkipManagedCa": "Panorama Secure Access manages the CA certificate; a module cannot change it",
+  "mitmSkipProxies": "A module cannot change proxies or proxy groups",
+  "mitmSkipAppOnly": "A feature of the app this was written for that Panorama Secure Access does not have",
+  "mitmSkipReflect": "Panorama Secure Access cannot send packets back to their sender",
+  "mitmSkipSkipVerifyAll": "Certificate checks are not turned off for every host",
+  "mitmSkipRelativeData": "The file this line names is not attached; use a URL or attach it",
+  "mitmSkipUnreadable": "This line cannot be read",
+  "mitmSkipNoSection": "This line is outside any section",
+  "mitmSkipRequirementUnreadable": "This line’s requirement cannot be read",
   "mitmSkipPolicy": "Only the DIRECT and REJECT policies are supported",
   "mitmSkipJq": "jq rewrites are not supported",
   "mitmSkipJsonBody": "JSON body rewrites are not supported",
   "mitmSkipRawHeader": "Rewriting all headers as one text is not supported",
-  "mitmSkipRelativeData": "The file this line names is not attached; use a URL or attach it",
-  "mitmSkipUnreadable": "This line cannot be read",
+  "mitmSkipNestedRuleSet": "A rule set cannot include another rule set",
+  "mitmSkipCondition": "This condition cannot be tested",
+  "mitmSkipRuntimeValue": "This line needs a value only the request at hand has",
+  "mitmResources": "Remote files",
+  "mitmResourceOk": "Downloaded",
+  "mitmResourceFetching": "Downloading",
+  "mitmResourceMissing": "Not downloaded yet",
+  "mitmFetchDns": "Download failed: the host name could not be resolved",
+  "mitmFetchTls": "Download failed: the secure connection could not be set up",
+  "mitmFetchTimeout": "Download failed: the server took too long",
+  "mitmFetchConnection": "Download failed: the connection was lost",
+  "mitmFetchOther": "Download failed",
+  "mitmResourcesFetch": "Download again",
+  "mitmFetchHttp": "Download failed: the server answered {status}",
+  "@mitmFetchHttp": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
   "mitmAddLocalFile": "Add a local file",
   "mitmNewModule": "New module",
   "mitmAttachments": "Attachments",
@@ -1215,24 +1591,55 @@
   "mitmSkipDisabled": "Turned off by an argument",
   "mitmSkipEvent": "This event is not supported",
   "mitmRunScript": "Run now",
+  "mitmScriptCron": "Scheduled",
+  "mitmScriptEvent": "Event",
+  "mitmScriptGeneric": "Generic",
+  "mitmScriptDns": "DNS",
+  "mitmExcluded": "Excluded",
   "mitmScriptNoOutput": "The script finished without output",
   "mitmScriptRiskTitle": "Run this module's scripts?",
+  "mitmModulesTurnedOff": "Modules turned off",
+  "mitmModuleTurnedOffDesc": "An update to {name} brought scripts or network changes you have not agreed to",
+  "mitmModulesTurnedOffDesc": "{count, plural, other{{count} modules got updates with scripts or network changes you have not agreed to}}",
   "mitmScriptRisk": "Its scripts read and change the traffic of the hosts they match, cookies and tokens included, and can send requests of their own. Turn it on only if you trust where it comes from.",
   "mitmModuleScriptsChanged": "{name} changed its scripts and was turned off",
+  "mitmModuleUnreadableRisk": "The module file could not be read, so what it changes is unknown. Turn it on only if you trust where it comes from.",
+  "mitmModuleHostsUnread": "Couldn't read this module's hosts",
+  "mitmModuleReadFailed": "Couldn't read: {error}",
+  "mitmModuleFileMissing": "Module file not found",
   "skipServerCertVerify": "Skip server certificate verification",
   "blockQuic": "Block QUIC",
   "http2": "HTTP/2",
   "decryptUntrusted": "Decrypt without local trust",
   "invalidOfCount": "{invalid} of {total} invalid",
+  "@invalidOfCount": {
+    "placeholders": {
+      "invalid": {},
+      "total": {}
+    }
+  },
   "downloadingUpdate": "Downloading update",
+  "updateFailed": "Update failed",
+  "updateWhatsNew": "What's new",
+  "updateRetryHint": "Check your network and try again.",
+  "updateLater": "Later",
   "updateDownloadTest": "Update download test",
+  "liveStatusTest": "Live status cards test",
   "updateDownloadStarted": "Downloading the update. Follow its progress on the dashboard.",
+  "updateReady": "Ready to install",
   "updateReadyTip": "The update has downloaded. Tap to install it.",
   "stopUpdateDownloadTip": "Stop downloading the update?",
+  "forceRestartCoreAsk": "Force restart the core?",
+  "forceRestartCoreAskDesc": "Connections in progress will drop",
+  "stopUpdateDownloadDesc": "What has downloaded is deleted",
+  "stopDownload": "Stop",
   "updateInstallFailed": "The update could not be installed. You can download it from the release page instead.",
+  "updateInstallPermissionRequired": "Permission needed",
+  "updateInstallPermissionDesc": "Panorama Secure Access is not allowed to install apps yet, so Android would block this update. Turn on \"Install unknown apps\" for Panorama Secure Access in system settings, then come back and install the update.",
   "updateNotVerified": "The downloaded update could not be verified.",
   "updateRestartTip": "Panorama Secure Access closes to install the update and opens again when it is done.",
   "updateDownloadFailed": "The update could not be downloaded.",
+  "updateFileMissing": "The update file is not in the release. Download it from the release page.",
   "defaultNameserverDesc": "Resolves the hostnames of the other DNS servers. Use IP addresses only.",
   "nameserverDesc": "The default DNS servers, such as 223.5.5.5, tls://1.1.1.1 or https://dns.google/dns-query.",
   "fallbackDesc": "Used instead of Nameserver when the fallback filter treats its answer as polluted.",
@@ -1320,10 +1727,13 @@
   "uninstallFailed": "The app was not removed, so nothing was deleted.",
   "keep": "Keep",
   "starChart": "Star chart",
-  "coreStarting": "Starting…",
-  "coreStopping": "Stopping…",
-  "startFailedRetry": "Start failed. Tap to retry",
-  "classicLook": "Classic",
+  "liveStatus": "Live status",
+  "coreDisconnected": "Core disconnected",
+  "serviceStillRunning": "The service is still running. Reconnect to the core to manage it.",
+  "coreStopped": "Core stopped",
+  "coreStoppedDesc": "The app lost its connection to the core",
+  "coreStoppedWithReason": "The app lost its connection to the core: {reason}",
+  "coreUnavailableTip": "The core is not running. Try again once it has started.",
   "mixedPortReset": "The mixed port cannot be {value}, so it was set back to {port}",
   "@mixedPortReset": {
     "placeholders": {
@@ -1331,107 +1741,23 @@
       "port": {}
     }
   },
-  "vpnPermissionNotGranted": "VPN permission was not granted, so the VPN did not start. An always-on VPN set for another app also blocks it.",
-  "vpnServiceStartFailed": "The VPN service could not start.",
-  "coreDisconnected": "Core disconnected",
-  "serviceStillRunning": "The service is still running. Reconnect to the core to manage it.",
-  "usageDay": "Day",
-  "usageWeek": "Week",
-  "usageMonth": "Month",
-  "usageToday": "Today",
-  "usageYesterday": "Yesterday",
-  "usageThisWeek": "This week",
-  "usageLastWeek": "Last week",
-  "usageThisMonth": "This month",
-  "usageLastMonth": "Last month",
-  "usagePrevious": "Previous",
-  "usageNext": "Next",
-  "usageProxy": "Proxy",
-  "usageApps": "Apps",
-  "usageDomains": "Domains",
-  "usageNodes": "Nodes",
-  "usageAllDay": "{period}, all day",
-  "usageProxyShare": "{percent}% proxied",
-  "usageLargestShown": "Only the largest {count} are shown",
-  "usageAllApps": "All apps",
-  "usageAllDomains": "All domains",
-  "usageAllNodes": "All nodes",
-  "usageAppDetail": "App details",
-  "usageDomainDetail": "Domain details",
-  "usageNodeDetail": "Node details",
-  "usageHosts": "Hostnames",
-  "usageShare": "{percent}% of total",
-  "usageOff": "Traffic statistics are off",
-  "usageOffNotice": "New traffic isn't recorded",
-  "usageOffDesc": "Turn on to record usage by app, domain and node. The data stays on this device.",
-  "usageNotRecording": "Not recording",
-  "usageNoTraffic": "No traffic yet",
-  "usageTodayNarrow": "Now",
-  "noProfileDirect": "No profile, all traffic goes direct",
-  "tailscale": "Tailscale",
-  "ui": "UI",
-  "externalControllerCors": "Allow cross-origin access",
-  "externalControllerCorsDesc": "Web dashboards can connect from other sites.",
-  "listIcons": "List icons",
-  "filledIcons": "Filled icons",
-  "weeksAgo": "{count, plural, =1{1 week ago} other{{count} weeks ago}}",
-  "backupTooManyFiles": "Backup exceeds the limit of {count} files",
-  "backupTooLarge": "Backup exceeds the {size} MB uncompressed size limit",
-  "helperInsecureDirTip": "The folder the Helper is copied to (Panorama Secure AccessHelperService under Program Files) can be modified by other accounts, so the Helper service cannot be registered. Check that folder's permissions and try again.",
-  "viewAllInApp": "View all in app ({count} total)",
-  "ipScore": "Purity",
-  "ipScoreBreakdown": "Score breakdown",
-  "ipScoreClear": "None",
-  "ipScoreHits": "{hits}/{total} sources",
-  "@ipScoreHits": {
+  "restartCore": "Restart core",
+  "installUpdate": "Install update",
+  "liveStatusPosition": "{index} of {count}",
+  "@liveStatusPosition": {
     "placeholders": {
-      "hits": {},
-      "total": {}
+      "index": {},
+      "count": {}
     }
   },
-  "ipScoreUnavailable": "No score",
-  "ipScoreNoDeductions": "Nothing deducted",
-  "scriptNotification": "Script {script}\n{text}",
-  "@scriptNotification": {
-    "placeholders": {
-      "script": {},
-      "text": {}
-    }
-  },
-  "statusCardSettings": "Status card settings",
-  "statusExitAddress": "Exit IP check",
-  "statusExitAddressDesc": "When off, the card shows the run time, profile and outbound mode",
-  "statusStyleClassic": "Classic",
-  "statusStyleBloom": "Bloom",
-  "dashboardReplaceCard": "Replace {name}",
-  "customImportSkipped": "Skipped {count, plural, =1{1 setting} other{{count} settings}} the editor does not support",
-  "mitmActionModule": "From {module}",
-  "mitmSkipNoSection": "This line is outside any section",
-  "mitmSkipRequirementUnreadable": "This line’s requirement cannot be read",
-  "mitmSkipNestedRuleSet": "A rule set cannot include another rule set",
-  "mitmSkipCondition": "This condition cannot be tested",
-  "mitmSkipRuntimeValue": "This line needs a value only the request at hand has",
-  "mitmResources": "Remote files",
-  "mitmResourceOk": "Downloaded",
-  "mitmResourceFetching": "Downloading",
-  "mitmResourceMissing": "Not downloaded yet",
-  "mitmFetchDns": "Download failed: the host name could not be resolved",
-  "mitmFetchTls": "Download failed: the secure connection could not be set up",
-  "mitmFetchTimeout": "Download failed: the server took too long",
-  "mitmFetchConnection": "Download failed: the connection was lost",
-  "mitmFetchOther": "Download failed",
-  "mitmResourcesFetch": "Download again",
-  "mitmFetchHttp": "Download failed: the server answered {status}",
-  "@mitmFetchHttp": {
-    "placeholders": {
-      "status": {
-        "type": "int"
-      }
-    }
-  },
-  "mitmScriptDns": "DNS",
-  "mitmModuleHostsUnread": "Couldn't read this module's hosts",
-  "coreUnavailableTip": "The core is not running. Try again once it has started.",
+  "coreStarting": "Starting…",
+  "coreStopping": "Stopping…",
+  "startFailedRetry": "Start failed. Tap to retry",
+  "classicLook": "Classic",
+  "coreStartingDesc": "Connecting to the core",
+  "coreRunning": "Core running",
+  "coreRunningDesc": "The app is connected to the core",
+  "forceRestartCore": "Force restart",
   "configWarnings": "Config warnings",
   "configWarningsCount": "{count, plural, =1{1 warning from loading the config} other{{count} warnings from loading the config}}",
   "configWarningNodes": "{count, plural, =1{1 node} other{{count} nodes}}",
@@ -1444,7 +1770,71 @@
   "faultAddressNotAvailable": "The address is not available on this device.",
   "faultPermissionDenied": "Permission denied.",
   "tunStartFailed": "TUN could not start and will not be tried again in this run.",
-  "meshNetworks": "Mesh network",
+  "vpnPermissionNotGranted": "VPN permission was not granted, so the VPN did not start. An always-on VPN set for another app also blocks it.",
+  "vpnServiceStartFailed": "The VPN service could not start.",
+  "requestPath": "Path",
+  "statusCode": "Status code",
+  "contentKind": "Type",
+  "httpRewritten": "Rewritten",
+  "httpAnswerReject": "Rejected",
+  "httpAnswerRedirect": "Redirected",
+  "httpAnswerScript": "Script response",
+  "httpBodyText": "Text",
+  "httpBodyImage": "Image",
+  "regexReplace": "Regex replace",
+  "owningConnection": "Connection",
+  "selectHttpRequest": "Select a request",
+  "selectHttpRequestHint": "Its request, response and timing appear here",
+  "httpConditionShows": "Requests shown: {count}",
+  "@httpConditionShows": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "httpConditionValuesIn": "{field} in the list",
+  "@httpConditionValuesIn": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "httpConditionTip": "Conditions on one field match any of them, on different fields all.",
+  "localNetworkDeniedTip": "Local network permission denied: using the gvisor stack, LAN is unreachable.",
+  "geodataLoader": "Geo low-memory mode",
+  "ruleSetMixedTip": "The rule set mixes domains and IP ranges, so its type cannot be told",
+  "stackMode": "Stack mode",
+  "memoryCoreHeapInuse": "Heap in use",
+  "memoryCoreHeapIdle": "Heap idle",
+  "memoryCoreStack": "Goroutine stacks",
+  "memoryCoreRuntime": "Runtime overhead",
+  "memoryAppResident": "Resident memory",
+  "memoryAppShared": "App & shared",
+  "memoryEstimateSharedDesc": "The Core runs inside the app process. Its share is estimated from runtime stats, and the rest counts as app and shared memory.",
+  "sourceIp": "Source IP",
+  "restartCoreTip": "Are you sure you want to restart the core?",
+  "forceRestartCoreTip": "Are you sure you want to force restart the core?",
+  "ipQualityLevel": "Level",
+  "ipFlags": "Flags",
+  "ipQualitySource": "Answered by",
+  "congestionControllerDesc": "TCP congestion control works only with the mips stack.",
+  "allowedIps": "Allowed IPs",
+  "ipQualityShort": "Quality",
+  "totalDownload": "Downloaded",
+  "totalUpload": "Uploaded",
+  "editDashboard": "Edit dashboard",
+  "customImportDroppedSubRules": "{count, plural, =1{1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules} other{{label} SUB-RULE rules were dropped, since custom profiles do not support sub-rules}}",
+  "@customImportDroppedSubRules": {
+    "placeholders": {
+      "count": {},
+      "label": {}
+    }
+  },
+  "mitmSkipConditional": "Conditional rewrites are not supported",
+  "mitmSkipNotDownloaded": "Its file has not been downloaded",
+  "batchLineInputTip": "One item per line",
   "enableTailscale": "Enable Tailscale",
   "tailnetProxy": "Upstream proxy",
   "tailnetProxyNote": "Tailscale uses this proxy for its own connections. This setting applies only to “{name}”. Each profile has its own setting.",
@@ -1457,6 +1847,7 @@
   "tailnetLoginFailed": "Sign-in failed",
   "tailnetNewLink": "Get a new link",
   "tailnetStartHint": "Tailscale will connect automatically when the Panorama Secure Access service starts.",
+  "tailnetSuspendedDesc": "Tailscale will connect automatically when Panorama Secure Access is no longer suspended.",
   "tailnetRetryHint": "Retrying checks the Tailscale status again without restarting the connection.",
   "tailnetFailureHint": "Check your network connection and control server address.",
   "tailnetWatchFailed": "Could not read the network status",
@@ -1472,6 +1863,10 @@
   "tailnetSavedExit": "Saved exit node: {name}",
   "tailnetCheckExit": "Check the current exit node before trying again.",
   "tailnetRouting": "Routing",
+  "tailnetInboundPorts": "Inbound ports",
+  "tailnetInboundPortsNote": "Devices on your tailnet can reach these ports of this device through its Tailscale address.",
+  "tailnetInboundPortInvalid": "Enter ports from 1 to 65535, separated by commas.",
+  "tailnetInboundTcpReserved": "TCP port 1 is used by Tailscale.",
   "tailnetOfficial": "Tailscale",
   "tailnetBrowser": "Sign in with a browser",
   "tailnetChange": "Change Tailscale settings?",
@@ -1536,384 +1931,19 @@
   "trustSubscription": "Trust this subscription",
   "trustSubscriptionDesc": "A trusted subscription keeps its inbounds, which may be open to your local network without authentication. Trust only your own config or a source you trust.",
   "ignoredInbounds": "{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}",
-  "updateChannelStable": "Stable",
-  "updateChannelPre": "Prerelease",
-  "speed": "Speed",
-  "closeActiveConnections": "Close all active connections",
-  "closeActiveConnectionsTip": "{count, plural, =1{1 active connection will close.} other{{count} active connections will close.}} Apps using them reconnect on their own, though downloads and calls in progress may drop.",
-  "@closeActiveConnectionsTip": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "connectionsAll": "All",
-  "connectionsActive": "Active",
-  "connectionsFailed": "Failed",
-  "connectionsDecrypted": "Decrypted",
-  "connectionRuleGlobal": "Global mode",
-  "connectionRuleNone": "No rule",
-  "failureRefused": "Refused",
-  "failureUnreachable": "Unreachable",
-  "failureDns": "DNS failed",
-  "dnsNoSuchDomain": "No such domain",
-  "dnsServerFailure": "The upstream failed",
-  "dnsRefused": "Refused by the upstream",
-  "dnsTimedOut": "Query timed out",
-  "dnsBlockedByRule": "Blocked by a rule",
-  "failureHandshake": "Handshake failed",
-  "failureOther": "Other error",
-  "connectionClosed": "Closed",
-  "timeline": "Timeline",
-  "connectionInfo": "Info",
-  "decryption": "Decryption",
-  "connectionRuleIndex": "#{number}",
-  "handshake": "Handshake",
-  "now": "Now",
-  "mitmCertificateRefused": "Certificate refused",
-  "connectionEndLocal": "Closed locally",
-  "connectionEndRemote": "Closed by the remote",
-  "connectionEndFinished": "Finished",
-  "connectionEndReset": "Reset",
-  "connectionEndCore": "Closed by the Core",
-  "fakeIpMapping": "fake-ip mapping",
-  "dnsFromHosts": "From hosts",
-  "condition": "Condition",
-  "addCondition": "Add condition",
-  "conditionField": "Field",
-  "conditionContains": "Contains",
-  "conditionEquals": "Equals",
-  "conditionTip": "Conditions on one field match any of them, on different fields all. Search takes the same form, as in host:github.com -app:chrome.",
-  "conditionNotContains": "Excludes",
-  "conditionNotEquals": "Not equal",
-  "editCondition": "Edit condition",
-  "conditionValuesIn": "{field} in the list",
-  "@conditionValuesIn": {
-    "placeholders": {
-      "field": {
-        "type": "String"
-      }
-    }
-  },
-  "conditionShows": "Connections shown: {count}",
-  "@conditionShows": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "conditionRows": "Any in a row, every row",
-  "clearAll": "Clear all",
-  "conditionOr": "or",
-  "selectConnection": "Select a connection",
-  "selectConnectionHint": "Its timeline, HTTP requests and connection details appear here",
-  "selectDnsQuery": "Select a query",
-  "selectDnsQueryHint": "Its answers, upstream and related connections appear here",
-  "relatedConnections": "Related connections",
-  "upstream": "Upstream",
-  "dnsQueryFields": "Query",
-  "dnsQueryAskedBy": "Asked by {initiator}",
-  "@dnsQueryAskedBy": {
-    "placeholders": {
-      "initiator": {
-        "type": "String"
-      }
-    }
-  },
-  "dnsConditionTip": "Conditions on one field match any of them, on different fields all.",
-  "dnsConditionValuesIn": "{field} in the list",
-  "@dnsConditionValuesIn": {
-    "placeholders": {
-      "field": {
-        "type": "String"
-      }
-    }
-  },
-  "dnsConditionShows": "Queries shown: {count}",
-  "@dnsConditionShows": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "connectionPath": "Path",
-  "processPath": "Process path",
-  "proxyNode": "Node",
-  "closingTime": "Closed at",
-  "processUid": "UID {uid}",
-  "@processUid": {
-    "placeholders": {
-      "uid": {
-        "type": "int"
-      }
-    }
-  },
-  "onlyThisApp": "Only this app",
-  "onlyThisDomain": "Only this domain",
-  "hideThisHost": "Hide this host",
-  "copySummary": "Copy summary",
-  "copyDomain": "Copy domain",
-  "copyAnswers": "Copy answers",
-  "viewHttp": "View HTTP",
-  "pacMode": "PAC mode",
-  "pacScript": "PAC script",
-  "bypassLocalWindowsOnly": "Windows only: host names without a dot",
-  "exitDefault": "Default",
-  "customExit": "Custom exit",
-  "inputExitName": "Enter the exit name",
-  "scriptFailed": "The script failed",
-  "@numberRangeTip": {
-    "placeholders": {
-      "label": {},
-      "min": {},
-      "max": {}
-    }
-  },
-  "@maxLengthTip": {
-    "placeholders": {
-      "label": {},
-      "max": {}
-    }
-  },
-  "@batchPreviewTip": {
-    "placeholders": {
-      "count": {},
-      "skipped": {}
-    }
-  },
-  "@lineIssueTip": {
-    "placeholders": {
-      "line": {},
-      "message": {}
-    }
-  },
-  "@proxiesCount": {
-    "placeholders": {
-      "count": {},
-      "label": {}
-    }
-  },
-  "@rulesCount": {
-    "placeholders": {
-      "count": {},
-      "label": {}
-    }
-  },
-  "@proxyGroupsCount": {
-    "placeholders": {
-      "count": {},
-      "label": {}
-    }
-  },
-  "noActiveConnections": "No active connections",
-  "noFailedConnections": "No failed connections",
-  "noFailedDnsQueries": "No failed DNS queries",
-  "noCachedDnsQueries": "No DNS queries answered from cache",
-  "noFailedHttpRequests": "No failed HTTP requests",
-  "noRewrittenHttpRequests": "No rewritten HTTP requests",
-  "@proxiesProfileLabel": {
-    "placeholders": {
-      "name": {},
-      "count": {}
-    }
-  },
-  "@customIssueInvalidFilter": {
-    "placeholders": {
-      "name": {},
-      "message": {}
-    }
-  },
-  "@customIssueDialerLoop": {
-    "placeholders": {
-      "proxy": {},
-      "target": {}
-    }
-  },
-  "@providerInUse": {
-    "placeholders": {
-      "label": {},
-      "profiles": {}
-    }
-  },
-  "@proxiesReplacedTip": {
-    "placeholders": {
-      "removed": {},
-      "added": {}
-    }
-  },
-  "@failedItem": {
-    "placeholders": {
-      "label": {},
-      "message": {}
-    }
-  },
-  "@profileExpiresIn": {
-    "placeholders": {
-      "date": {},
-      "days": {}
-    }
-  },
-  "httpCaptureMemoryOnly": "Kept in memory only",
-  "httpRequestCount": "{count, plural, =1{1 HTTP request} other{{count} HTTP requests}}",
-  "@httpRequestCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "latestHttpRequest": "Latest {request}",
-  "@latestHttpRequest": {
-    "placeholders": {
-      "request": {
-        "type": "String"
-      }
-    }
-  },
-  "noHttpRequests": "No requests yet",
-  "noHttpRequestsHint": "This connection is decrypted, and the HTTP requests on it will appear here",
-  "httpTiming": "Timing",
-  "httpWaiting": "Waiting",
-  "httpReceiving": "Receiving",
-  "mitmAndroidRootDesc": "Without root, only apps that trust user certificates are decrypted.",
-  "httpRequestsReadFailed": "Couldn't read the requests",
-  "requestBodyReadFailed": "Couldn't read the request body",
-  "responseBodyReadFailed": "Couldn't read the response body",
-  "mitmGrpcOverLimit": "Inflates past {size} MB; shown compressed",
-  "mitmUntrustedStores": "Installed but not trusted in: {stores}",
-  "removeCertificate": "Remove certificate",
-  "removeCertificateSuccess": "Certificate removed",
-  "mitmSystemStoreRemoveFailed": "Removing the certificate from the system's trusted roots failed",
-  "mitmRemoveInSettings": "Remove in Settings",
-  "mitmRemoveUserCertificateTip": "Android doesn't let apps remove user certificates. Remove {name} in Settings under Security › Encryption & credentials › Trusted credentials › User.",
-  "mitmCannotRemove": "Can't remove",
-  "mitmRemoveSystemCertificateTip": "The Panorama Secure Access MITM CA root module added the certificate to the system. Allow Panorama Secure Access root access in your root manager and try again, or remove the module there and restart.",
-  "requestBodyMock": "Request body mock",
-  "clientSourceAddress": "Client addresses",
-  "skipVerifyHostname": "Hosts without certificate checks",
-  "mitmRequestRulesDesc": "URL-REGEX and USER-AGENT rules run as URL rewrites, on HTTPS only for listed hosts.",
-  "mitmModuleRequirementTip": "The module requires {requirement}, which this device does not meet; it may not work as intended.",
-  "mitmExitModules": "From modules: {modules}",
-  "mitmModuleRiskTitle": "Turn on this module?",
-  "mitmNetworkRisk": "While on, it overrides these network settings.",
-  "mitmSkipVerifyRisk": "Turning it on stops checking the certificates of these hosts' servers, so a server posing as one of them goes unnoticed: {hosts}",
-  "mitmClientSourceRisk": "It decrypts only for these clients: {addresses}. With TUN on, this device's apps reach Panorama Secure Access from the TUN's address, so they may be left out.",
-  "mitmClientSourceTunTip": "With TUN on, include its address to decrypt this device’s apps.",
-  "mitmNetworkChanges": "Network settings",
-  "mitmChangeReplace": "Replaced with {values}",
-  "mitmChangeInsert": "Adds {values} first",
-  "mitmChangeAppend": "Adds {values}",
-  "mitmChangeOverridesYours": "Goes over your setting",
-  "mitmChangeReplacedBy": "Overridden by the module {module}",
-  "mitmSkipFinalRule": "Module rules go first, so a final rule would hide every rule after it",
-  "mitmSkipDeviceRule": "This rule needs device or network details Panorama Secure Access cannot read",
-  "mitmSkipRequirement": "This line’s requirement is not met on this device",
-  "mitmSkipManagedCa": "Panorama Secure Access manages the CA certificate; a module cannot change it",
-  "mitmSkipProxies": "A module cannot change proxies or proxy groups",
-  "mitmSkipAppOnly": "A feature of the app this was written for that Panorama Secure Access does not have",
-  "mitmSkipReflect": "Panorama Secure Access cannot send packets back to their sender",
-  "mitmSkipSkipVerifyAll": "Certificate checks are not turned off for every host",
-  "mitmScriptCron": "Scheduled",
-  "mitmScriptEvent": "Event",
-  "mitmScriptGeneric": "Generic",
-  "mitmExcluded": "Excluded",
-  "mitmModulesTurnedOff": "Modules turned off",
-  "mitmModuleTurnedOffDesc": "An update to {name} brought scripts or network changes you have not agreed to",
-  "mitmModulesTurnedOffDesc": "{count, plural, other{{count} modules got updates with scripts or network changes you have not agreed to}}",
-  "mitmModuleUnreadableRisk": "The module file could not be read, so what it changes is unknown. Turn it on only if you trust where it comes from.",
-  "@invalidOfCount": {
-    "placeholders": {
-      "invalid": {},
-      "total": {}
-    }
-  },
-  "liveStatusTest": "Live status cards test",
-  "forceRestartCoreAsk": "Force restart the core?",
-  "forceRestartCoreAskDesc": "Connections in progress will drop",
-  "stopUpdateDownloadDesc": "What has downloaded is deleted",
-  "stopDownload": "Stop",
-  "updateFileMissing": "The update file is not in the release. Download it from the release page.",
-  "liveStatus": "Live status",
-  "coreStopped": "Core stopped",
-  "coreStoppedDesc": "The app lost its connection to the core",
-  "coreStoppedWithReason": "The app lost its connection to the core: {reason}",
-  "restartCore": "Restart core",
-  "installUpdate": "Install update",
-  "liveStatusPosition": "{index} of {count}",
-  "@liveStatusPosition": {
-    "placeholders": {
-      "index": {},
-      "count": {}
-    }
-  },
-  "coreStartingDesc": "Connecting to the core",
-  "coreRunning": "Core running",
-  "coreRunningDesc": "The app is connected to the core",
-  "forceRestartCore": "Force restart",
-  "requestPath": "Path",
-  "statusCode": "Status code",
-  "contentKind": "Type",
-  "httpRewritten": "Rewritten",
-  "httpAnswerReject": "Rejected",
-  "httpAnswerRedirect": "Redirected",
-  "httpAnswerScript": "Script response",
-  "httpBodyText": "Text",
-  "httpBodyImage": "Image",
-  "regexReplace": "Regex replace",
-  "owningConnection": "Connection",
-  "selectHttpRequest": "Select a request",
-  "selectHttpRequestHint": "Its request, response and timing appear here",
-  "httpConditionShows": "Requests shown: {count}",
-  "@httpConditionShows": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "httpConditionValuesIn": "{field} in the list",
-  "@httpConditionValuesIn": {
-    "placeholders": {
-      "field": {
-        "type": "String"
-      }
-    }
-  },
-  "httpConditionTip": "Conditions on one field match any of them, on different fields all.",
-  "localNetworkDeniedTip": "Local network permission denied: using the gvisor stack, LAN is unreachable.",
-  "geodataLoader": "Geo low-memory mode",
-  "ruleSetMixedTip": "The rule set mixes domains and IP ranges, so its type cannot be told",
-  "stackMode": "Stack mode",
-  "memoryCoreHeapInuse": "Heap in use",
-  "memoryCoreHeapIdle": "Heap idle",
-  "memoryCoreStack": "Goroutine stacks",
-  "memoryCoreRuntime": "Runtime overhead",
-  "memoryAppResident": "Resident memory",
-  "memoryAppShared": "App & shared",
-  "memoryEstimateSharedDesc": "The Core runs inside the app process. Its share is estimated from runtime stats, and the rest counts as app and shared memory.",
-  "sourceIp": "Source IP",
-  "restartCoreTip": "Are you sure you want to restart the core?",
-  "forceRestartCoreTip": "Are you sure you want to force restart the core?",
-  "ipQualityLevel": "Level",
-  "ipFlags": "Flags",
-  "ipQualitySource": "Answered by",
-  "congestionControllerDesc": "TCP congestion control works only with the mips stack.",
-  "allowedIps": "Allowed IPs",
-  "ipQualityShort": "Quality",
-  "totalDownload": "Downloaded",
-  "totalUpload": "Uploaded",
-  "editDashboard": "Edit dashboard",
-  "customImportDroppedSubRules": "{count, plural, =1{1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules} other{{label} SUB-RULE rules were dropped, since custom profiles do not support sub-rules}}",
-  "@customImportDroppedSubRules": {
-    "placeholders": {
-      "count": {},
-      "label": {}
-    }
-  },
-  "mitmSkipConditional": "Conditional rewrites are not supported",
-  "mitmSkipNotDownloaded": "Its file has not been downloaded",
-  "batchLineInputTip": "One item per line"
+  "profileResources": "Profile resources",
+  "resourcesBasic": "Basic",
+  "resourcesAdvanced": "Advanced",
+  "coreGroup": "Core",
+  "mitmTrustUnknown": "Status unknown",
+  "certificate": "Certificate",
+  "mitmNoCertificateTip": "Decrypting HTTPS needs a root certificate that Panorama Secure Access generates on this device.",
+  "generate": "Generate",
+  "mitmTrustNotGenerated": "Not generated",
+  "groupTypeSelector": "Selector",
+  "groupTypeUrlTest": "URLTest",
+  "groupTypeFallback": "Fallback",
+  "groupTypeLoadBalance": "LoadBalance",
+  "groupTypeRelay": "Relay",
+  "groupTypeSmart": "Smart"
 }

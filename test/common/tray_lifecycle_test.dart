@@ -22,7 +22,8 @@ TrayState _trayState({bool isStart = false}) {
     groups: const [],
     selectedNames: const {},
     showTrayTitle: false,
-    safeMode: false,
+    tunActive: false,
+    developerBuild: false,
   );
 }
 

@@ -34,7 +34,11 @@ Map<String, dynamic> release(String? body) => <String, dynamic>{
   'body': body,
 };
 
-Future<ProviderContainer> pumpApp(WidgetTester tester, {Locale? locale}) async {
+Future<ProviderContainer> pumpApp(
+  WidgetTester tester, {
+  Locale? locale,
+  bool remote = false,
+}) async {
   final container = ProviderContainer();
   addTearDown(container.dispose);
   globalState.container = container;
@@ -50,12 +54,24 @@ Future<ProviderContainer> pumpApp(WidgetTester tester, {Locale? locale}) async {
       container: container,
       child: TestApp(
         locale: locale,
+        remoteFocus: remote,
         child: const HostScaffold(body: SizedBox.shrink()),
       ),
     ),
   );
   await tester.pump();
   return container;
+}
+
+String? focusedButtonLabel() {
+  final button = FocusManager.instance.primaryFocus?.context
+      ?.findAncestorWidgetOfExactType<TextButton>();
+  if (button == null) return null;
+  final label = find.descendant(
+    of: find.byWidget(button),
+    matching: find.byType(Text),
+  );
+  return (label.evaluate().single.widget as Text).data;
 }
 
 /// The dialog blocks until the user answers, so tests must close it before

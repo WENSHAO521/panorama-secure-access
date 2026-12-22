@@ -2,6 +2,59 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "3.5.20",
+      "tag": "v3.5.20",
+      "date": "2026-12-22",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "13c2021",
+              "scope": "app",
+              "text": "Sync with upstream FlClash v0.9.7 and its newer Concord core"
+            },
+            {
+              "id": "1399c5c",
+              "scope": "profiles",
+              "text": "A subscription warns before it runs out: days left in the last week, amber traffic from 90 % used, red once spent"
+            },
+            {
+              "id": "1399c5c",
+              "scope": "proxies",
+              "text": "Group types read in the app's language instead of Selector or URLTest"
+            },
+            {
+              "id": "13c2021",
+              "scope": "profiles",
+              "text": "Pull down to update profiles or test delays, and the settings page is regrouped"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "1399c5c",
+              "scope": "proxies",
+              "text": "A delay from 200 ms shows amber; it was green up to 600 ms"
+            },
+            {
+              "id": "cffe88e",
+              "scope": "dashboard",
+              "text": "One status button instead of two alike, and a softer green for the running state"
+            },
+            {
+              "id": "cffe88e",
+              "scope": "ui",
+              "text": "The star-chart sky runs unbroken under page headers, and the theme and backup pages match the rest"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "3.5.19",
       "tag": "v3.5.19",
       "date": "2026-12-18",

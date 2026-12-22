@@ -40,7 +40,8 @@ class CustomProxyDialersView extends ConsumerWidget {
           };
           final groupTypes = {
             for (final group in groups)
-              if (!loops(group.name)) group.name: group.type.name,
+              if (!loops(group.name))
+                group.name: group.type.label(context.appLocalizations),
           };
           return SelectionSheet<String>(
             title: appLocalizations.dialerProxy,

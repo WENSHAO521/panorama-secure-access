@@ -194,39 +194,44 @@ class _ThemeLivePreviewState extends ConsumerState<ThemeLivePreview>
       themeSettingProvider.select((state) => state.starChart),
     );
     final corner = AppCorner.fit(_phoneWidth);
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.symmetric(vertical: 24),
-      alignment: Alignment.center,
-      decoration: ShapeDecoration(
-        color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
-        shape: AppShape.xxl,
-      ),
-      child: SizedBox(
-        width: _phoneWidth,
-        child: AspectRatio(
-          aspectRatio: 9 / 17,
-          child: StillRaster(
-            child: ClipRSuperellipse(
-              borderRadius: AppRadius.all(corner),
-              child: TweenAnimationBuilder<ColorScheme>(
-                tween: _ColorSchemeTween(end: colorScheme),
-                duration: _duration,
-                builder: (_, colorScheme, _) => AnimatedSwitcher(
-                  duration: _duration,
-                  child: AnimatedBuilder(
-                    key: ValueKey((floatingBar, liquidGlass, starChart)),
-                    animation: _slideCurve,
-                    builder: (_, _) => MiniScreen(
-                      colorScheme: colorScheme,
-                      floatingBar: floatingBar,
-                      liquidGlass: liquidGlass,
-                      selected: _selected,
-                      previous: _previous,
-                      progress: _previous == null ? 1 : _slideCurve.value,
-                      tabAnimation: tabAnimation,
-                      onSelect: _select,
-                      starChart: starChart,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: StarFramed(
+        radius: AppRadius.all(AppCorner.xxl),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          alignment: Alignment.center,
+          decoration: ShapeDecoration(
+            color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+            shape: AppShape.xxl,
+          ),
+          child: SizedBox(
+            width: _phoneWidth,
+            child: AspectRatio(
+              aspectRatio: 9 / 17,
+              child: StillRaster(
+                child: ClipRSuperellipse(
+                  borderRadius: AppRadius.all(corner),
+                  child: TweenAnimationBuilder<ColorScheme>(
+                    tween: _ColorSchemeTween(end: colorScheme),
+                    duration: _duration,
+                    builder: (_, colorScheme, _) => AnimatedSwitcher(
+                      duration: _duration,
+                      child: AnimatedBuilder(
+                        key: ValueKey((floatingBar, liquidGlass, starChart)),
+                        animation: _slideCurve,
+                        builder: (_, _) => MiniScreen(
+                          colorScheme: colorScheme,
+                          floatingBar: floatingBar,
+                          liquidGlass: liquidGlass,
+                          selected: _selected,
+                          previous: _previous,
+                          progress: _previous == null ? 1 : _slideCurve.value,
+                          tabAnimation: tabAnimation,
+                          onSelect: _select,
+                          starChart: starChart,
+                        ),
+                      ),
                     ),
                   ),
                 ),

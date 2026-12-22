@@ -218,6 +218,7 @@ void main() {
   testWidgets('a page opened with a query comes back searching it', (
     tester,
   ) async {
+    setTestView(tester, const Size(400, 800));
     await tester.pumpWidget(
       TestApp(
         wrapInProviderScope: true,
@@ -254,6 +255,7 @@ void main() {
   testWidgets('cancel on a phone bar clears the query and closes the field', (
     tester,
   ) async {
+    setTestView(tester, const Size(400, 800));
     final searches = <String>[];
     await tester.pumpWidget(
       TestApp(wrapInProviderScope: true, child: _page(onSearch: searches.add)),
@@ -278,6 +280,7 @@ void main() {
   testWidgets(
     'a closing bar field gives way to its buttons before it settles',
     (tester) async {
+      setTestView(tester, const Size(400, 800));
       await tester.pumpWidget(
         TestApp(wrapInProviderScope: true, child: _page(onSearch: (_) {})),
       );
@@ -303,6 +306,7 @@ void main() {
   testWidgets('a bar field reopened as it starts to close comes to rest', (
     tester,
   ) async {
+    setTestView(tester, const Size(400, 800));
     await tester.pumpWidget(
       TestApp(wrapInProviderScope: true, child: _page(onSearch: (_) {})),
     );
@@ -341,6 +345,7 @@ void main() {
   testWidgets('a closing bar search gives its group the search glyph last', (
     tester,
   ) async {
+    setTestView(tester, const Size(400, 800));
     await tester.pumpWidget(
       TestApp(
         wrapInProviderScope: true,
@@ -368,6 +373,7 @@ void main() {
   testWidgets('a bar field on a pushed page closes into its back button', (
     tester,
   ) async {
+    setTestView(tester, const Size(400, 800));
     await tester.pumpWidget(
       TestApp(
         wrapInProviderScope: true,
@@ -409,6 +415,7 @@ void main() {
   testWidgets(
     'a lone search button re-forms out of a droplet that overshoots',
     (tester) async {
+      setTestView(tester, const Size(400, 800));
       await tester.pumpWidget(
         TestApp(wrapInProviderScope: true, child: _page(onSearch: (_) {})),
       );

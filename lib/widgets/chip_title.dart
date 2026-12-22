@@ -1,9 +1,10 @@
 import 'dart:math';
 
-import 'package:clock/clock.dart' show clock;
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
+
+import 'status_label.dart';
 
 class ExpireChip extends StatelessWidget {
   final DateTime expire;
@@ -13,30 +14,39 @@ class ExpireChip extends StatelessWidget {
   static const _padding = EdgeInsets.symmetric(horizontal: 8, vertical: 2);
 
   static double widthOf(BuildContext context, DateTime expire) =>
-      chipLabelWidth(context, expire.show) + _padding.horizontal;
+      chipLabelWidth(context, _labelOf(context, expire)) + _padding.horizontal;
+
+  /// The date while it is far off; near it, the days left say more, and a
+  /// solid fill sets the chip apart from the gilt of the others.
+  static String _labelOf(BuildContext context, DateTime expire) =>
+      switch (daysLeftIfSoon(expire)) {
+        final days? => context.appLocalizations.profileDaysLeft(days),
+        null => expire.show,
+      };
 
   @override
   Widget build(BuildContext context) {
     PageActivityScope.isActiveOf(context);
     final colorScheme = context.colorScheme;
-    final color = expire.isBefore(clock.now())
-        ? colorScheme.error
-        : colorScheme.primary;
+    final color = colorScheme.expiryColor(expire);
+    final soon = daysLeftIfSoon(expire) != null;
     return Tooltip(
-      message: context.appLocalizations.expireTime,
+      message: soon
+          ? '${context.appLocalizations.expireTime} ${expire.show}'
+          : context.appLocalizations.expireTime,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: color.opacity15,
+          color: soon ? colorScheme.warningFill : color.opacity15,
           shape: AppShape.full,
         ),
         child: Padding(
           padding: _padding,
           child: Text(
-            expire.show,
+            _labelOf(context, expire),
             maxLines: 1,
             style: AppTextStyle.caption1
                 .of(context, emphasized: true)
-                .copyWith(color: color),
+                .copyWith(color: soon ? colorScheme.onWarningFill : color),
           ),
         ),
       ),

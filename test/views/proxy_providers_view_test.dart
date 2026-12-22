@@ -307,7 +307,7 @@ void main() {
     final chip = find.byType(ExpireChip);
     final label = find.descendant(of: chip, matching: find.byType(Text));
     final scheme = tester.element(chip).colorScheme;
-    expect(tester.widget<Text>(label).style!.color, scheme.primary);
+    expect(tester.widget<Text>(label).style!.color, scheme.onWarningFill);
     active.value = false;
     await tester.pump();
     await tester.pump(const Duration(minutes: 6));

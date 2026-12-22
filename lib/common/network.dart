@@ -12,6 +12,15 @@ NetworkInterfaceLister listNetworkInterfaces =
     ({bool includeLoopback = false}) =>
         NetworkInterface.list(includeLoopback: includeLoopback);
 
+Uri? httpUri(String text) {
+  final uri = Uri.tryParse(text);
+  return uri != null &&
+          (uri.isScheme('http') || uri.isScheme('https')) &&
+          uri.host.isNotEmpty
+      ? uri
+      : null;
+}
+
 extension InternetAddressExt on InternetAddress {
   bool get isIPv4 {
     return type == InternetAddressType.IPv4;
