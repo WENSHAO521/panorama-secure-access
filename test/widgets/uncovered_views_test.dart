@@ -21,12 +21,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../helpers/added_rules_page.dart';
 import '../helpers/context_menu.dart';
 import '../helpers/glyph_finders.dart';
 import '../helpers/test_app.dart';
-import '../helpers/test_profiles.dart';
+import '../helpers/test_database_providers.dart';
 import '../plugins/code_forge/support.dart';
 import '../helpers/host_scaffold.dart';
 
@@ -80,62 +80,6 @@ class _RecordingScriptsAction extends ScriptsAction {
   }
 }
 
-class _TestGlobalRules extends GlobalRules {
-  _TestGlobalRules(this.initial);
-
-  final List<Rule> initial;
-
-  @override
-  Stream<List<Rule>> build() => Stream.value(initial);
-}
-
-class _TestProfileAddedRules extends ProfileRules {
-  _TestProfileAddedRules(this.initial);
-
-  final List<Rule> initial;
-
-  @override
-  Stream<List<Rule>> build(int profileId) => Stream.value(initial);
-
-  @override
-  void order(int oldIndex, int newIndex) {}
-}
-
-class _TestProfileDisabledRuleIds extends ProfileDisabledRuleIds {
-  _TestProfileDisabledRuleIds(this.initial);
-
-  final List<int> initial;
-
-  @override
-  Stream<List<int>> build(int profileId) => Stream.value(initial);
-}
-
-ProviderContainer _containerFor(
-  WidgetTester tester, {
-  List<Override> overrides = const [],
-  List<Profile>? profiles,
-  Size size = const Size(1400, 1000),
-}) {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
-
-  final container = ProviderContainer(
-    overrides: [
-      initProvider.overrideWithBuild((_, _) => true),
-      profilesProvider.overrideWith(
-        profiles == null ? TestProfiles.new : () => TestProfiles(profiles),
-      ),
-      ...overrides,
-    ],
-  );
-  addTearDown(container.dispose);
-  globalState.container = container;
-  container.read(viewSizeProvider.notifier).update((_) => size);
-  return container;
-}
-
 void main() {
   setUpAll(() {
     // AboutView reads globalState.packageInfo, which only the real app bootstrap
@@ -164,7 +108,7 @@ void main() {
   testWidgets('the proxies menu picks the style from a sub menu', (
     tester,
   ) async {
-    final container = _containerFor(tester);
+    final container = containerFor(tester);
 
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -186,15 +130,13 @@ void main() {
     expect(container.read(proxiesStyleSettingProvider).type, ProxiesType.tab);
     expect(find.byType(PopupMenu), findsNothing);
 
+    expect(find.byTooltip(l10n.scrollToSelected), findsOneWidget);
     await openProxiesMenu(tester);
     expect(inMenu(find.text(l10n.iconStyle)), findsNothing);
+    expect(inMenu(find.text(l10n.scrollToSelected)), findsNothing);
     expect(
-      tester.getTopLeft(inMenu(find.text(l10n.scrollToSelected))).dy,
+      tester.getTopLeft(inMenu(find.text(l10n.style))).dy,
       lessThan(tester.getTopLeft(inMenu(find.byType(Divider)).first).dy),
-    );
-    expect(
-      tester.getTopLeft(inMenu(find.byType(Divider)).first).dy,
-      lessThan(tester.getTopLeft(inMenu(find.text(l10n.style))).dy),
     );
     expect(tester.takeException(), null);
   });
@@ -202,7 +144,7 @@ void main() {
   testWidgets('the proxies menu sorts by delay and hides timed-out proxies', (
     tester,
   ) async {
-    final container = _containerFor(tester);
+    final container = containerFor(tester);
 
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -248,7 +190,7 @@ void main() {
   });
 
   testWidgets('about view renders version and link sections', (tester) async {
-    final container = _containerFor(tester);
+    final container = containerFor(tester);
 
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -282,7 +224,7 @@ void main() {
   testWidgets('about view shows progress while checking for updates', (
     tester,
   ) async {
-    final container = _containerFor(tester);
+    final container = containerFor(tester);
     final originalAdapter = request.dio.httpClientAdapter;
     addTearDown(() => request.dio.httpClientAdapter = originalAdapter);
     final adapter = _PendingAdapter();
@@ -334,7 +276,7 @@ void main() {
         lastUpdateTime: DateTime(2026, 1, index + 1),
       ),
     );
-    final container = _containerFor(
+    final container = containerFor(
       tester,
       overrides: [scriptsProvider.overrideWith(() => _TestScripts(scripts))],
     );
@@ -366,7 +308,7 @@ void main() {
   ) async {
     await tester.runAsync(initEditorNative);
     final action = _RecordingScriptsAction();
-    final container = _containerFor(
+    final container = containerFor(
       tester,
       overrides: [
         scriptsProvider.overrideWith(() => _TestScripts(const [])),
@@ -425,7 +367,7 @@ void main() {
       url: url,
     );
     final action = _RecordingScriptsAction();
-    final container = _containerFor(
+    final container = containerFor(
       tester,
       overrides: [
         scriptsProvider.overrideWith(() => _TestScripts([local, remote])),
@@ -478,7 +420,7 @@ void main() {
       ),
     );
     final notifier = _TestScripts(scripts);
-    final container = _containerFor(
+    final container = containerFor(
       tester,
       overrides: [scriptsProvider.overrideWith(() => notifier)],
     );
@@ -523,7 +465,7 @@ void main() {
   testWidgets('scripts view renders an empty state without scripts', (
     tester,
   ) async {
-    final container = _containerFor(
+    final container = containerFor(
       tester,
       overrides: [scriptsProvider.overrideWith(() => _TestScripts(const []))],
     );
@@ -563,17 +505,15 @@ void main() {
         order: index.toString(),
       ),
     );
-    final container = _containerFor(
+    final container = containerFor(
       tester,
       profiles: [profile],
       overrides: [
         currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
-        profileRulesProvider.overrideWith2(
-          (_) => _TestProfileAddedRules(addedRules),
-        ),
-        globalRulesProvider.overrideWith(() => _TestGlobalRules(globalRules)),
+        profileRulesProvider.overrideWith2((_) => TestProfileRules(addedRules)),
+        globalRulesProvider.overrideWith(() => TestGlobalRules(globalRules)),
         profileDisabledRuleIdsProvider.overrideWith2(
-          (_) => _TestProfileDisabledRuleIds(const []),
+          (_) => TestProfileDisabledRuleIds(const []),
         ),
         clashConfigProvider(
           profile.id,
@@ -613,17 +553,15 @@ void main() {
   testWidgets('the global added rules page opens where they are added in a '
       'sheet over itself', (tester) async {
     final profile = Profile.normal();
-    final container = _containerFor(
+    final container = containerFor(
       tester,
       profiles: [profile],
       overrides: [
         currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
-        profileRulesProvider.overrideWith2(
-          (_) => _TestProfileAddedRules(const []),
-        ),
-        globalRulesProvider.overrideWith(() => _TestGlobalRules(const [])),
+        profileRulesProvider.overrideWith2((_) => TestProfileRules(const [])),
+        globalRulesProvider.overrideWith(() => TestGlobalRules(const [])),
         profileDisabledRuleIdsProvider.overrideWith2(
-          (_) => _TestProfileDisabledRuleIds(const []),
+          (_) => TestProfileDisabledRuleIds(const []),
         ),
         clashConfigProvider(
           profile.id,

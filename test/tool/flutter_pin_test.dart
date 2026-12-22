@@ -29,6 +29,8 @@ void main() {
       _compare(pinned, '3.50.1'),
       greaterThanOrEqualTo(0),
       reason:
+          'Before 3.50.3, toImageSync on Impeller OpenGLES can crash an '
+          'Android app returning to the foreground (flutter/flutter#197137), '
           'Flutter 3.50.0 shifts the Linux window content by half its size '
           'on drivers without glBlitFramebuffer, all NVIDIA ones included '
           '(flutter/flutter#195885, fixed in 3.50.1)',

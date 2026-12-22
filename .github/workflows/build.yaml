@@ -18,7 +18,7 @@ concurrency:
 env:
   # See CI Caches in .agents/commands.md.
   BRANCH_CACHE: ${{ !startsWith(github.ref, 'refs/tags/') }}
-  FLUTTER_VERSION: '3.50.2'
+  FLUTTER_VERSION: '3.50.3'
   # Concord's tsnet crate builds its Go archive only with the exact toolchain
   # its go.mod names (concord/crates/tsnet/go/go.mod), so this follows it.
   GO_VERSION: '1.27.5'
@@ -53,7 +53,7 @@ jobs:
       - name: Setup Rust cache
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: plugins/rust_api/rust
+          workspaces: plugins/native/rust
           cache-directories: .dart_tool/hooks_runner
           save-if: ${{ env.BRANCH_CACHE }}
 
@@ -179,7 +179,7 @@ jobs:
           key: desktop-${{ matrix.platform }}
           workspaces: |
             services/helper
-            plugins/rust_api/rust
+            plugins/native/rust
           cache-directories: .dart_tool/hooks_runner
 
       - name: Setup Flutter
@@ -317,7 +317,7 @@ jobs:
       - name: Setup Rust cache
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: plugins/rust_api/rust
+          workspaces: plugins/native/rust
           cache-directories: .dart_tool/hooks_runner
           save-if: ${{ env.BRANCH_CACHE }}
 
@@ -353,7 +353,7 @@ jobs:
           cp -R "$wrapper/." .
           chmod +x gradlew
           # `:core` builds the Rust library, so one ABI of it is built.
-          ./gradlew :common:testDebugUnitTest :service:testDebugUnitTest :app:testDebugUnitTest :core:testDebugUnitTest \
+          ./gradlew :common:testDebugUnitTest :service:testDebugUnitTest :app:testDebugUnitTest :core:testDebugUnitTest :observer:testDebugUnitTest \
             -Ptarget-platform=android-arm64 \
             -x :app:compileFlutterBuildDebug -x :app:copyFlutterAssetsDebug
 
@@ -378,7 +378,7 @@ jobs:
         with:
           workspaces: |
             services/helper
-            plugins/rust_api/rust
+            plugins/native/rust
           save-if: ${{ env.BRANCH_CACHE }}
 
       - name: Install Linux build dependencies
@@ -389,18 +389,18 @@ jobs:
       - name: Check format
         run: |
           cargo fmt --manifest-path services/helper/Cargo.toml -- --check
-          cargo fmt --manifest-path plugins/rust_api/rust/Cargo.toml -- --check
+          cargo fmt --manifest-path plugins/native/rust/Cargo.toml -- --check
           cargo fmt --manifest-path android/core/jni/Cargo.toml -- --check
 
       - name: Clippy
         run: |
           cargo clippy --manifest-path services/helper/Cargo.toml --all-targets -- -D warnings
-          cargo clippy --manifest-path plugins/rust_api/rust/Cargo.toml --all-targets -- -D warnings
+          cargo clippy --manifest-path plugins/native/rust/Cargo.toml --all-targets -- -D warnings
 
       - name: Run tests
         run: |
           cargo test --manifest-path services/helper/Cargo.toml
-          cargo test --manifest-path plugins/rust_api/rust/Cargo.toml
+          cargo test --manifest-path plugins/native/rust/Cargo.toml
           cargo test --manifest-path android/core/jni/Cargo.toml --lib
 
   # Reports advisories without gating a release; each needs a reviewed bump.
@@ -422,7 +422,7 @@ jobs:
         run: |
           # h2 0.3 comes from warp 0.3; no 0.3 fix exists, so it stays ignored until the Helper moves to warp 0.4.
           cargo audit --file services/helper/Cargo.lock --ignore RUSTSEC-2026-0258
-          cargo audit --file plugins/rust_api/rust/Cargo.lock
+          cargo audit --file plugins/native/rust/Cargo.lock
           cargo audit --file android/core/jni/Cargo.lock
           # Concord's lock is upstream's: its findings are fixed by a pin bump.
           cargo audit --file concord/Cargo.lock
@@ -679,7 +679,7 @@ jobs:
 
       - name: Skip native build hooks
         run: |
-          yq -i '.hooks.user_defines.setup.build_assets = false | .hooks.user_defines.rust_api.build_assets = false' pubspec.yaml
+          yq -i '.hooks.user_defines.setup.build_assets = false | .hooks.user_defines.native.build_assets = false' pubspec.yaml
 
       - name: Generate release notes
         shell: bash

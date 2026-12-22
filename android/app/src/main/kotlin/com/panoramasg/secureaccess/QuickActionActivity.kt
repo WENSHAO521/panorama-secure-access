@@ -62,7 +62,7 @@ class QuickActionActivity : Activity() {
             QuickAction.STOP -> false
             QuickAction.TOGGLE -> !ServiceState.isRunRequested
         }
-        return starts && application.sharedState.vpnOptions?.enable != false
+        return starts && application.storedState.shared.vpnOptions?.enable != false
     }
 
     private fun dispatch(action: QuickAction) {

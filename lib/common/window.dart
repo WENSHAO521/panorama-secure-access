@@ -41,7 +41,7 @@ class Window implements WindowPort {
   }
 
   Future<void> init(int version, WindowProps props) async {
-    if (!safeModeBuild) {
+    if (!developerBuild) {
       if (system.isWindows) {
         for (final scheme in protocolSchemes) {
           protocol.register(scheme);

@@ -38,6 +38,40 @@ class StarChartBackdrop extends StatelessWidget {
   }
 }
 
+/// Lays [child] over the backdrop, which runs under the page's header too, so
+/// nothing cuts the sky. The page keeps its place in the tree when the
+/// backdrop comes or goes.
+class StarChartPage extends StatelessWidget {
+  const StarChartPage({
+    super.key,
+    required this.shown,
+    this.color,
+    required this.child,
+  });
+
+  final bool shown;
+
+  /// What the sky lies on; the page color by default.
+  final Color? color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.passthrough,
+    children: [
+      if (shown)
+        Positioned.fill(
+          key: const ValueKey(StarChartBackdrop),
+          child: ColoredBox(
+            color: color ?? SurfaceLevel.page.colorOf(context.colorScheme),
+            child: StarChartBackdrop(lit: StarChartScope.litOf(context)),
+          ),
+        ),
+      KeyedSubtree(key: const ValueKey(PrismScaffold), child: child),
+    ],
+  );
+}
+
 /// The backdrop at rest, drawn from one image shared by every page.
 ///
 /// Impeller keeps no raster cache, so the sky's gradient, stars and the

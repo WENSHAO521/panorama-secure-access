@@ -93,6 +93,6 @@ class AutoLaunch {
   }
 }
 
-final autoLaunch = (system.isDesktop || system.isAndroid) && !safeModeBuild
+final autoLaunch = (system.isDesktop || system.isAndroid) && !developerBuild
     ? AutoLaunch()
     : null;

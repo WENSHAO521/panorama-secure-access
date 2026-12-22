@@ -174,7 +174,11 @@ class ProxyCard extends ConsumerWidget {
                 Flexible(
                   flex: 1,
                   child: TooltipText(
-                    text: Text(proxy.type, maxLines: 1, style: typeStyle),
+                    text: Text(
+                      outboundTypeLabel(context.appLocalizations, proxy.type),
+                      maxLines: 1,
+                      style: typeStyle,
+                    ),
                   ),
                 ),
                 delayText,
@@ -258,8 +262,9 @@ class _ProxyDesc extends ConsumerWidget {
             ).select((state) => state.proxyName),
           )
         : proxy.name;
+    final type = outboundTypeLabel(context.appLocalizations, proxy.type);
     return EmojiText(
-      nodeName == proxy.name ? proxy.type : '${proxy.type}($nodeName)',
+      nodeName == proxy.name ? type : '$type($nodeName)',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: style,

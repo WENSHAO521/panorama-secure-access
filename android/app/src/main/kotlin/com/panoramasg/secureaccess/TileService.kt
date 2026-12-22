@@ -66,14 +66,14 @@ class TileService : android.service.quicksettings.TileService() {
     // The consent dialog is an activity, so only a start that still needs it leaves the shade.
     private fun needsVpnConsent(): Boolean =
         !ServiceState.isRunRequested &&
-            application.sharedState.vpnOptions?.enable != false &&
+            application.storedState.shared.vpnOptions?.enable != false &&
             VpnService.prepare(this) != null
 
     // A transition keeps the tile tappable, so a start can be called off from the shade, and
     // lit the way it is heading, which is what a tap there should show at once.
     private fun updateTile(runState: RunState) {
         val tile = qsTile ?: return
-        val shared = application.sharedState
+        val shared = application.storedState.shared
         tile.state = when (runState) {
             RunState.STARTED, RunState.STARTING -> Tile.STATE_ACTIVE
             RunState.STOPPING, RunState.STOPPED -> Tile.STATE_INACTIVE

@@ -23,7 +23,7 @@ class CommonAction extends _$CommonAction {
   /// Whether the request went through; a failure has already shown its
   /// banner.
   Future<bool> setRunning(bool running) async {
-    if (!ref.read(safeModeProvider) && _core.androidService != null) {
+    if (!ref.read(isDeveloperBuildProvider) && _core.androidService != null) {
       final view = ref.read(androidServiceViewProvider);
       if (running && (!view.known || view.animation == true)) return false;
       ref.read(androidServiceViewProvider.notifier).animate(running);

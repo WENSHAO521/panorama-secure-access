@@ -1,7 +1,7 @@
-import 'package:rust_api/install.dart' as native;
-import 'package:rust_api/install.dart' show DataCandidate, LegacyPackageKind;
+import 'package:native/install.dart' as native;
+import 'package:native/install.dart' show DataCandidate, LegacyPackageKind;
 
-export 'package:rust_api/install.dart' show DataCandidate, LegacyPackageKind;
+export 'package:native/install.dart' show DataCandidate, LegacyPackageKind;
 
 const legacyBundleId = 'com.follow.clash';
 

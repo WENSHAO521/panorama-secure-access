@@ -47,7 +47,7 @@ final helperProtocolVersion = Platform.isWindows ? '10' : '7';
 const maxTextScale = 1.4;
 const minTextScale = 0.8;
 
-const safeModeBuild = bool.fromEnvironment('SAFE_MODE');
+const developerBuild = bool.fromEnvironment('DEVELOPER');
 
 /// The bundled core has no MITM, so this stays off until one that has it ships.
 /// Not const so tests can cover both states.
@@ -142,6 +142,11 @@ final double kHeaderHeight = getWindowHeaderHeight(
   isMacOS: system.isMacOS,
 );
 const profilesDirectoryName = 'profiles';
+
+/// Under [profilesDirectoryName]: the source FlClash writes for a profile that
+/// has no file of its own, named by the profile's id or [emptySourceName].
+const profileSourcesDirectoryName = 'sources';
+const emptySourceName = 'empty';
 const coreTempDirectoryName = 'temp';
 const providersDirectoryName = 'providers';
 const proxiesProviderDirectoryName = 'proxies';
@@ -159,6 +164,7 @@ const systemDnsRecordKey = 'system_dns_record';
 const bootRecordKey = 'boot_record';
 const appliedConfigMd5Key = 'applied_config_md5';
 const defaultSystemDnsFallback = '223.5.5.5';
+const sharedStateKey = 'sharedState';
 const hostCredentialKey = 'host_credential';
 const repository = 'WENSHAO521/panorama-secure-access';
 const maxMobileWidth = 600;
@@ -239,7 +245,6 @@ const classicPrimaryColors = [
   formerDefaultPrimaryColor,
   0xFFCB30E0,
   0xFFFF2D55,
-  0xFFFF383C,
   0xFFFF8D28,
   0xFFFFCC00,
   0xFF34C759,

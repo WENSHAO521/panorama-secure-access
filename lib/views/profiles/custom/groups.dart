@@ -225,11 +225,9 @@ class _CustomProxyGroupsSectionState
         child: SliverMainAxisGroup(
           slivers: [
             SliverToBoxAdapter(
-              child: TonalButtonTheme(
-                child: ListHeader(
-                  title: appLocalizations.proxyGroup,
-                  actions: _buildActions(ids, selected),
-                ),
+              child: ListHeader(
+                title: appLocalizations.proxyGroup,
+                actions: _buildActions(ids, selected),
               ),
             ),
             if (proxyGroups != null && proxyGroups.isEmpty)
@@ -311,7 +309,7 @@ class _ProxyGroupItem extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      subtitle: Text(proxyGroup.type.name),
+      subtitle: Text(proxyGroup.type.label(context.appLocalizations)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,

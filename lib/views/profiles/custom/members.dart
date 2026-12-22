@@ -128,7 +128,7 @@ class _MembersSliverState<M> extends ConsumerState<_MembersSliver<M>>
                   (state) => SelectValue({
                     for (final group
                         in state?.proxyGroups ?? const <ProxyGroup>[])
-                      group.name: group.type.value,
+                      group.name: group.type.label(context.appLocalizations),
                   }),
                 ),
               )

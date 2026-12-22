@@ -1,13 +1,13 @@
 # Incremental Rust Migration
 
-Logic moves from Dart into `plugins/rust_api` one independent module at a time. Flutter stays the UI, the mihomo Go
+Logic moves from Dart into `plugins/native` one independent module at a time. Flutter stays the UI, the mihomo Go
 core stays the core, and the platform adapters (Android `VpnService`, the Windows and Linux Helper, macOS setuid Core,
 `plugins/proxy`) stay native. No new FFI framework: every module is a `rust/src/<module>/` crate module behind a thin
 `rust/src/api/<module>.rs`, as `.agents/architecture.md` describes.
 
 ## Per-module procedure
 
-1. Implement the module in Rust with unit tests (`cargo test` in `plugins/rust_api/rust`).
+1. Implement the module in Rust with unit tests (`cargo test` in `plugins/native/rust`).
 2. Route the existing Dart entry points to it when `RustLib` is initialized, keeping the old Dart code as a fallback
    and as the reference.
 3. Add a parity test that loads the library (`test/helpers/rust_native.dart`) and compares Rust with the Dart

@@ -5,6 +5,8 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 
+import 'status_label.dart';
+
 const _expireGap = 12.0;
 
 extension TrafficQuotaPeriodLabel on TrafficQuotaPeriod {
@@ -50,7 +52,11 @@ class SubscriptionInfoView extends StatelessWidget {
         : context.appLocalizations.infiniteTime;
     final valueStyle = AppTextStyle.subheadline
         .of(context, emphasized: true)
-        .copyWith(color: context.colorScheme.onSurfaceVariant);
+        .copyWith(
+          color: progress >= nearlyUsedShare
+              ? context.colorScheme.usageColor(progress)
+              : context.colorScheme.onSurfaceVariant,
+        );
     final metaStyle = AppTextStyle.footnote.of(context).toLight;
     final trafficLabel = switch (period) {
       final period? =>
@@ -123,8 +129,7 @@ class SubscriptionInfoDetailView extends StatelessWidget {
           ).show
         : appLocalizations.infiniteTime;
     return SelectionArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: SectionColumn(
         children: [
           generateSection(
             title: appLocalizations.trafficUsage,
