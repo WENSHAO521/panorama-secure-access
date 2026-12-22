@@ -19,9 +19,12 @@ as a few very large commits that mix core, MITM, Tailscale and UI redesigns, so 
    `lib/models`, `lib/manager`, `android/`, `services/helper`, `plugins/setup`) with our brand names, and keep our
    star-chart UI (`lib/views`, `lib/widgets`, `lib/ui`, `lib/pages`).
 2. Upstream's new pages come in restyled to the star-chart look, not as upstream draws them.
-3. Our own core customs: the fork adds `health-check-interval`, which `makeRealProfileTask` sets to 300 s so every
-   testing group and provider checks at that pace, whether the profile goes as a base or whole; the memory limit is
-   Concord's watchdog option.
+3. Our own core customs live in the recipe patch (`recipePatchOf` in `lib/common/recipe.dart`): the fork's
+   `health-check-interval` at 300 s for every testing group and provider, a TUN MTU of 1500 when the profile sets none,
+   and geo URLs a profile pins winning over the app's. The memory limit is Concord's watchdog option.
+4. Since v0.9.7 upstream calls the Rust plugin `plugins/native`. We still keep our own `tray`,
+   `window`, `proxy` and `wifi_ssid` plugins and `launch_at_startup`, so upstream changes to those modules in
+   `native` are not taken.
 
 ## Every sync
 

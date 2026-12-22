@@ -161,11 +161,7 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
     return Scaffold(
       isLoading: isLoading,
       title: appLocalizations.backupAndRestore,
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
-          top: context.sectionsTopPadding,
-          bottom: 16 + context.bottomInset,
-        ),
+      body: SectionsView(
         children: [
           generateSection(
             title: appLocalizations.remote,
@@ -235,27 +231,27 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
               ],
             ],
           ),
-          generateSection(
-            title: appLocalizations.local,
-            items: [
-              ListItem(
-                onTap: () {
-                  _backupOnLocal();
-                },
-                title: Text(appLocalizations.backup),
-              ),
-              ListItem(
-                onTap: () {
-                  _restoreOnLocal();
-                },
-                title: Text(appLocalizations.restore),
-              ),
-              FutureBuilder(
-                future: _updateBackup,
-                builder: (_, snapshot) {
-                  final backup = snapshot.data;
-                  if (backup == null) return const SizedBox.shrink();
-                  return ListItem(
+          FutureBuilder(
+            future: _updateBackup,
+            builder: (_, snapshot) => generateSection(
+              title: appLocalizations.local,
+              items: [
+                ListItem(
+                  onTap: () {
+                    _backupOnLocal();
+                  },
+                  title: Text(appLocalizations.backup),
+                ),
+                ListItem(
+                  onTap: () {
+                    _restoreOnLocal();
+                  },
+                  title: Text(appLocalizations.restore),
+                ),
+                // Only a row that shows may hold the group's last place: it
+                // rounds the bottom corners.
+                if (snapshot.data case final backup?)
+                  ListItem(
                     onTap: () {
                       _restoreBeforeUpdate(backup);
                     },
@@ -266,10 +262,9 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
                         backup.toTag,
                       ),
                     ),
-                  );
-                },
-              ),
-            ],
+                  ),
+              ],
+            ),
           ),
           generateSection(
             title: appLocalizations.options,

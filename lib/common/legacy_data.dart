@@ -166,7 +166,7 @@ LegacyDataImport? get lastLegacyDataImport => _lastImport;
 
 /// Must run before anything opens the data directory.
 Future<void> importLegacyData(String targetPath) async {
-  if (safeModeBuild ||
+  if (developerBuild ||
       !(Platform.isLinux || Platform.isMacOS || Platform.isWindows)) {
     return;
   }

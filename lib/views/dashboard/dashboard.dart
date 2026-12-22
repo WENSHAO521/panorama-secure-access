@@ -12,7 +12,6 @@ import 'edit.dart';
 import 'layout.dart';
 import 'style.dart';
 import 'widget_registry.dart';
-import 'widgets/core_status_button.dart';
 import 'widgets/live_status.dart';
 import 'widgets/widgets.dart';
 
@@ -63,10 +62,6 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           ? appLocalizations.editDashboard
           : appLocalizations.dashboard,
       statusActions: [if (!editing) const LiveStatusButton()],
-      actions: [
-        if (!editing && ref.watch(separateCoreProvider))
-          const CoreStatusButton(),
-      ],
       confirmationAction: editing
           ? IconButtonData(
               glyph: AppGlyphs.check,

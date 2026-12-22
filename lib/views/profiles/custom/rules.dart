@@ -160,6 +160,7 @@ class _CustomRulesViewState extends ConsumerState<CustomRulesView> {
               isEditing: isEditing,
               isSelected: isSelected,
               rule: rule,
+              meshOutbounds: ref.watch(meshOutboundsProvider),
               onSelected: onToggleSelected,
               onEdit: (rule) {
                 _handleAddOrUpdate(rule: rule);
@@ -382,7 +383,7 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
             final groupTypes = {
               for (final item
                   in profileData?.proxyGroups ?? const <ProxyGroup>[])
-                item.name: item.type.name,
+                item.name: item.type.label(context.appLocalizations),
             };
             final named = profileData?.namedProxies ?? const <String>{};
             final proxyTypes = {
@@ -538,12 +539,9 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
     final rule = ref.watch(ruleProvider);
     return Scaffold(
       confirmationAction: customSaveAction(context, onPressed: _handleSave),
-      body: ListView(
+      body: SectionsView(
         shrinkWrap: true,
-        padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
-          bottom: 20 + context.bottomInset,
-          top: context.sectionsTopPadding,
-        ),
+        bottom: 20,
         children: [
           generateSection(
             title: appLocalizations.basicInfo,

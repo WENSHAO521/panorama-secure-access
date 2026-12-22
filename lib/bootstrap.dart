@@ -49,7 +49,6 @@ class Bootstrap {
     windowPort = window;
     trayPort = appTray;
     navigationPort = navigation;
-    logPort = globalState.addLog;
     final dynamicColor = await _initDynamicColor();
     return _initData(version, dynamicColor);
   }
@@ -195,6 +194,7 @@ class Bootstrap {
     await _offerLinuxHelper();
     await _handleLegacyInstalls();
     await _checkConflicts();
+    logPort = globalState.addLog;
     await _container.read(coreActionProvider.notifier).startCore();
     try {
       if (!_bootDecision.isDegraded) {
@@ -214,7 +214,7 @@ class Bootstrap {
   /// Before the first Core start, so a release still installed under
   /// FlClash's identifiers does not hold the TUN or ports this one needs.
   Future<void> _handleLegacyInstalls() async {
-    if (safeModeBuild) {
+    if (developerBuild) {
       return;
     }
     final silent = _container.read(appSettingProvider).silentLaunch;
@@ -242,7 +242,7 @@ class Bootstrap {
   /// Another client on the mixed port would receive the traffic the system
   /// proxy sends there while this app reports itself connected.
   Future<void> _checkConflicts() async {
-    if (!system.isDesktop || safeModeBuild) {
+    if (!system.isDesktop || developerBuild) {
       return;
     }
     final free = await startupChecks.checkConflicts(
@@ -260,7 +260,7 @@ class Bootstrap {
   Future<void> _offerLinuxHelper() async {
     final linuxHelper = linux;
     if (linuxHelper == null ||
-        safeModeBuild ||
+        developerBuild ||
         _container.read(appSettingProvider).silentLaunch ||
         await preferences.getLinuxHelperOffered()) {
       return;

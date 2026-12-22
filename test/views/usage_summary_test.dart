@@ -2,6 +2,7 @@ import 'package:fl_clash/database/usage.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/usage_period.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
+import 'package:fl_clash/views/usage/usage_bars.dart';
 import 'package:fl_clash/views/usage/usage_summary.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

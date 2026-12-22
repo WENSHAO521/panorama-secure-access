@@ -7,7 +7,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart' show ProxyState;
 import 'package:proxy/proxy.dart';
 
-final proxy = system.isDesktop && !safeModeBuild ? Proxy() : null;
+final proxy = system.isDesktop && !developerBuild ? Proxy() : null;
 
 final systemProxyQueue = proxy == null ? null : SystemProxyQueue(proxy!);
 

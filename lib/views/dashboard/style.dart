@@ -23,6 +23,8 @@ class DashboardColors {
   factory DashboardColors.of(BuildContext context) {
     final colorScheme = context.colorScheme;
     final card = SurfaceLevel.card.colorOf(colorScheme);
+    // The saturated green is no pigment of the star chart.
+    final star = StarChartScope.of(context);
     return DashboardColors._(
       page: SurfaceLevel.page.colorOf(colorScheme),
       card: card,
@@ -35,8 +37,10 @@ class DashboardColors {
         card,
       ),
       ok: colorScheme.success,
-      okFill: colorScheme.successFill,
-      onOkFill: colorScheme.onSuccessFill,
+      okFill: star ? colorScheme.successContainer : colorScheme.successFill,
+      onOkFill: star
+          ? colorScheme.onSuccessContainer
+          : colorScheme.onSuccessFill,
       warn: colorScheme.warning,
       warnFill: colorScheme.warningFill,
       onWarnFill: colorScheme.onWarningFill,

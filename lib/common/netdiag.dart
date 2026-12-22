@@ -1,5 +1,5 @@
-import 'package:rust_api/netdiag.dart' as native;
-import 'package:rust_api/netdiag.dart'
+import 'package:native/netdiag.dart' as native;
+import 'package:native/netdiag.dart'
     show
         DnsApplyRoute,
         FailureKind,
@@ -9,7 +9,7 @@ import 'package:rust_api/netdiag.dart'
         ProbeFailure,
         ProbeStage;
 
-export 'package:rust_api/netdiag.dart'
+export 'package:native/netdiag.dart'
     show
         DnsApplyRoute,
         FailureKind,

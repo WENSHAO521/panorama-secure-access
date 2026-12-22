@@ -5,21 +5,21 @@
       "name": "FlClash app",
       "repo": "concord-net/FlClash",
       "branch": "main",
-      "reviewed": "dc3f620159197a3bfeb99f6d70185266d314de42",
-      "note": "v0.9.6 (Concord core) is ported. Upstream commits arrive large and mixed; port by reading diffs, not cherry-pick."
+      "reviewed": "d488ab617865816df06690b39a98f5a14c9b7f46",
+      "note": "v0.9.7 is ported. Upstream commits arrive large and mixed; port by reading diffs, not cherry-pick."
     },
     {
       "name": "Concord core (submodule concord)",
       "repo": "concord-net/concord",
       "branch": "main",
-      "reviewed": "1a5fa60285bc2a864a5cd539c55a81f13b31eba0",
+      "reviewed": "75f4014f32e149732979cf167485820199263400",
       "note": "Pinned as upstream FlClash pins it; bump together with the FlClash port that moves the pin."
     },
     {
       "name": "prism_ui (via WENSHAO521/PSG_psa_ui)",
       "repo": "chen08209/prism_ui",
       "branch": "main",
-      "reviewed": "be311026e8951345a39a9152559aa924fd9dc021",
+      "reviewed": "c661c8040033daac613f12e8bedae0f4d061e69f",
       "note": "Our submodule plugins/prism_ui points at the WENSHAO521/PSG_psa_ui mirror; port upstream commits there first, then bump the pin."
     }
   ]

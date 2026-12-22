@@ -18,7 +18,7 @@ Future<void> showGroupTypeOptions(BuildContext context, WidgetRef ref) async {
       builder: (context) => SelectionSheet<GroupType>(
         title: context.appLocalizations.proxyType,
         sections: [SelectionSection(items: GroupType.selectableValues)],
-        labelBuilder: (item) => item.name,
+        labelBuilder: (item) => item.label(context.appLocalizations),
         selectedOf: (ref) =>
             ref.watch(proxyGroupProvider.select((state) => state.type)),
         onSelected: (item) => Navigator.of(context).pop(item),
@@ -363,7 +363,7 @@ class GroupTypeFieldRow extends StatelessWidget {
         children: [
           Flexible(
             child: Text(
-              type.name,
+              type.label(appLocalizations),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
