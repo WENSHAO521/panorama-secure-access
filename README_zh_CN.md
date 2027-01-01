@@ -141,14 +141,3 @@ dart setup.dart android   # 或 windows、macos、linux
 Panorama Secure Access 以 [GPL-3.0 协议](LICENSE)发布。
 
 基于 [FlClash](https://github.com/chen08209/FlClash)（chen08209，GPL-3.0）。
-
-### 内置字体
-
-| 字体 | 用途 | 许可证 |
-| --- | --- | --- |
-| [Noto Sans SC / TC / JP / KR](https://github.com/notofonts/noto-cjk) | 界面正文，按语言选用（简体、繁体中文、日文、韩文，也覆盖拉丁、希腊、西里尔字母） | [SIL 开源字体许可证 1.1](assets/fonts/Noto-OFL.txt) |
-| [Noto Serif SC / TC / JP / KR](https://github.com/notofonts/noto-cjk) | 星图标题，按语言选用 | [SIL 开源字体许可证 1.1](assets/fonts/Noto-OFL.txt) |
-| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | 代码与日志 | SIL 开源字体许可证 1.1 |
-| [Twemoji Mozilla](https://github.com/mozilla/twemoji-colr) | 表情与旗帜 | 图形 CC BY 4.0（Twitter），字体 Apache 2.0 |
-
-Noto 字体为 `tool/subset_fonts.py` 生成的常用字子集。
