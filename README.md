@@ -153,14 +153,3 @@ Starring the repository is the easiest way to support the project. Bugs and feat
 Panorama Secure Access is released under the [GPL-3.0 license](LICENSE).
 
 Based on [FlClash](https://github.com/chen08209/FlClash) by chen08209 (GPL-3.0).
-
-### Bundled fonts
-
-| Font | Use | License |
-| --- | --- | --- |
-| [Noto Sans SC / TC / JP / KR](https://github.com/notofonts/noto-cjk) | App text, by language (Simplified and Traditional Chinese, Japanese, Korean; Latin, Greek and Cyrillic too) | [SIL Open Font License 1.1](assets/fonts/Noto-OFL.txt) |
-| [Noto Serif SC / TC / JP / KR](https://github.com/notofonts/noto-cjk) | Star-chart titles, by language | [SIL Open Font License 1.1](assets/fonts/Noto-OFL.txt) |
-| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | Code and logs | SIL Open Font License 1.1 |
-| [Twemoji Mozilla](https://github.com/mozilla/twemoji-colr) | Emoji and flags | Graphics CC BY 4.0 (Twitter), font Apache 2.0 |
-
-The Noto fonts are subsets built by `tool/subset_fonts.py`.

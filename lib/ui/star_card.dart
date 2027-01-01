@@ -5,7 +5,7 @@ import 'package:prism_ui/prism_ui.dart' as prism show Card;
 import 'star_chart.dart';
 
 /// prism_ui's card, framed under the star-chart look; a selected card's frame
-/// turns gilt.
+/// takes the accent. Inside another frame only a selected card draws one.
 class Card extends StatelessWidget {
   const Card({
     super.key,
@@ -69,7 +69,12 @@ class Card extends StatelessWidget {
       fill: fill,
       child: child,
     );
-    if (!framed || isError || !StarChartScope.of(context)) {
+    final selected = isSelected && !fillsSelection;
+    final nested = StarFrameScope.of(context);
+    if (!framed ||
+        isError ||
+        (nested && !selected) ||
+        !StarChartScope.of(context)) {
       return card;
     }
     final borderRadius = switch (shape) {
@@ -78,20 +83,30 @@ class Card extends StatelessWidget {
       ),
       _ => AppRadius.all(radius ?? AppCorner.md),
     };
-    final selected = isSelected && !fillsSelection;
-    final brightness = context.colorScheme.brightness;
+    final colorScheme = context.colorScheme;
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: StarFrameDecoration(
         radius: borderRadius,
-        inner: frameInner && !fillsSelection,
+        inner: frameInner && !fillsSelection && !nested,
         color: selected
-            ? StarChartColors.chosenHairlineOf(brightness)
-            : StarChartColors.hairlineOf(brightness),
+            ? StarChartColors.chosenHairlineOf(colorScheme)
+            : StarChartColors.hairlineOf(colorScheme),
       ),
-      child: card,
+      child: StarFrameScope(child: card),
     );
   }
+}
+
+/// Marks what lies inside a frame, so a card or row there adds none of its own.
+class StarFrameScope extends InheritedWidget {
+  const StarFrameScope({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<StarFrameScope>() != null;
+
+  @override
+  bool updateShouldNotify(StarFrameScope oldWidget) => false;
 }
 
 /// Frames a hand-made card surface under the star-chart look.
@@ -118,7 +133,7 @@ class StarFramed extends StatelessWidget {
     if (!StarChartScope.of(context)) {
       return child;
     }
-    final brightness = context.colorScheme.brightness;
+    final colorScheme = context.colorScheme;
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: StarFrameDecoration(
@@ -127,10 +142,10 @@ class StarFramed extends StatelessWidget {
         openTop: openTop,
         openBottom: openBottom,
         color: chosen
-            ? StarChartColors.chosenHairlineOf(brightness)
-            : StarChartColors.hairlineOf(brightness),
+            ? StarChartColors.chosenHairlineOf(colorScheme)
+            : StarChartColors.hairlineOf(colorScheme),
       ),
-      child: child,
+      child: StarFrameScope(child: child),
     );
   }
 }

@@ -21,6 +21,8 @@ Read these only when the task touches their area:
   profile, or asks for an Android VPN restart.
 - [.agents/surfaces.md](.agents/surfaces.md): fill levels, selection and status colors, and the few borders that
   remain, for any change to how a surface is colored.
+- [.agents/star-chart.md](.agents/star-chart.md): the star-chart look (星官箋): its palette, frames, serif titles and
+  star motifs, and where it departs from `surfaces.md`.
 - [.agents/ios-measurements.md](.agents/ios-measurements.md): measured iOS values the iOS-style surfaces and motion
   follow, and the deliberate deviations from them.
 - [.agents/agent-config.md](.agents/agent-config.md): where agent guidance belongs, the repo skills in

@@ -4,6 +4,9 @@ FlClash draws structure with fills and keeps color for state. A surface stands o
 lightness, never by a border. Color appears where something is selected, on, failing, or the one action a screen is
 for. The dashboard set this direction; every other screen follows it, and components give up tonal container fills.
 
+The star-chart look (星官箋), on by default, adds frames, gilt and serif titles on top of this. Those exceptions, and
+only those, are in [star-chart.md](star-chart.md).
+
 ## Levels
 
 `SurfaceLevel` in `plugins/prism_ui/lib/surface.dart` names four depths. Each surface takes the level one deeper than the one

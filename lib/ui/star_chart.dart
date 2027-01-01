@@ -3,26 +3,34 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-import 'fonts.dart';
-
 /// The star-chart look (星官箋): ink-indigo night and rice paper, gilt (泥金)
 /// for the accent, malachite (石綠) for health, cinnabar (朱砂) for errors.
 abstract final class StarChartColors {
   static const gold = Color(0xFFD8B66C);
   static const goldBright = Color(0xFFF2DCA0);
   static const goldInk = Color(0xFF9C7420);
+
+  /// [goldInk] ground darker: text on the light page, cards and blocks, and a
+  /// fill under white text, keep 4.5:1 with it.
+  static const goldText = Color(0xFF7E5B16);
   static const violet = Color(0xFFB3A0EC);
   static const violetInk = Color(0xFF5B3FB8);
 
+  /// The gilt of the painted motifs, which keep it under any accent.
   static Color giltOf(Brightness brightness) =>
       brightness == Brightness.dark ? gold : goldInk;
 
-  static Color hairlineOf(Brightness brightness) =>
-      giltOf(brightness).withValues(alpha: 0.24);
+  /// The accent of the lines, icons and switches round the app: the gilt under
+  /// the default 泥金, else the accent the user picked, so the two never clash.
+  static Color markOf(ColorScheme colorScheme) =>
+      colorScheme.primary == goldText ? goldInk : colorScheme.primary;
 
-  /// The frame of a selected box, which the gilt marks as chosen.
-  static Color chosenHairlineOf(Brightness brightness) =>
-      giltOf(brightness).withValues(alpha: 0.72);
+  static Color hairlineOf(ColorScheme colorScheme) =>
+      markOf(colorScheme).withValues(alpha: 0.24);
+
+  /// The frame of a selected box, which the accent marks as chosen.
+  static Color chosenHairlineOf(ColorScheme colorScheme) =>
+      markOf(colorScheme).withValues(alpha: 0.72);
 
   static Color starOf(Brightness brightness) => brightness == Brightness.dark
       ? const Color(0xFFF3E6C0)
@@ -64,7 +72,7 @@ extension StarChartScheme on ColorScheme {
           inversePrimary: StarChartColors.goldInk,
         )
       : copyWith(
-          primary: StarChartColors.goldInk,
+          primary: StarChartColors.goldText,
           onPrimary: const Color(0xFFFFFFFF),
           primaryContainer: const Color(0xFFF0E2BE),
           onPrimaryContainer: const Color(0xFF4A3608),
@@ -91,18 +99,14 @@ extension StarChartScheme on ColorScheme {
         );
 }
 
-/// Serif faces under the star-chart look: a bundled one, then those a platform
-/// may ship. Titles put [HanFont.serifFor] the locale first; the star plate
-/// draws only the twelve branches, so it keeps this one face in every locale.
+/// Serif faces for titles under the star-chart look. None is bundled: a
+/// platform that ships none, as Windows, draws titles in the app's own font.
 const starChartSerifFamilies = [
-  'NotoSerifSC',
   'Noto Serif CJK TC',
   'Noto Serif TC',
   'Source Han Serif TC',
   'Songti TC',
   'STSong',
-  'PMingLiU',
-  'MingLiU',
   'Noto Serif CJK SC',
   'Noto Serif',
   'serif',
@@ -137,24 +141,16 @@ class StarChartScope extends InheritedModel<StarChartAspect> {
       )?.lit ??
       false;
 
-  static TextStyle titleOf(BuildContext context, TextStyle style) {
-    if (!of(context)) {
-      return style;
-    }
-    final serif = HanFont.serifFor([
-      ?Localizations.maybeLocaleOf(context),
-      ...WidgetsBinding.instance.platformDispatcher.locales,
-    ]);
-    return style.copyWith(
-      fontFamily: serif.first,
-      fontFamilyFallback: [
-        ...serif.skip(1),
-        ...starChartSerifFamilies.skip(1),
-        ...?style.fontFamilyFallback,
-      ],
-      letterSpacing: (style.fontSize ?? 14) * 0.06,
-    );
-  }
+  static TextStyle titleOf(BuildContext context, TextStyle style) => of(context)
+      ? style.copyWith(
+          fontFamily: starChartSerifFamilies.first,
+          fontFamilyFallback: [
+            ...starChartSerifFamilies.skip(1),
+            ...?style.fontFamilyFallback,
+          ],
+          letterSpacing: (style.fontSize ?? 14) * 0.06,
+        )
+      : style;
 
   @override
   bool updateShouldNotify(StarChartScope oldWidget) =>
