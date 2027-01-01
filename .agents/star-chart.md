@@ -55,7 +55,13 @@ stand out from its page.
 `StarChartScope.titleOf` turns a style into a serif title. Use it for page titles, section titles, dashboard card
 and row titles, and the live status message's title. Body text, labels, buttons, values and figures stay in the app's
 sans, and a figure in tabular digits: serif strokes thin out at small sizes. Start from an `AppTextStyle` and never set
-the family at a call site. The plate's twelve branches are drawn by `starPlateGlyphs`.
+the family at a call site.
+
+`HanFont` in `lib/ui/fonts.dart` picks the bundled Noto pair, sans and serif, for the locale: Simplified or Traditional
+Chinese, Japanese or Korean first, then the other three for characters its subset lacks, then the system's fonts. The
+serif is bundled in one weight, semibold. The star plate is the exception: `starPlateGlyphs` draws its twelve branches
+in `NotoSerifSC` under every locale. New UI text may need characters the subsets lack; `tool/subset_fonts.py` rebuilds
+them.
 
 ## Motifs
 
