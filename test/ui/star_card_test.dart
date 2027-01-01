@@ -7,6 +7,12 @@ import 'package:prism_ui/prism_ui.dart' as prism show Card;
 
 import '../helpers/test_app.dart';
 
+ColorScheme _scheme(Brightness brightness, [Color? seed]) => appColorScheme(
+  seedColor: seed ?? StarChartColors.goldInk,
+  brightness: brightness,
+  style: AppColorStyle.xingGuan,
+);
+
 Future<void> _pump(
   WidgetTester tester,
   Widget child, {
@@ -17,13 +23,7 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  final theme = ThemeData(
-    colorScheme: appColorScheme(
-      seedColor: StarChartColors.goldInk,
-      brightness: brightness,
-      style: AppColorStyle.xingGuan,
-    ),
-  );
+  final theme = ThemeData(colorScheme: _scheme(brightness));
   final container = ProviderContainer();
   addTearDown(container.dispose);
   globalState.container = container;
@@ -81,11 +81,11 @@ void main() {
     );
     const brightness = Brightness.dark;
     final plain = _frameOf(tester, find.text('plain'))!;
-    expect(plain.color, StarChartColors.hairlineOf(brightness));
+    expect(plain.color, StarChartColors.hairlineOf(_scheme(brightness)));
     expect(plain.inner, isTrue);
     expect(
       _frameOf(tester, find.text('chosen'))!.color,
-      StarChartColors.chosenHairlineOf(brightness),
+      StarChartColors.chosenHairlineOf(_scheme(brightness)),
     );
     expect(_frameOf(tester, find.text('tile'))!.inner, isFalse);
     expect(tester.takeException(), isNull);
@@ -108,7 +108,49 @@ void main() {
     final frame = _frameOf(tester, find.text('tab'))!;
     expect(frame.radius, AppRadius.full);
     expect(frame.inner, isFalse);
-    expect(frame.color, StarChartColors.hairlineOf(Brightness.light));
+    expect(frame.color, StarChartColors.hairlineOf(_scheme(Brightness.light)));
+  });
+
+  testWidgets('a card inside a frame draws one only once chosen', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const Card(
+        child: Column(
+          children: [
+            Card(child: Text('plain')),
+            Card(isSelected: true, child: Text('chosen')),
+          ],
+        ),
+      ),
+    );
+    int framesOf(String text) => find
+        .ancestor(
+          of: find.text(text),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is DecoratedBox &&
+                widget.decoration is StarFrameDecoration,
+          ),
+        )
+        .evaluate()
+        .length;
+    expect(framesOf('plain'), 1);
+    expect(framesOf('chosen'), 2);
+    expect(_frameOf(tester, find.text('chosen'))!.inner, isFalse);
+  });
+
+  test('lines and marks follow an accent other than the default gold', () {
+    const green = Color(0xFF3D7A5D);
+    for (final brightness in Brightness.values) {
+      final scheme = _scheme(brightness, green);
+      expect(StarChartColors.markOf(scheme), scheme.primary);
+      expect(
+        StarChartColors.markOf(_scheme(brightness)),
+        StarChartColors.giltOf(brightness),
+      );
+    }
   });
 
   testWidgets('an error card, a nested card and the classic look stay '
@@ -197,7 +239,10 @@ void main() {
     await _pump(tester, framed());
     final frame = _frameOf(tester, find.text('box'))!;
     expect(frame.openTop, isTrue);
-    expect(frame.color, StarChartColors.chosenHairlineOf(Brightness.dark));
+    expect(
+      frame.color,
+      StarChartColors.chosenHairlineOf(_scheme(Brightness.dark)),
+    );
 
     await _pump(tester, framed(), enabled: false);
     expect(_frameOf(tester, find.text('box')), isNull);

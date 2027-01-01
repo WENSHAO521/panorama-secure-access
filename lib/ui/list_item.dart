@@ -231,15 +231,13 @@ class ListItem<T> extends StatelessWidget {
        trailing = null,
        onTap = null;
 
-  /// Gilt leading icons under the star-chart look, as on its dashboard cards.
+  /// Accented leading icons under the star-chart look, as on its dashboard cards.
   static Widget? _starLeading(BuildContext context, Widget? leading) {
     if (leading == null || !StarChartScope.of(context)) {
       return leading;
     }
     return IconTheme.merge(
-      data: IconThemeData(
-        color: StarChartColors.giltOf(context.colorScheme.brightness),
-      ),
+      data: IconThemeData(color: StarChartColors.markOf(context.colorScheme)),
       child: leading,
     );
   }

@@ -191,20 +191,19 @@ void main() {
     await tester.pumpWidget(_sheet(_list()));
     await tester.pumpAndSettle();
 
-    final cover = tester.widget<DecoratedBox>(
-      find
-          .descendant(
-            of: find.ancestor(
-              of: find.byType(SheetToolBar),
-              matching: find.byType(FloatingHeader),
-            ),
-            matching: find.byType(DecoratedBox),
-          )
-          .first,
+    final header = find.ancestor(
+      of: find.byType(SheetToolBar),
+      matching: find.byType(FloatingHeader),
     );
-    final gradient = (cover.decoration as BoxDecoration).gradient;
-    expect(gradient, isA<LinearGradient>());
-    expect(gradient!.colors.map((color) => color.a), everyElement(lessThan(1)));
+    final painter = tester
+        .widgetList<CustomPaint>(
+          find.descendant(of: header, matching: find.byType(CustomPaint)),
+        )
+        .map((paint) => paint.painter)
+        .whereType<HeaderScrimPainter>()
+        .single;
+    final gradient = painter.gradientOf(tester.getSize(header).height);
+    expect(gradient.colors.map((color) => color.a), everyElement(lessThan(1)));
   });
 
   for (final type in [null, SheetType.page, SheetType.sideSheet]) {

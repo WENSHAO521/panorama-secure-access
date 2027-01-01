@@ -25,7 +25,7 @@ import 'package:prism_ui/prism_ui.dart'
 import 'star_card.dart';
 import 'star_chart.dart';
 
-/// prism_ui's section title; under the star-chart look a serif title in gilt
+/// prism_ui's section title; under the star-chart look a serif title in the accent
 /// with a ruled line running from it, as a letter paper's heading.
 class ListHeader extends StatelessWidget {
   const ListHeader({
@@ -66,7 +66,7 @@ class ListHeader extends StatelessWidget {
       context,
     ).textHeight(AppTextStyle.headline);
     final overhang = (_actionSize.button - lineHeight) / 2;
-    final brightness = context.colorScheme.brightness;
+    final colorScheme = context.colorScheme;
     final grouped = actions.length > 1 ? actions.take(2) : null;
     final gap = math.max(0.0, inset.top - overhang);
     final header = Padding(
@@ -94,15 +94,16 @@ class ListHeader extends StatelessWidget {
                         title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: StarChartScope.titleOf(context, style).copyWith(
-                          color: StarChartColors.giltTextOf(brightness),
-                        ),
+                        style: StarChartScope.titleOf(
+                          context,
+                          style,
+                        ).copyWith(color: colorScheme.primary),
                       ),
                     ),
                     Expanded(
                       child: Container(
                         height: 0.8,
-                        color: StarChartColors.hairlineOf(brightness),
+                        color: StarChartColors.hairlineOf(colorScheme),
                       ),
                     ),
                   ],
@@ -206,7 +207,7 @@ class ListFooter extends StatelessWidget {
 
 StarFrameDecoration _groupFrameOf(BuildContext context) => StarFrameDecoration(
   radius: AppRadius.all(AppCorner.xl),
-  color: StarChartColors.hairlineOf(context.colorScheme.brightness),
+  color: StarChartColors.hairlineOf(context.colorScheme),
 );
 
 /// prism_ui's grouped rows, framed under the star-chart look.
@@ -226,7 +227,7 @@ class _StarGroup extends StatelessWidget {
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: _groupFrameOf(context),
-      child: _FramedGroup(child: child),
+      child: StarFrameScope(child: child),
     );
   }
 }
@@ -321,20 +322,9 @@ class _StarSliverGroup extends StatelessWidget {
     return DecoratedSliver(
       position: DecorationPosition.foreground,
       decoration: _groupFrameOf(context),
-      sliver: _FramedGroup(child: sliver),
+      sliver: StarFrameScope(child: sliver),
     );
   }
-}
-
-/// Marks rows whose group already carries the frame.
-class _FramedGroup extends InheritedWidget {
-  const _FramedGroup({required super.child});
-
-  static bool of(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<_FramedGroup>() != null;
-
-  @override
-  bool updateShouldNotify(_FramedGroup oldWidget) => false;
 }
 
 /// Frames a grouped row by its place in the group, so the rows of a list
@@ -349,7 +339,7 @@ class _RowFrame extends StatelessWidget {
     final position = ItemPositionProvider.of(context)?.position;
     if (position == null ||
         !StarChartScope.of(context) ||
-        _FramedGroup.of(context)) {
+        StarFrameScope.of(context)) {
       return child;
     }
     return StarFramed(

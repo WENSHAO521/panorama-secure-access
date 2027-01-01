@@ -22,16 +22,18 @@ core runs; only what brightens with it reads that.
 
 | Name                            | Use                                                                   |
 |---------------------------------|-----------------------------------------------------------------------|
-| `giltOf`                        | lines, icons and marks; 3:1 on the light page, so never text          |
-| `giltTextOf`                    | section titles                                                        |
+| `markOf`                        | icons, switches and lines: gilt under the default, else the accent     |
 | `hairlineOf`                    | a frame or ruled line at rest                                         |
 | `chosenHairlineOf`              | the frame of the selected box                                         |
 | `goldInk`                       | the default seed, which `appColorScheme` recognizes; not a text color |
-| `goldText`                      | light `primary`: links, checks, filled buttons                        |
+| `goldText`                      | light `primary`: section titles, links, checks, filled buttons        |
+| `giltOf`                        | the painted motifs, which stay gold under any accent                  |
 | `StarPalette` (`star_badge.dart`) | the painted stars of the dashboard: gold for download, violet for upload |
 
 - Text keeps 4.5:1 on the page and on a card in both modes, and so does the text on `primary`.
   `test/ui/star_chart_test.dart` checks the default palette; a user's own seed is not covered.
+- Frames, icons, switches and section titles follow the accent the user picked, so a green theme has no gold lines
+  beside green buttons. Only the painted motifs (the plate, the stars, the backdrop) stay gold.
 - Errors take `ColorScheme.error` (朱砂) and success the scheme's status roles, never a gilt or violet.
 - Ordinary widgets take a `ColorScheme` role or a name above. A hex literal belongs only to these palettes and to a
   painter's own shading, such as the plate's disc or a gloss.
@@ -44,7 +46,8 @@ stand out from its page.
 
 - `Card` and the grouped lists of `lib/ui/star_list.dart` frame themselves. A hand-made card surface takes
   `StarFramed`. Import `package:fl_clash/ui/ui.dart`, which hides the `prism_ui` names these replace.
-- One frame per box. A card nested in a framed box passes `framed: false`; rows inside a framed group draw none.
+- One frame per box. `StarFrameScope` marks what lies inside a frame, and a `Card` or row there draws none; a
+  selected card keeps a single line in the accent. `framed: false` turns a card's own frame off.
 - A small tile in a grid keeps the edge alone, `frameInner: false`; a proxy tile gains the inner line while in use.
 - Two boxes that read as one, a header over its rows, use `openTop` and `openBottom`.
 - An error card has no frame, because `errorContainer` already marks it.
@@ -57,11 +60,10 @@ and row titles, and the live status message's title. Body text, labels, buttons,
 sans, and a figure in tabular digits: serif strokes thin out at small sizes. Start from an `AppTextStyle` and never set
 the family at a call site.
 
-`HanFont` in `lib/ui/fonts.dart` picks the bundled Noto pair, sans and serif, for the locale: Simplified or Traditional
-Chinese, Japanese or Korean first, then the other three for characters its subset lacks, then the system's fonts. The
-serif is bundled in one weight, semibold. The star plate is the exception: `starPlateGlyphs` draws its twelve branches
-in `NotoSerifSC` under every locale. New UI text may need characters the subsets lack; `tool/subset_fonts.py` rebuilds
-them.
+The app bundles no text font. Body text is the system's, or the one the user picks, and titles take the first serif of
+`starChartSerifFamilies` the platform ships. Add no old system serif such as PMingLiU to that list: where no good one
+exists, as on Windows, titles fall back to the body font. Bundled Noto fonts were tried and taken out at the user's
+request.
 
 ## Motifs
 

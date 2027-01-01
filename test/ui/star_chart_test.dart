@@ -160,7 +160,10 @@ void main() {
       }
       final title = tester.widget<Text>(find.text('Switches'));
       expect(title.style?.fontFamily, starChartSerifFamilies.first);
-      expect(title.style?.color, StarChartColors.giltTextOf(brightness));
+      expect(
+        title.style?.color,
+        tester.element(find.text('Switches')).colorScheme.primary,
+      );
 
       final toggle = find.byType(YaoSwitch).first;
       expect(tester.widget<YaoSwitch>(toggle).value, isFalse);
@@ -183,8 +186,6 @@ void main() {
       final page = dark ? scheme.surface : scheme.surfaceContainer;
       final card = dark ? scheme.surfaceContainer : scheme.surfaceBright;
       final pairs = {
-        'title on page': (StarChartColors.giltTextOf(brightness), page),
-        'title on card': (StarChartColors.giltTextOf(brightness), card),
         'primary on page': (scheme.primary, page),
         'primary on card': (scheme.primary, card),
         'text on primary': (scheme.onPrimary, scheme.primary),
