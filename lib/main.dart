@@ -5,7 +5,13 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/pages/error.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
+    show
+        LicenseEntry,
+        LicenseEntryWithLineBreaks,
+        LicenseRegistry,
+        TargetPlatform,
+        defaultTargetPlatform;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:native/native.dart';
@@ -24,6 +30,7 @@ void main(List<String> args) {
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
+      LicenseRegistry.addLicense(_bundledFontLicenses);
       // Package icons are the only images held; the default 100 MB cap would
       // keep every icon of a long app list decoded.
       PaintingBinding.instance.imageCache.maximumSizeBytes = 32 << 20;
@@ -105,4 +112,14 @@ Widget initFailureApp(Object error, StackTrace stack) {
 Future<void> _exitAfterInitFailure() async {
   await system.exit();
   window?.forceExit();
+}
+
+/// The bundled Noto fonts (SC, TC, JP, KR) ship under the OFL, which asks for its text to go
+/// with them.
+Stream<LicenseEntry> _bundledFontLicenses() async* {
+  final text = await rootBundle.loadString('assets/fonts/Noto-OFL.txt');
+  yield LicenseEntryWithLineBreaks(const [
+    'Noto Sans SC',
+    'Noto Serif SC',
+  ], text);
 }

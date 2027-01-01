@@ -13,7 +13,7 @@
       "repo": "concord-net/concord",
       "branch": "main",
       "reviewed": "75f4014f32e149732979cf167485820199263400",
-      "note": "Pinned as upstream FlClash pins it; bump together with the FlClash port that moves the pin."
+      "note": "Pinned at our fork with upstream fixes through c6d556a cherry-picked where they keep our API (concord PR #5). Upstream v0.1.1+ removed config.decrypt, convert.subscription, profile.preview/clearEffect and recipes (moved to the v0.9.8 host); full merge waits for the app's v0.9.8 migration."
     },
     {
       "name": "prism_ui (via WENSHAO521/PSG_psa_ui)",
