@@ -56,7 +56,7 @@ bool mitmFeature = const bool.fromEnvironment('FEATURE_MITM');
 
 const disclaimerVersion = 2;
 
-String _privateSocketPath() => privateSocketPath(
+String _privateSocketPath() => _socketPathFor(
   isLinux: Platform.isLinux,
   environment: Platform.environment,
   systemTemp: Directory.systemTemp.path,
@@ -69,8 +69,7 @@ String _privateSocketPath() => privateSocketPath(
 /// Core never started. macOS therefore uses a short folder and, when even that
 /// does not fit, a per-user folder under /tmp. Linux keeps its layout: the
 /// Helper accepts only those directories.
-@visibleForTesting
-String privateSocketPath({
+String _socketPathFor({
   required bool isLinux,
   required Map<String, String> environment,
   required String systemTemp,
