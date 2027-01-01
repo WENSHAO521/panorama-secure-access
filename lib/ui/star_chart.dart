@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
+import 'fonts.dart';
+
 /// The star-chart look (星官箋): ink-indigo night and rice paper, gilt (泥金)
 /// for the accent, malachite (石綠) for health, cinnabar (朱砂) for errors.
 abstract final class StarChartColors {
@@ -89,9 +91,11 @@ extension StarChartScheme on ColorScheme {
         );
 }
 
-/// Serif faces, Traditional Chinese first, for titles under the star-chart
-/// look. None is bundled: each platform ships one of these.
+/// Serif faces under the star-chart look: a bundled one, then those a platform
+/// may ship. Titles put [HanFont.serifFor] the locale first; the star plate
+/// draws only the twelve branches, so it keeps this one face in every locale.
 const starChartSerifFamilies = [
+  'NotoSerifSC',
   'Noto Serif CJK TC',
   'Noto Serif TC',
   'Source Han Serif TC',
@@ -133,16 +137,24 @@ class StarChartScope extends InheritedModel<StarChartAspect> {
       )?.lit ??
       false;
 
-  static TextStyle titleOf(BuildContext context, TextStyle style) => of(context)
-      ? style.copyWith(
-          fontFamily: starChartSerifFamilies.first,
-          fontFamilyFallback: [
-            ...starChartSerifFamilies.skip(1),
-            ...?style.fontFamilyFallback,
-          ],
-          letterSpacing: (style.fontSize ?? 14) * 0.06,
-        )
-      : style;
+  static TextStyle titleOf(BuildContext context, TextStyle style) {
+    if (!of(context)) {
+      return style;
+    }
+    final serif = HanFont.serifFor([
+      ?Localizations.maybeLocaleOf(context),
+      ...WidgetsBinding.instance.platformDispatcher.locales,
+    ]);
+    return style.copyWith(
+      fontFamily: serif.first,
+      fontFamilyFallback: [
+        ...serif.skip(1),
+        ...starChartSerifFamilies.skip(1),
+        ...?style.fontFamilyFallback,
+      ],
+      letterSpacing: (style.fontSize ?? 14) * 0.06,
+    );
+  }
 
   @override
   bool updateShouldNotify(StarChartScope oldWidget) =>
