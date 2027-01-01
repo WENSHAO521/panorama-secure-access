@@ -38,15 +38,19 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
   ) when cached == inputs) {
     return theme;
   }
-  final family = fontFamily ?? FontFamily.notoSansSC.value;
+  final bundled = HanFont.sansFor(locales);
+  final family = fontFamily ?? bundled.first;
   final theme = ThemeData(
     colorScheme: colorScheme,
     fontFamily: family,
-    fontFamilyFallback: appFontFamilyFallback(
-      platform: defaultTargetPlatform,
-      locales: locales,
-      fontFamily: family,
-    ),
+    fontFamilyFallback: [
+      ...bundled.where((name) => name != family),
+      ...appFontFamilyFallback(
+        platform: defaultTargetPlatform,
+        locales: locales,
+        fontFamily: family,
+      ),
+    ],
   );
   _appThemes[brightness] = (inputs: inputs, theme: theme);
   return theme;

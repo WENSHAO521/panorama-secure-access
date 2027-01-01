@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
+import 'fonts.dart';
+
 /// The star-chart look (星官箋): ink-indigo night and rice paper, gilt (泥金)
 /// for the accent, malachite (石綠) for health, cinnabar (朱砂) for errors.
 abstract final class StarChartColors {
@@ -134,16 +136,24 @@ class StarChartScope extends InheritedModel<StarChartAspect> {
       )?.lit ??
       false;
 
-  static TextStyle titleOf(BuildContext context, TextStyle style) => of(context)
-      ? style.copyWith(
-          fontFamily: starChartSerifFamilies.first,
-          fontFamilyFallback: [
-            ...starChartSerifFamilies.skip(1),
-            ...?style.fontFamilyFallback,
-          ],
-          letterSpacing: (style.fontSize ?? 14) * 0.06,
-        )
-      : style;
+  static TextStyle titleOf(BuildContext context, TextStyle style) {
+    if (!of(context)) {
+      return style;
+    }
+    final serif = HanFont.serifFor([
+      ?Localizations.maybeLocaleOf(context),
+      ...WidgetsBinding.instance.platformDispatcher.locales,
+    ]);
+    return style.copyWith(
+      fontFamily: serif.first,
+      fontFamilyFallback: [
+        ...serif.skip(1),
+        ...starChartSerifFamilies.skip(1),
+        ...?style.fontFamilyFallback,
+      ],
+      letterSpacing: (style.fontSize ?? 14) * 0.06,
+    );
+  }
 
   @override
   bool updateShouldNotify(StarChartScope oldWidget) =>
