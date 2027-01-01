@@ -94,10 +94,9 @@ class ListHeader extends StatelessWidget {
                         title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: StarChartScope.titleOf(
-                          context,
-                          style,
-                        ).copyWith(color: StarChartColors.giltOf(brightness)),
+                        style: StarChartScope.titleOf(context, style).copyWith(
+                          color: StarChartColors.giltTextOf(brightness),
+                        ),
                       ),
                     ),
                     Expanded(

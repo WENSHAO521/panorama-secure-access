@@ -9,11 +9,19 @@ abstract final class StarChartColors {
   static const gold = Color(0xFFD8B66C);
   static const goldBright = Color(0xFFF2DCA0);
   static const goldInk = Color(0xFF9C7420);
+
+  /// [goldInk] ground darker: text on the light page, cards and blocks, and a
+  /// fill under white text, keep 4.5:1 with it.
+  static const goldText = Color(0xFF7E5B16);
   static const violet = Color(0xFFB3A0EC);
   static const violetInk = Color(0xFF5B3FB8);
 
   static Color giltOf(Brightness brightness) =>
       brightness == Brightness.dark ? gold : goldInk;
+
+  /// The gilt of a title; [giltOf] is for lines, marks and icons.
+  static Color giltTextOf(Brightness brightness) =>
+      brightness == Brightness.dark ? gold : goldText;
 
   static Color hairlineOf(Brightness brightness) =>
       giltOf(brightness).withValues(alpha: 0.24);
@@ -62,7 +70,7 @@ extension StarChartScheme on ColorScheme {
           inversePrimary: StarChartColors.goldInk,
         )
       : copyWith(
-          primary: StarChartColors.goldInk,
+          primary: StarChartColors.goldText,
           onPrimary: const Color(0xFFFFFFFF),
           primaryContainer: const Color(0xFFF0E2BE),
           onPrimaryContainer: const Color(0xFF4A3608),

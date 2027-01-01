@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:fl_clash/state.dart';
@@ -119,6 +120,12 @@ Future<void> _pump(
   await tester.pump(const Duration(seconds: 2));
 }
 
+double _contrast(Color a, Color b) {
+  final first = a.computeLuminance();
+  final second = b.computeLuminance();
+  return (math.max(first, second) + 0.05) / (math.min(first, second) + 0.05);
+}
+
 bool _framed(Decoration decoration) => decoration is StarFrameDecoration;
 
 void main() {
@@ -153,7 +160,7 @@ void main() {
       }
       final title = tester.widget<Text>(find.text('Switches'));
       expect(title.style?.fontFamily, starChartSerifFamilies.first);
-      expect(title.style?.color, StarChartColors.giltOf(brightness));
+      expect(title.style?.color, StarChartColors.giltTextOf(brightness));
 
       final toggle = find.byType(YaoSwitch).first;
       expect(tester.widget<YaoSwitch>(toggle).value, isFalse);
@@ -162,6 +169,37 @@ void main() {
       expect(tester.widget<YaoSwitch>(toggle).value, isTrue);
 
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final brightness in Brightness.values) {
+    test('text keeps 4.5:1 on the $brightness palette', () {
+      final scheme = appColorScheme(
+        seedColor: StarChartColors.goldInk,
+        brightness: brightness,
+        style: AppColorStyle.xingGuan,
+      );
+      final dark = brightness == Brightness.dark;
+      final page = dark ? scheme.surface : scheme.surfaceContainer;
+      final card = dark ? scheme.surfaceContainer : scheme.surfaceBright;
+      final pairs = {
+        'title on page': (StarChartColors.giltTextOf(brightness), page),
+        'title on card': (StarChartColors.giltTextOf(brightness), card),
+        'primary on page': (scheme.primary, page),
+        'primary on card': (scheme.primary, card),
+        'text on primary': (scheme.onPrimary, scheme.primary),
+        'label on page': (scheme.onSurfaceVariant, page),
+        'label on card': (scheme.onSurfaceVariant, card),
+        'error on page': (scheme.error, page),
+        'error on card': (scheme.error, card),
+      };
+      for (final MapEntry(key: name, value: (text, ground)) in pairs.entries) {
+        expect(
+          _contrast(text, ground),
+          greaterThanOrEqualTo(4.5),
+          reason: name,
+        );
+      }
     });
   }
 
