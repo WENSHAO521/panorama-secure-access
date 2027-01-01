@@ -92,6 +92,7 @@ extension StarChartScheme on ColorScheme {
 /// Serif faces, Traditional Chinese first, for titles under the star-chart
 /// look. None is bundled: each platform ships one of these.
 const starChartSerifFamilies = [
+  'NotoSerifSC',
   'Noto Serif CJK TC',
   'Noto Serif TC',
   'Source Han Serif TC',

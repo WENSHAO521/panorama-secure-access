@@ -38,13 +38,14 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
   ) when cached == inputs) {
     return theme;
   }
+  final family = fontFamily ?? FontFamily.notoSansSC.value;
   final theme = ThemeData(
     colorScheme: colorScheme,
-    fontFamily: fontFamily,
+    fontFamily: family,
     fontFamilyFallback: appFontFamilyFallback(
       platform: defaultTargetPlatform,
       locales: locales,
-      fontFamily: fontFamily,
+      fontFamily: family,
     ),
   );
   _appThemes[brightness] = (inputs: inputs, theme: theme);
