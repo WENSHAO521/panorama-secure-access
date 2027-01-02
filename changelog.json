@@ -2,6 +2,74 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "3.5.21",
+      "tag": "v3.5.21",
+      "date": "2027-01-02",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "4be88a1",
+              "scope": "ui",
+              "text": "Text keeps to the fonts your system ships"
+            },
+            {
+              "id": "2f01564",
+              "scope": "ui",
+              "text": "Bundled Noto Sans SC and Noto Serif SC were tried in the 3.5.21 betas and taken out again"
+            },
+            {
+              "id": "7ff42c8",
+              "scope": "ui",
+              "text": "So were the bundled Noto fonts for Traditional Chinese, Japanese and Korean"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "c5fa7e2",
+              "scope": "macos",
+              "text": "The core starts again on Macs, where its socket path had grown too long"
+            },
+            {
+              "id": "b92b4a6",
+              "scope": "proxies",
+              "text": "Manually selected proxy groups refresh their delays every 300 seconds again"
+            },
+            {
+              "id": "b088d86",
+              "scope": "core",
+              "text": "Connection and protocol fixes from upstream Concord, and the Android notification refreshes its speed every 3 s"
+            },
+            {
+              "id": "42b5c2b",
+              "scope": "ui",
+              "text": "Frames, icons and switches follow the accent color you pick, and cards inside cards no longer draw a second frame"
+            },
+            {
+              "id": "8cef029",
+              "scope": "ui",
+              "text": "Titles on Windows no longer mix two fonts"
+            },
+            {
+              "id": "64549c7",
+              "scope": "ui",
+              "text": "Section titles and notes stay readable over the light background, and page titles no longer touch the star lines"
+            },
+            {
+              "id": "157a600",
+              "scope": "ui",
+              "text": "Gold text is darker in light mode, and the speed dipper holds still when the system asks for reduced motion"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "3.5.20",
       "tag": "v3.5.20",
       "date": "2026-12-22",

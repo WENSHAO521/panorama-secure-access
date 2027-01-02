@@ -1,5 +1,23 @@
 # Changelog
 
+## v3.5.21 (2027-01-02)
+
+**Features**
+
+- **ui** Text keeps to the fonts your system ships (4be88a1)
+- **ui** Bundled Noto Sans SC and Noto Serif SC were tried in the 3.5.21 betas and taken out again (2f01564)
+- **ui** So were the bundled Noto fonts for Traditional Chinese, Japanese and Korean (7ff42c8)
+
+**Bug Fixes**
+
+- **macos** The core starts again on Macs, where its socket path had grown too long (c5fa7e2)
+- **proxies** Manually selected proxy groups refresh their delays every 300 seconds again (b92b4a6)
+- **core** Connection and protocol fixes from upstream Concord, and the Android notification refreshes its speed every 3 s (b088d86)
+- **ui** Frames, icons and switches follow the accent color you pick, and cards inside cards no longer draw a second frame (42b5c2b)
+- **ui** Titles on Windows no longer mix two fonts (8cef029)
+- **ui** Section titles and notes stay readable over the light background, and page titles no longer touch the star lines (64549c7)
+- **ui** Gold text is darker in light mode, and the speed dipper holds still when the system asks for reduced motion (157a600)
+
 ## v3.5.20 (2026-12-22)
 
 **Features**
