@@ -223,16 +223,28 @@ class StarChartBackdropPainter extends CustomPainter {
     _paintLand(canvas, size, gilt, dark);
   }
 
+  /// The width a page title takes at the left of the header, kept clear.
+  static const _titleRoom = 170.0;
+
   /// The enclosure's left and right walls, a row of stars each joined as a
   /// star official (星官) is drawn, arcing round the pole above the page.
   void _paintEnclosure(Canvas canvas, Size size, Color star, Color gilt) {
     final radius = math.min(size.width, size.height) * 0.36;
-    final center = Offset(size.width * 0.62, radius * 0.1);
+    final center = Offset(size.width * 0.72, radius * 0.1);
+    final room = _titleRoom * detail;
+    final fade = ui.Gradient.linear(Offset(room, 0), Offset(room * 1.4, 0), [
+      const Color(0x00FFFFFF),
+      const Color(0xFFFFFFFF),
+    ]);
+    ColorFilter tint(Color color) => ColorFilter.mode(color, BlendMode.srcIn);
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = detail
-      ..color = gilt.withValues(alpha: 0.1 + 0.12 * lit);
-    final dot = Paint()..color = star.withValues(alpha: 0.25 + 0.3 * lit);
+      ..shader = fade
+      ..colorFilter = tint(gilt.withValues(alpha: 0.1 + 0.12 * lit));
+    final dot = Paint()
+      ..shader = fade
+      ..colorFilter = tint(star.withValues(alpha: 0.25 + 0.3 * lit));
     for (final side in const [-1, 1]) {
       final wall = Path();
       for (var k = 0; k < 8; k++) {

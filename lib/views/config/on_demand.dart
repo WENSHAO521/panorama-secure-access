@@ -344,6 +344,7 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
             padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 48),
             child: NullStatus(
               label: context.appLocalizations.ssidsEmpty,
+              description: context.appLocalizations.excludeSsidsDesc,
               illustration: NullStatusIllustration.wifi,
             ),
           ),
@@ -389,9 +390,9 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
               horizontal: 16,
             ).copyWith(bottom: 16 + context.bottomInset),
             sliver: SliverToBoxAdapter(
-              child: ListFooter(
-                text: context.appLocalizations.excludeSsidsDesc,
-              ),
+              child: excludeSSIDs.isEmpty
+                  ? null
+                  : ListFooter(text: context.appLocalizations.excludeSsidsDesc),
             ),
           ),
         ],

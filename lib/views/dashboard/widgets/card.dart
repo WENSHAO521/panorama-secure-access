@@ -50,14 +50,14 @@ class DashboardCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final density = DashboardDensityScope.of(context);
     final shape = AppShape.all(dashboardCardRadius(density));
+    final starChart = StarChartScope.of(context);
     final content = RepaintBoundary(
       child: Padding(
         padding: padding ?? dashboardCardPadding(density),
-        child: child,
+        child: starChart ? StarFrameScope(child: child) : child,
       ),
     );
     final onTap = this.onTap;
-    final starChart = StarChartScope.of(context);
     final card = Container(
       clipBehavior: clipBehavior,
       decoration: ShapeDecoration(
@@ -70,7 +70,7 @@ class DashboardCard extends StatelessWidget {
           : starChart
           ? StarFrameDecoration(
               radius: AppRadius.all(dashboardCardRadius(density)),
-              color: StarChartColors.hairlineOf(context.colorScheme.brightness),
+              color: StarChartColors.hairlineOf(context.colorScheme),
             )
           : null,
       child: onTap == null
@@ -122,7 +122,7 @@ class DashboardCardHeader extends StatelessWidget {
     final scale = DashboardDensityScope.scaleOf(context);
     final colorScheme = context.colorScheme;
     final iconColor = StarChartScope.of(context)
-        ? StarChartColors.giltOf(colorScheme.brightness)
+        ? StarChartColors.markOf(colorScheme)
         : colorScheme.onSurfaceVariant;
     final style = mobile
         ? DashboardText.mobileCardTitle(context)

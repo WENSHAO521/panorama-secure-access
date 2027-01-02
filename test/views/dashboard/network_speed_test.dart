@@ -67,6 +67,17 @@ void main() {
     ),
   );
 
+  testWidgets('jumps to a new speed under reduced motion', (tester) async {
+    Widget gauge(double level) => MediaQuery(
+      data: const MediaQueryData(disableAnimations: true),
+      child: DipperGauge(level: level, dark: true),
+    );
+    await tester.pumpWidget(gauge(0));
+    await tester.pumpWidget(gauge(1));
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
   testWidgets('reads each direction\'s speed and session total', (
     tester,
   ) async {

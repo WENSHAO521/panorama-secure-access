@@ -1,8 +1,10 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -119,6 +121,12 @@ Future<void> _pump(
   await tester.pump(const Duration(seconds: 2));
 }
 
+double _contrast(Color a, Color b) {
+  final first = a.computeLuminance();
+  final second = b.computeLuminance();
+  return (math.max(first, second) + 0.05) / (math.min(first, second) + 0.05);
+}
+
 bool _framed(Decoration decoration) => decoration is StarFrameDecoration;
 
 void main() {
@@ -152,8 +160,11 @@ void main() {
         expect(find.text(text), findsOneWidget);
       }
       final title = tester.widget<Text>(find.text('Switches'));
-      expect(title.style?.fontFamily, starChartSerifFamilies.first);
-      expect(title.style?.color, StarChartColors.giltOf(brightness));
+      expect(title.style?.fontFamily, starChartSerifOf(null).first);
+      expect(
+        title.style?.color,
+        tester.element(find.text('Switches')).colorScheme.primary,
+      );
 
       final toggle = find.byType(YaoSwitch).first;
       expect(tester.widget<YaoSwitch>(toggle).value, isFalse);
@@ -162,6 +173,117 @@ void main() {
       expect(tester.widget<YaoSwitch>(toggle).value, isTrue);
 
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  test('a title takes serif faces of one Han variant', () {
+    const variants = ['SC', 'TC', 'JP', 'KR'];
+    for (final (locale, variant) in const [
+      (null, 'SC'),
+      (Locale('en'), 'SC'),
+      (Locale('zh'), 'SC'),
+      (Locale('zh', 'CN'), 'SC'),
+      (Locale('zh', 'TW'), 'TC'),
+      (
+        Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hans',
+          countryCode: 'HK',
+        ),
+        'SC',
+      ),
+      (Locale('ja'), 'JP'),
+      (Locale('ko'), 'KR'),
+    ]) {
+      final faces = starChartSerifOf(locale);
+      expect(faces, contains('Noto Serif $variant'), reason: '$locale');
+      for (final other in variants.where((other) => other != variant)) {
+        expect(faces.where((face) => face.endsWith(' $other')), isEmpty);
+      }
+    }
+  });
+
+  test('only Android and Linux end in a generic serif', () {
+    for (final platform in TargetPlatform.values) {
+      debugDefaultTargetPlatformOverride = platform;
+      final faces = starChartSerifOf(const Locale('zh'));
+      debugDefaultTargetPlatformOverride = null;
+      expect(
+        faces.contains('serif'),
+        platform == TargetPlatform.android || platform == TargetPlatform.linux,
+      );
+    }
+  });
+
+  for (final brightness in Brightness.values) {
+    test('text keeps 4.5:1 on the $brightness palette', () {
+      final scheme = appColorScheme(
+        seedColor: StarChartColors.goldInk,
+        brightness: brightness,
+        style: AppColorStyle.xingGuan,
+      );
+      final dark = brightness == Brightness.dark;
+      final page = dark ? scheme.surface : scheme.surfaceContainer;
+      final card = dark ? scheme.surfaceContainer : scheme.surfaceBright;
+      final pairs = {
+        'primary on page': (scheme.primary, page),
+        'primary on card': (scheme.primary, card),
+        'text on primary': (scheme.onPrimary, scheme.primary),
+        'label on page': (scheme.onSurfaceVariant, page),
+        'label on card': (scheme.onSurfaceVariant, card),
+        'error on page': (scheme.error, page),
+        'error on card': (scheme.error, card),
+      };
+      for (final MapEntry(key: name, value: (text, ground)) in pairs.entries) {
+        expect(
+          _contrast(text, ground),
+          greaterThanOrEqualTo(4.5),
+          reason: name,
+        );
+      }
+    });
+  }
+
+  for (final brightness in Brightness.values) {
+    test('text keeps 4.5:1 over the $brightness backdrop', () async {
+      final scheme = appColorScheme(
+        seedColor: StarChartColors.goldInk,
+        brightness: brightness,
+        style: AppColorStyle.xingGuan,
+      );
+      const size = Size(390, 844);
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)
+        ..drawColor(
+          brightness == Brightness.dark
+              ? scheme.surface
+              : scheme.surfaceContainer,
+          BlendMode.src,
+        );
+      StarChartBackdropPainter(
+        brightness: brightness,
+        lit: 1,
+      ).paint(canvas, size);
+      final image = await recorder.endRecording().toImage(390, 844);
+      final pixels = (await image.toByteData())!;
+      image.dispose();
+      for (final (name, text) in [
+        ('primary', scheme.primary),
+        ('label', scheme.onSurfaceVariant),
+      ]) {
+        var low = 0;
+        for (var i = 0; i < pixels.lengthInBytes; i += 4) {
+          final ground = Color.fromARGB(
+            255,
+            pixels.getUint8(i),
+            pixels.getUint8(i + 1),
+            pixels.getUint8(i + 2),
+          );
+          if (_contrast(text, ground) < 4.5) low++;
+        }
+        // Stars and ridge lines are thin; a mountain's fill is not.
+        expect(low / (size.width * size.height), lessThan(0.02), reason: name);
+      }
     });
   }
 

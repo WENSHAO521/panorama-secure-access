@@ -2918,14 +2918,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The system requires location permission to read the Wi-Fi name. On Android choose \"Allow all the time\", otherwise the Wi-Fi name cannot be read while the app is in the background.';
 
   @override
-  String get excludeSsids => 'Exclude SSIDs';
+  String get excludeSsids => 'Excluded Wi-Fi networks';
 
   @override
   String get excludeSsidsDesc =>
-      'When connected to Wi-Fi with an excluded SSID, the app\'s running state switches automatically.';
+      'The proxy pauses on these Wi-Fi networks and resumes when you leave them.';
 
   @override
-  String get ssidsEmpty => 'SSIDs are empty';
+  String get ssidsEmpty => 'No excluded Wi-Fi networks';
 
   @override
   String get onDemand => 'On demand';

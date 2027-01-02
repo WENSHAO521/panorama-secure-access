@@ -50,7 +50,7 @@ class Switch extends StatelessWidget {
 }
 
 /// The star-chart switch: off shows a broken line (陰爻) across its track, on
-/// a whole one (陽爻), with a gilt bead at the on end.
+/// a whole one (陽爻), with a mark bead at the on end.
 class YaoSwitch extends StatelessWidget {
   const YaoSwitch({
     super.key,
@@ -108,12 +108,12 @@ class _YaoPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final dark = colorScheme.brightness == Brightness.dark;
-    final gilt = StarChartColors.giltOf(colorScheme.brightness);
+    final mark = StarChartColors.markOf(colorScheme);
     final rect = Offset.zero & size;
     final track = Color.lerp(
       colorScheme.surfaceContainerHighest,
       Color.alphaBlend(
-        gilt.withValues(alpha: dark ? 0.22 : 0.2),
+        mark.withValues(alpha: dark ? 0.22 : 0.2),
         colorScheme.surfaceContainerHigh,
       ),
       on,
@@ -125,8 +125,8 @@ class _YaoPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
         ..color = Color.lerp(
-          StarChartColors.hairlineOf(colorScheme.brightness),
-          gilt,
+          StarChartColors.hairlineOf(colorScheme),
+          mark,
           on,
         )!,
     );
@@ -144,7 +144,7 @@ class _YaoPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..color = Color.lerp(
         colorScheme.outline,
-        gilt.withValues(alpha: 0.75),
+        mark.withValues(alpha: 0.75),
         on,
       )!;
     canvas
@@ -163,7 +163,7 @@ class _YaoPainter extends CustomPainter {
         Paint()
           ..color = Color.lerp(
             dark ? const Color(0xFF4A4B55) : const Color(0xFFFFFFFF),
-            dark ? StarChartColors.goldBright : StarChartColors.goldInk,
+            mark == StarChartColors.gold ? StarChartColors.goldBright : mark,
             on,
           )!.withValues(alpha: enabled ? 1 : 0.5),
       );

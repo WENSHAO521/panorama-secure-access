@@ -18,6 +18,8 @@ dialogs, and interaction behavior.
   press with `PressLook.ink`, a state layer plus, on Android, a sparkle drawn by `PressSparkles`, and a desktop hover is
   faint (Press in `.agents/surfaces.md`). Do not introduce a visual system for one screen or rewrite a layout the
   request does not need.
+- The star-chart look (星官箋) is on by default: check a change with it on and off, and follow `.agents/star-chart.md`
+  for its colors, frames, serif titles and motifs.
 - Widgets come from `package:flutter/widgets.dart` and components from `prism_ui`; no design library is imported. The
   Generated Code section of `.agents/rules.md` has the rule.
 - `.agents/rules.md` is binding here: the lint set (`child:` last, `const`, final locals), the superellipse corner API,

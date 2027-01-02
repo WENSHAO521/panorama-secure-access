@@ -1,5 +1,6 @@
 // ignore_for_file: constant_identifier_names
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -55,19 +56,60 @@ bool mitmFeature = const bool.fromEnvironment('FEATURE_MITM');
 
 const disclaimerVersion = 2;
 
-String _privateSocketPath() {
-  final runtime = Platform.environment['XDG_RUNTIME_DIR'];
-  final String base;
-  if (Platform.isLinux) {
-    base = runtime != null && RegExp(r'^/run/user/\d{1,10}$').hasMatch(runtime)
+String _privateSocketPath() => _socketPathFor(
+  isLinux: Platform.isLinux,
+  environment: Platform.environment,
+  systemTemp: Directory.systemTemp.path,
+  id: _randomId(),
+);
+
+/// macOS limits a Unix socket path to 104 bytes (`sun_path`), the final NUL
+/// included. Its per-user `$TMPDIR` under /var/folders already takes about 50,
+/// so the app's long executable name and a 32-character id overran it and the
+/// Core never started. macOS therefore uses a short folder and, when even that
+/// does not fit, a per-user folder under /tmp. Linux keeps its layout: the
+/// Helper accepts only those directories.
+String _socketPathFor({
+  required bool isLinux,
+  required Map<String, String> environment,
+  required String systemTemp,
+  required String id,
+}) {
+  final runtime = environment['XDG_RUNTIME_DIR'];
+  if (isLinux) {
+    final base =
+        runtime != null && RegExp(r'^/run/user/\d{1,10}$').hasMatch(runtime)
         ? runtime
         : '/tmp';
-  } else {
-    base = runtime == null || runtime.isEmpty
-        ? Directory.systemTemp.path
-        : runtime;
+    return '$base/$appExecutableName/$id.sock';
   }
-  return '$base/$appExecutableName/${_randomId()}.sock';
+  final base = _trimSlashes(
+    runtime == null || runtime.isEmpty ? systemTemp : runtime,
+  );
+  final preferred = '$base/$_shortSocketFolder/$id.sock';
+  if (utf8.encode(preferred).length <= maxUnixSocketPathBytes) {
+    return preferred;
+  }
+  final user = (environment['USER'] ?? '').replaceAll(
+    RegExp(r'[^A-Za-z0-9_.-]'),
+    '',
+  );
+  final owner = user.isEmpty
+      ? ''
+      : '-${user.length > 16 ? user.substring(0, 16) : user}';
+  return '/tmp/$_shortSocketFolder$owner/$id.sock';
+}
+
+/// `sun_path` is 104 bytes on macOS and the BSDs; one goes to the final NUL.
+const maxUnixSocketPathBytes = 103;
+const _shortSocketFolder = 'psa';
+
+String _trimSlashes(String path) {
+  var trimmed = path;
+  while (trimmed.length > 1 && trimmed.endsWith('/')) {
+    trimmed = trimmed.substring(0, trimmed.length - 1);
+  }
+  return trimmed;
 }
 
 String _randomId() {
@@ -259,7 +301,7 @@ const main = (config) => {
 const backupDatabaseName = 'database.sqlite';
 const configJsonName = 'config.json';
 
-/// Seconds between the health checks of every testing group and proxy
-/// provider, sent to the core as `health-check-interval` so it holds over
-/// whatever a profile, its base or its script sets.
+/// Seconds between the health checks of every group and proxy provider, sent to
+/// the core as `health-check-interval` so it holds over whatever a profile, its
+/// base or its script sets.
 const testInterval = 300;

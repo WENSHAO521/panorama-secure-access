@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 
 import 'star_badge.dart';
@@ -115,7 +116,7 @@ class DipperGauge extends StatelessWidget {
     final download = this.download;
     return TweenAnimationBuilder<Offset>(
       tween: Tween(end: Offset(level, download ?? 0)),
-      duration: _ease,
+      duration: context.motionDuration(_ease),
       curve: Curves.easeOutCubic,
       builder: (context, levels, _) => CustomPaint(
         painter: _DipperPainter.of(

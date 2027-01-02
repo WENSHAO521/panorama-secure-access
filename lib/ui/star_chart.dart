@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -9,18 +10,28 @@ abstract final class StarChartColors {
   static const gold = Color(0xFFD8B66C);
   static const goldBright = Color(0xFFF2DCA0);
   static const goldInk = Color(0xFF9C7420);
+
+  /// [goldInk] ground darker: text on the light page, cards and blocks, and a
+  /// fill under white text, keep 4.5:1 with it.
+  static const goldText = Color(0xFF7E5B16);
   static const violet = Color(0xFFB3A0EC);
   static const violetInk = Color(0xFF5B3FB8);
 
+  /// The gilt of the painted motifs, which keep it under any accent.
   static Color giltOf(Brightness brightness) =>
       brightness == Brightness.dark ? gold : goldInk;
 
-  static Color hairlineOf(Brightness brightness) =>
-      giltOf(brightness).withValues(alpha: 0.24);
+  /// The accent of the lines, icons and switches round the app: the gilt under
+  /// the default 泥金, else the accent the user picked, so the two never clash.
+  static Color markOf(ColorScheme colorScheme) =>
+      colorScheme.primary == goldText ? goldInk : colorScheme.primary;
 
-  /// The frame of a selected box, which the gilt marks as chosen.
-  static Color chosenHairlineOf(Brightness brightness) =>
-      giltOf(brightness).withValues(alpha: 0.72);
+  static Color hairlineOf(ColorScheme colorScheme) =>
+      markOf(colorScheme).withValues(alpha: 0.24);
+
+  /// The frame of a selected box, which the accent marks as chosen.
+  static Color chosenHairlineOf(ColorScheme colorScheme) =>
+      markOf(colorScheme).withValues(alpha: 0.72);
 
   static Color starOf(Brightness brightness) => brightness == Brightness.dark
       ? const Color(0xFFF3E6C0)
@@ -30,7 +41,7 @@ abstract final class StarChartColors {
   static List<Color> mountainsOf(Brightness brightness) =>
       brightness == Brightness.dark
       ? const [Color(0xFF262A3A), Color(0xFF1D2030), Color(0xFF151824)]
-      : const [Color(0xFFD6CFBF), Color(0xFFC2B9A6), Color(0xFFA89F8B)];
+      : const [Color(0xFFE9E2D4), Color(0xFFE5DDCE), Color(0xFFE0D8C8)];
 }
 
 extension StarChartScheme on ColorScheme {
@@ -62,7 +73,7 @@ extension StarChartScheme on ColorScheme {
           inversePrimary: StarChartColors.goldInk,
         )
       : copyWith(
-          primary: StarChartColors.goldInk,
+          primary: StarChartColors.goldText,
           onPrimary: const Color(0xFFFFFFFF),
           primaryContainer: const Color(0xFFF0E2BE),
           onPrimaryContainer: const Color(0xFF4A3608),
@@ -80,7 +91,7 @@ extension StarChartScheme on ColorScheme {
           surfaceContainer: const Color(0xFFEFE9DC),
           surfaceContainerHigh: const Color(0xFFE8E1D2),
           surfaceContainerHighest: const Color(0xFFE1D9C8),
-          onSurfaceVariant: const Color(0xFF6F6656),
+          onSurfaceVariant: const Color(0xFF645C4D),
           outline: const Color(0xFF8F8574),
           outlineVariant: const Color(0xFFD6CDBB),
           inverseSurface: const Color(0xFF2A251D),
@@ -89,20 +100,47 @@ extension StarChartScheme on ColorScheme {
         );
 }
 
-/// Serif faces, Traditional Chinese first, for titles under the star-chart
-/// look. None is bundled: each platform ships one of these.
-const starChartSerifFamilies = [
-  'Noto Serif CJK TC',
-  'Noto Serif TC',
-  'Source Han Serif TC',
-  'Songti TC',
-  'STSong',
-  'PMingLiU',
-  'MingLiU',
-  'Noto Serif CJK SC',
-  'Noto Serif',
-  'serif',
-];
+/// Serif faces for titles under the star-chart look, of [locale]'s own Han
+/// variant only: a Traditional face lacks many Simplified characters, and a
+/// title would take those from another face. None is bundled, so a platform
+/// without one draws titles in the app's own font.
+List<String> starChartSerifOf(Locale? locale) {
+  final faces = switch (locale?.languageCode) {
+    'zh'
+        when locale?.scriptCode == 'Hant' ||
+            locale?.scriptCode == null &&
+                const {'TW', 'HK', 'MO'}.contains(locale?.countryCode) =>
+      const [
+        'Noto Serif CJK TC',
+        'Noto Serif TC',
+        'Source Han Serif TC',
+        'Songti TC',
+      ],
+    'ja' => const [
+      'Noto Serif CJK JP',
+      'Noto Serif JP',
+      'Source Han Serif',
+      'Hiragino Mincho ProN',
+    ],
+    'ko' => const ['Noto Serif CJK KR', 'Noto Serif KR', 'Source Han Serif K'],
+    _ => const [
+      'Noto Serif CJK SC',
+      'Noto Serif SC',
+      'Source Han Serif SC',
+      'Songti SC',
+      'STSong',
+    ],
+  };
+  return [
+    ...faces,
+    // These reach a whole Han serif only where the system falls back to one.
+    if (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.linux) ...[
+      'Noto Serif',
+      'serif',
+    ],
+  ];
+}
 
 enum StarChartAspect { enabled, lit }
 
@@ -133,16 +171,21 @@ class StarChartScope extends InheritedModel<StarChartAspect> {
       )?.lit ??
       false;
 
-  static TextStyle titleOf(BuildContext context, TextStyle style) => of(context)
-      ? style.copyWith(
-          fontFamily: starChartSerifFamilies.first,
-          fontFamilyFallback: [
-            ...starChartSerifFamilies.skip(1),
-            ...?style.fontFamilyFallback,
-          ],
-          letterSpacing: (style.fontSize ?? 14) * 0.06,
-        )
-      : style;
+  static TextStyle titleOf(BuildContext context, TextStyle style) {
+    if (!of(context)) {
+      return style;
+    }
+    final serif = starChartSerifOf(Localizations.maybeLocaleOf(context));
+    return style.copyWith(
+      fontFamily: serif.first,
+      fontFamilyFallback: [
+        ...serif.skip(1),
+        ?style.fontFamily,
+        ...?style.fontFamilyFallback,
+      ],
+      letterSpacing: (style.fontSize ?? 14) * 0.06,
+    );
+  }
 
   @override
   bool updateShouldNotify(StarChartScope oldWidget) =>

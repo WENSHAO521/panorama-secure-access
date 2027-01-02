@@ -852,7 +852,7 @@ class _PageSketch {
   void _block(Rect rect, Color color, {double extent = 5}) {
     _MiniScreenPainter._fill(canvas, rect, color, _shape(extent), blur: blur);
     if (starChart && color == card) {
-      final hairline = StarChartColors.hairlineOf(colorScheme.brightness);
+      final hairline = StarChartColors.hairlineOf(colorScheme);
       final inset = unit * 0.25;
       final stroke = Paint()
         ..style = PaintingStyle.stroke
@@ -1012,16 +1012,16 @@ class _PageSketch {
     _dot(1.9, y + 1.5, 0.9, colorScheme.primary);
     _pill(3.4, y + 1.1, 2.4, 0.8, line);
     if (starChart) {
-      final gilt = StarChartColors.giltOf(colorScheme.brightness);
+      final mark = StarChartColors.markOf(colorScheme);
       _pill(
         width - 3.6,
         y + 0.8,
         2.6,
         1.4,
-        Color.alphaBlend(gilt.withValues(alpha: 0.22), inset),
+        Color.alphaBlend(mark.withValues(alpha: 0.22), inset),
       );
-      _pill(width - 3.3, y + 1.45, 2, 0.1, gilt.withValues(alpha: 0.75));
-      _dot(width - 1.7, y + 1.5, 0.5, gilt);
+      _pill(width - 3.3, y + 1.45, 2, 0.1, mark.withValues(alpha: 0.75));
+      _dot(width - 1.7, y + 1.5, 0.5, mark);
     } else {
       _pill(width - 3.6, y + 0.8, 2.6, 1.4, colorScheme.primary);
       _dot(width - 1.7, y + 1.5, 0.55, colorScheme.onPrimary);

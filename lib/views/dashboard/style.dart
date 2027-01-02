@@ -163,6 +163,10 @@ abstract final class DashboardText {
         AppTextStyle.subheadline.of(context, emphasized: true),
       );
 
+  static TextStyle columnTitle(BuildContext context) => AppTextStyle.caption1
+      .of(context, emphasized: true)
+      .copyWith(color: context.colorScheme.onSurfaceVariant);
+
   static TextStyle label(BuildContext context, {Color? color}) => AppTextStyle
       .caption1
       .of(context)
