@@ -556,9 +556,7 @@ class _TableState<T> extends ConsumerState<_Table<T>>
 
   Widget _header(List<RecordColumn<T>> columns, List<double> widths, double h) {
     final layouts = [for (final column in columns) column.layout];
-    final style = AppTextStyle.caption1
-        .of(context, emphasized: true)
-        .copyWith(color: context.colorScheme.onSurfaceVariant);
+    final style = DashboardText.columnTitle(context);
     return TableColumnResizer(
       columns: layouts,
       widths: widths,

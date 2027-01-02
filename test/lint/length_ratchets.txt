@@ -11,7 +11,7 @@ file-lines lib/models/common.dart 1057
 file-lines lib/pages/scan.dart 887
 file-lines lib/providers/database.dart 1109
 file-lines lib/views/dashboard/widgets/card.dart 877
-file-lines lib/views/dashboard/widgets/connections_table.dart 902
+file-lines lib/views/dashboard/widgets/connections_table.dart 900
 file-lines lib/views/dashboard/widgets/current_outbound.dart 1152
 file-lines lib/views/dashboard/widgets/service_status.dart 941
 file-lines lib/views/proxies/list.dart 804

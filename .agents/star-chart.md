@@ -31,7 +31,8 @@ core runs; only what brightens with it reads that.
 | `StarPalette` (`star_badge.dart`) | the painted stars of the dashboard: gold for download, violet for upload |
 
 - Text keeps 4.5:1 on the page and on a card in both modes, and so does the text on `primary`.
-  `test/ui/star_chart_test.dart` checks the default palette; a user's own seed is not covered.
+  `test/ui/star_chart_test.dart` checks the default palette; a user's own seed is not covered. Section titles and
+  footnotes scroll over the backdrop's mountains, so the same test holds 4.5:1 there too.
 - Frames, icons, switches and section titles follow the accent the user picked, so a green theme has no gold lines
   beside green buttons. Only the painted motifs (the plate, the stars, the backdrop) stay gold.
 - Errors take `ColorScheme.error` (朱砂) and success the scheme's status roles, never a gilt or violet.
@@ -83,6 +84,7 @@ whatever the decorations setting; the others come with it.
 - The Dipper keeps its true relative positions where it stands as an asterism, as in `DipperGauge`.
 - A motif never carries a value alone. The figure, label or tooltip beside it says the same, and the control holds the
   `Semantics`; the painting itself has none.
+- The backdrop's star wall stays clear of the header's left 170 px, where the page title stands.
 - The theme page's preview (`lib/views/theme_preview.dart`) repaints the dashboard by hand. Change both together.
 
 ## Motion

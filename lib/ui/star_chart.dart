@@ -40,7 +40,7 @@ abstract final class StarChartColors {
   static List<Color> mountainsOf(Brightness brightness) =>
       brightness == Brightness.dark
       ? const [Color(0xFF262A3A), Color(0xFF1D2030), Color(0xFF151824)]
-      : const [Color(0xFFD6CFBF), Color(0xFFC2B9A6), Color(0xFFA89F8B)];
+      : const [Color(0xFFE9E2D4), Color(0xFFE5DDCE), Color(0xFFE0D8C8)];
 }
 
 extension StarChartScheme on ColorScheme {
@@ -90,7 +90,7 @@ extension StarChartScheme on ColorScheme {
           surfaceContainer: const Color(0xFFEFE9DC),
           surfaceContainerHigh: const Color(0xFFE8E1D2),
           surfaceContainerHighest: const Color(0xFFE1D9C8),
-          onSurfaceVariant: const Color(0xFF6F6656),
+          onSurfaceVariant: const Color(0xFF645C4D),
           outline: const Color(0xFF8F8574),
           outlineVariant: const Color(0xFFD6CDBB),
           inverseSurface: const Color(0xFF2A251D),

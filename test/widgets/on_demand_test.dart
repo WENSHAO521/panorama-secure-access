@@ -108,7 +108,9 @@ void main() {
   ) async {
     await pumpView(tester);
 
-    expect(find.text('SSIDs are empty'), findsOneWidget);
+    expect(find.text('No excluded Wi-Fi networks'), findsOneWidget);
+    expect(find.textContaining('The proxy pauses'), findsOneWidget);
+    expect(find.byType(ListFooter), findsNothing);
     expect(find.byTooltip('Add'), findsOneWidget);
     expect(find.byTooltip('Select all'), findsNothing);
     expect(find.byGlyph(AppGlyphs.delete), findsNothing);
@@ -119,7 +121,8 @@ void main() {
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Office'), findsOneWidget);
-    expect(find.text('SSIDs are empty'), findsNothing);
+    expect(find.text('No excluded Wi-Fi networks'), findsNothing);
+    expect(find.textContaining('The proxy pauses'), findsOneWidget);
   });
 
   testWidgets('selecting an item swaps the header into selection mode', (
