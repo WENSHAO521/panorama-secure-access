@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -99,18 +100,47 @@ extension StarChartScheme on ColorScheme {
         );
 }
 
-/// Serif faces for titles under the star-chart look. None is bundled: a
-/// platform that ships none, as Windows, draws titles in the app's own font.
-const starChartSerifFamilies = [
-  'Noto Serif CJK TC',
-  'Noto Serif TC',
-  'Source Han Serif TC',
-  'Songti TC',
-  'STSong',
-  'Noto Serif CJK SC',
-  'Noto Serif',
-  'serif',
-];
+/// Serif faces for titles under the star-chart look, of [locale]'s own Han
+/// variant only: a Traditional face lacks many Simplified characters, and a
+/// title would take those from another face. None is bundled, so a platform
+/// without one draws titles in the app's own font.
+List<String> starChartSerifOf(Locale? locale) {
+  final faces = switch (locale?.languageCode) {
+    'zh'
+        when locale?.scriptCode == 'Hant' ||
+            locale?.scriptCode == null &&
+                const {'TW', 'HK', 'MO'}.contains(locale?.countryCode) =>
+      const [
+        'Noto Serif CJK TC',
+        'Noto Serif TC',
+        'Source Han Serif TC',
+        'Songti TC',
+      ],
+    'ja' => const [
+      'Noto Serif CJK JP',
+      'Noto Serif JP',
+      'Source Han Serif',
+      'Hiragino Mincho ProN',
+    ],
+    'ko' => const ['Noto Serif CJK KR', 'Noto Serif KR', 'Source Han Serif K'],
+    _ => const [
+      'Noto Serif CJK SC',
+      'Noto Serif SC',
+      'Source Han Serif SC',
+      'Songti SC',
+      'STSong',
+    ],
+  };
+  return [
+    ...faces,
+    // These reach a whole Han serif only where the system falls back to one.
+    if (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.linux) ...[
+      'Noto Serif',
+      'serif',
+    ],
+  ];
+}
 
 enum StarChartAspect { enabled, lit }
 
@@ -141,16 +171,21 @@ class StarChartScope extends InheritedModel<StarChartAspect> {
       )?.lit ??
       false;
 
-  static TextStyle titleOf(BuildContext context, TextStyle style) => of(context)
-      ? style.copyWith(
-          fontFamily: starChartSerifFamilies.first,
-          fontFamilyFallback: [
-            ...starChartSerifFamilies.skip(1),
-            ...?style.fontFamilyFallback,
-          ],
-          letterSpacing: (style.fontSize ?? 14) * 0.06,
-        )
-      : style;
+  static TextStyle titleOf(BuildContext context, TextStyle style) {
+    if (!of(context)) {
+      return style;
+    }
+    final serif = starChartSerifOf(Localizations.maybeLocaleOf(context));
+    return style.copyWith(
+      fontFamily: serif.first,
+      fontFamilyFallback: [
+        ...serif.skip(1),
+        ?style.fontFamily,
+        ...?style.fontFamilyFallback,
+      ],
+      letterSpacing: (style.fontSize ?? 14) * 0.06,
+    );
+  }
 
   @override
   bool updateShouldNotify(StarChartScope oldWidget) =>

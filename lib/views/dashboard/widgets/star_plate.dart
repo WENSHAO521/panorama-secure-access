@@ -33,16 +33,18 @@ enum StarPlatePhase { off, starting, on, stopping, failed }
 final _rings = <(double, Brightness, bool, TextStyle), ui.Picture>{};
 
 /// The branches' face, at a size the plate scales to its own.
-TextStyle starPlateGlyphs(BuildContext context) =>
-    AppTextStyle.custom(
-      context,
-      size: _glyphSize,
-      leading: _glyphSize,
-      weight: FontWeight.w700,
-    ).copyWith(
-      fontFamily: starChartSerifFamilies.first,
-      fontFamilyFallback: starChartSerifFamilies.skip(1).toList(),
-    );
+TextStyle starPlateGlyphs(BuildContext context) {
+  final serif = starChartSerifOf(Localizations.maybeLocaleOf(context));
+  return AppTextStyle.custom(
+    context,
+    size: _glyphSize,
+    leading: _glyphSize,
+    weight: FontWeight.w700,
+  ).copyWith(
+    fontFamily: serif.first,
+    fontFamilyFallback: serif.skip(1).toList(),
+  );
+}
 
 const _glyphSize = 32.0;
 
