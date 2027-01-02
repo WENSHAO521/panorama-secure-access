@@ -61,10 +61,11 @@ and row titles, and the live status message's title. Body text, labels, buttons,
 sans, and a figure in tabular digits: serif strokes thin out at small sizes. Start from an `AppTextStyle` and never set
 the family at a call site.
 
-The app bundles no text font. Body text is the system's, or the one the user picks, and titles take the first serif of
-`starChartSerifFamilies` the platform ships. Add no old system serif such as PMingLiU to that list: where no good one
-exists, as on Windows, titles fall back to the body font. Bundled Noto fonts were tried and taken out at the user's
-request.
+The app bundles no text font. Body text is the system's, or the one the user picks. Titles take the first face of
+`starChartSerifOf` the platform ships: faces of the UI language's own Han variant only, because a Traditional face lacks
+many Simplified characters and one title would mix two faces. Add no old system serif such as PMingLiU, and no Latin-only
+one on Windows or macOS. Where none of these exists, a whole title falls back to the body font. Bundled Noto fonts were
+tried and taken out at the user's request.
 
 ## Motifs
 

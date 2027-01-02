@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -159,7 +160,7 @@ void main() {
         expect(find.text(text), findsOneWidget);
       }
       final title = tester.widget<Text>(find.text('Switches'));
-      expect(title.style?.fontFamily, starChartSerifFamilies.first);
+      expect(title.style?.fontFamily, starChartSerifOf(null).first);
       expect(
         title.style?.color,
         tester.element(find.text('Switches')).colorScheme.primary,
@@ -174,6 +175,45 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  test('a title takes serif faces of one Han variant', () {
+    const variants = ['SC', 'TC', 'JP', 'KR'];
+    for (final (locale, variant) in const [
+      (null, 'SC'),
+      (Locale('en'), 'SC'),
+      (Locale('zh'), 'SC'),
+      (Locale('zh', 'CN'), 'SC'),
+      (Locale('zh', 'TW'), 'TC'),
+      (
+        Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hans',
+          countryCode: 'HK',
+        ),
+        'SC',
+      ),
+      (Locale('ja'), 'JP'),
+      (Locale('ko'), 'KR'),
+    ]) {
+      final faces = starChartSerifOf(locale);
+      expect(faces, contains('Noto Serif $variant'), reason: '$locale');
+      for (final other in variants.where((other) => other != variant)) {
+        expect(faces.where((face) => face.endsWith(' $other')), isEmpty);
+      }
+    }
+  });
+
+  test('only Android and Linux end in a generic serif', () {
+    for (final platform in TargetPlatform.values) {
+      debugDefaultTargetPlatformOverride = platform;
+      final faces = starChartSerifOf(const Locale('zh'));
+      debugDefaultTargetPlatformOverride = null;
+      expect(
+        faces.contains('serif'),
+        platform == TargetPlatform.android || platform == TargetPlatform.linux,
+      );
+    }
+  });
 
   for (final brightness in Brightness.values) {
     test('text keeps 4.5:1 on the $brightness palette', () {
