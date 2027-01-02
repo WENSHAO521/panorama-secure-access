@@ -154,7 +154,7 @@ class _CaptureHostsState extends State<CaptureHosts> {
                 for (final column in columns)
                   DashboardFitText(
                     column.label,
-                    style: DashboardText.cardTitle(context),
+                    style: DashboardText.columnTitle(context),
                   ),
               ],
             ),

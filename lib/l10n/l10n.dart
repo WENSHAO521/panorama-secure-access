@@ -5346,19 +5346,19 @@ abstract class AppLocalizations {
   /// No description provided for @excludeSsids.
   ///
   /// In en, this message translates to:
-  /// **'Exclude SSIDs'**
+  /// **'Excluded Wi-Fi networks'**
   String get excludeSsids;
 
   /// No description provided for @excludeSsidsDesc.
   ///
   /// In en, this message translates to:
-  /// **'When connected to Wi-Fi with an excluded SSID, the app\'s running state switches automatically.'**
+  /// **'The proxy pauses on these Wi-Fi networks and resumes when you leave them.'**
   String get excludeSsidsDesc;
 
   /// No description provided for @ssidsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'SSIDs are empty'**
+  /// **'No excluded Wi-Fi networks'**
   String get ssidsEmpty;
 
   /// No description provided for @onDemand.

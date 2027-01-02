@@ -204,6 +204,49 @@ void main() {
     });
   }
 
+  for (final brightness in Brightness.values) {
+    test('text keeps 4.5:1 over the $brightness backdrop', () async {
+      final scheme = appColorScheme(
+        seedColor: StarChartColors.goldInk,
+        brightness: brightness,
+        style: AppColorStyle.xingGuan,
+      );
+      const size = Size(390, 844);
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)
+        ..drawColor(
+          brightness == Brightness.dark
+              ? scheme.surface
+              : scheme.surfaceContainer,
+          BlendMode.src,
+        );
+      StarChartBackdropPainter(
+        brightness: brightness,
+        lit: 1,
+      ).paint(canvas, size);
+      final image = await recorder.endRecording().toImage(390, 844);
+      final pixels = (await image.toByteData())!;
+      image.dispose();
+      for (final (name, text) in [
+        ('primary', scheme.primary),
+        ('label', scheme.onSurfaceVariant),
+      ]) {
+        var low = 0;
+        for (var i = 0; i < pixels.lengthInBytes; i += 4) {
+          final ground = Color.fromARGB(
+            255,
+            pixels.getUint8(i),
+            pixels.getUint8(i + 1),
+            pixels.getUint8(i + 2),
+          );
+          if (_contrast(text, ground) < 4.5) low++;
+        }
+        // Stars and ridge lines are thin; a mountain's fill is not.
+        expect(low / (size.width * size.height), lessThan(0.02), reason: name);
+      }
+    });
+  }
+
   testWidgets('keeps prism_ui widgets with the look off', (tester) async {
     await _pump(tester, enabled: false);
 

@@ -301,7 +301,7 @@ const main = (config) => {
 const backupDatabaseName = 'database.sqlite';
 const configJsonName = 'config.json';
 
-/// Seconds between the health checks of every testing group and proxy
-/// provider, sent to the core as `health-check-interval` so it holds over
-/// whatever a profile, its base or its script sets.
+/// Seconds between the health checks of every group and proxy provider, sent to
+/// the core as `health-check-interval` so it holds over whatever a profile, its
+/// base or its script sets.
 const testInterval = 300;

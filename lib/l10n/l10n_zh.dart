@@ -2779,13 +2779,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '根据系统要求，获取Wi-Fi名称需要您授予位置权限。Android 上请选择“始终允许”，否则应用在后台时无法获取 Wi-Fi 名称。';
 
   @override
-  String get excludeSsids => '排除SSIDs';
+  String get excludeSsids => '排除的 Wi-Fi';
 
   @override
-  String get excludeSsidsDesc => '连接到被排除 SSID 的 Wi-Fi 时，将会自动切换应用运行状态。';
+  String get excludeSsidsDesc => '连接到这些 Wi-Fi 时暂停代理，离开后自动恢复。';
 
   @override
-  String get ssidsEmpty => 'SSIDs为空';
+  String get ssidsEmpty => '暂无排除的 Wi-Fi';
 
   @override
   String get onDemand => '按需运行';
@@ -2795,10 +2795,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '位置权限已被拒绝，无法获取当前 Wi-Fi 名称。请前往系统设置手动开启位置权限。';
 
   @override
-  String get addSsid => '添加SSID';
+  String get addSsid => '添加 Wi-Fi 名称';
 
   @override
-  String get editSsid => '编辑SSID';
+  String get editSsid => '编辑 Wi-Fi 名称';
 
   @override
   String get authorized => '已授权';
@@ -4428,7 +4428,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String mitmExitProfileNote(Object name) {
-    return '仅对当前配置「$name」生效，切换配置后按各自的设置';
+    return '仅对当前配置「$name」生效，每个配置可单独设置。';
   }
 
   @override
@@ -5291,7 +5291,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String tailnetProxyNote(Object name) {
-    return 'Tailscale 自身的连接经此代理。仅对当前配置「$name」生效，切换配置后按各自的设置';
+    return 'Tailscale 自身的连接经此代理。仅对当前配置「$name」生效，每个配置可单独设置。';
   }
 
   @override
